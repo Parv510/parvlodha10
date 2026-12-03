@@ -1,2 +1,2 @@
 # parvlodha10
-Parv's games - 25 browser games in one place
+Parv Studying - 30 browser games in one place

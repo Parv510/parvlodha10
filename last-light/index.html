@@ -698,7 +698,7 @@ function frame(now){
   else renderer.render(scene,camera);
   requestAnimationFrame(frame);
 }
-RACE.setup({id:'last-light',name:'Last Light',tag:'Save the most ships before the reef takes three',max:4,unit:'ships saved',
+RACE.setup({id:'last-light',name:'Last Light',tag:'Save the most ships before the reef takes three',max:50,unit:'ships saved',
   begin(info){startGame();toast(info.name+' - race: most ships saved wins');},
   solo(){state='title';$('#overP').hidden=true;$('#hud').hidden=true;$('#titleP').hidden=false;},
   stop(){state='over';$('#hud').hidden=true;$('#titleP').hidden=true;$('#overP').hidden=true;}});

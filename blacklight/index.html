@@ -524,7 +524,7 @@ function frame(now){requestAnimationFrame(frame);const dt=Math.min(.05,(now-last
       const cr=$('#cross');cr.classList.toggle('hit',hitMark>0);cr.classList.toggle('down',me.down>0);}
     if(toastT>0){toastT-=dt;if(toastT<=0)$('#toast').style.opacity=0;}}
   if(composer){grade.uniforms.uTime.value=t;grade.uniforms.uHit.value=hitFx;grade.uniforms.uDown.value=playing&&me.down>0?Math.min(1,me.down):0;composer.render(dt);}else renderer.render(scene,camera);}
-RACE.setup({id:'blacklight',name:'Blacklight',tag:'Most tags in one match',max:4,unit:'tags',
+RACE.setup({id:'blacklight',name:'Blacklight',tag:'Most tags in one match',max:50,unit:'tags',
   begin(info){start();toast(info.name+' · race: most tags wins');},
   solo(){state='title';show('titleP');},
   stop(){state='over';paused=false;musicOn=false;try{if(document.exitPointerLock)document.exitPointerLock();}catch(e){}$('#hud').hidden=true;panels.forEach(p=>$('#'+p).hidden=true);if(AC)AC.resume();}});

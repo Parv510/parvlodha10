@@ -1566,7 +1566,7 @@ ci=Math.min(car().c,7);applyOpt();updKeyHints();renderDiff();resize();requestAni
 let realDiff=null;
 function undiff(){if(realDiff){save.diff=realDiff;realDiff=null}}
 $('start').hidden=true;
-RACE.setup({id:'kaipoche',name:'Kai Po Che!',tag:'Cut the most kites in the endless Sankranti Marathon.',max:4,unit:'kites cut',
+RACE.setup({id:'kaipoche',name:'Kai Po Che!',tag:'Cut the most kites in the endless Sankranti Marathon.',max:50,unit:'kites cut',
   soloLabel:'Play career',localLabel:'Take turns · this device (2–4)',
   solo(){undiff();$('pzRestart').hidden=false;renderDiff();show('start')},
   begin(){undiff();realDiff=save.diff;save.diff='medium';$('pzRestart').hidden=true;startMarathon()},

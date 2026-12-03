@@ -25,7 +25,7 @@ h1{font:800 30px/1 Outfit,sans-serif;margin:8px 0 14px}
 #bz button{flex:1;min-height:64px;border:0;border-radius:14px;color:#fff;font:800 17px/1.15 Outfit,sans-serif;cursor:pointer;box-shadow:0 5px 0 rgba(0,0,0,.3);touch-action:manipulation}
 #bz button small{display:block;font:600 12px Inter;opacity:.85}#bz button:disabled{opacity:.3;cursor:default}#bz button.on{outline:4px solid #fff;transform:translateY(-3px)}
 .big{margin-top:14px;min-height:50px;width:100%;border:0;border-radius:14px;background:#ffd60a;color:#1a1a1a;font:800 18px Outfit;cursor:pointer}
-</style></head><body><canvas id="gl" aria-hidden="true"></canvas><div class="w">
+#sc{max-height:46vh;overflow:auto}</style></head><body><canvas id="gl" aria-hidden="true"></canvas><div class="w">
 <div class="meta"><span id="qn"></span><span id="tm"></span></div><div class="bar"><i id="bar"></i></div>
 <p id="q"></p><p id="hint"></p><div class="opts" id="opts"></div><div class="sc" id="sc"></div><div id="end"></div></div><div id="bz" aria-label="Buzzers"></div>
 <script src="../kit/net.js"></script>
@@ -238,5 +238,5 @@ function stage(){requestAnimationFrame(stage);if(!window.THREE)return;if(!X)X=F.
   X.rd.render(X.sc,X.cam)}
 requestAnimationFrame(stage);
 NET.cheats({parvans:['Show the right answer',()=>{if(!G)return;const q=Q[G.idx[Math.min(G.qi,N-1)]];NET.toast('Answer: '+q[1][q[2]])}],parvpts:['+1000 points',()=>{G.sc[NET.mySlot]+=1000;NET.publish(G,true)}]});
-NET.setup({id:'quiz',name:'Desi Quiz',tag:'10 quick questions on India — faster right answers score more.',min:1,max:8,start,onInput:act,onState,soloLabel:'Play solo',local:true,localMax:4,localLabel:'Same device · buzzer round (2–4)',onMenu(){document.body.classList.remove('loc')}});
+NET.setup({id:'quiz',name:'Desi Quiz',tag:'10 quick questions on India — faster right answers score more.',min:1,max:50,start,onInput:act,onState,soloLabel:'Play solo',local:true,localMax:4,localLabel:'Same device · buzzer round (2–4)',onMenu(){document.body.classList.remove('loc')}});
 }</script></body></html>

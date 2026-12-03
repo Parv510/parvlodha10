@@ -522,7 +522,7 @@ function frame(now){requestAnimationFrame(frame);const dt=Math.min(.05,(now-last
       $('#airBar').firstElementChild.style.width=(D.air/2)+'%';$('#airBar').classList.toggle('low',D.air<50);$('#warn').style.opacity=D.air<50?(.6+.4*Math.sin(t*5)):0;
       const hd=((D.yaw*180/Math.PI)%360+360)%360;$('#head').textContent=HEAD[Math.round(hd/45)%8];}}
   if(composer){grade.uniforms.uTime.value=t;grade.uniforms.uDepth.value=depth;grade.uniforms.uMask.value=playing?1:0;grade.uniforms.uLow.value=playing&&D.air<50?1:0;composer.render(dt);}else renderer.render(scene,camera);}
-RACE.setup({id:'andaman-deep',name:'Andaman Deep',tag:'Most finds and species in one dive',max:4,unit:'points',
+RACE.setup({id:'andaman-deep',name:'Andaman Deep',tag:'Most finds and species in one dive',max:50,unit:'points',
   begin(info){start();msg(info.name,'Race: finds and species score points');},
   solo(){state='title';show('titleP');},
   stop(){state='over';paused=false;try{if(document.exitPointerLock)document.exitPointerLock();}catch(e){}$('#hud').hidden=true;panels.forEach(p=>$('#'+p).hidden=true);if(AC)AC.resume();}});

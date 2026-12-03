@@ -102,6 +102,6 @@ async function start(){RACED=false;HALT=false;last=performance.now();cook=D.map(
   D.forEach((_,i)=>{if(S.chef[i])cook[i]=1e-6});build();render();NET.board(null).then(showBoard)}
 NET.cheats({parvcash:['Lots of money',()=>{gain(Math.max(1e7,S.m*10));render()}],parvstar:['+10 stars',()=>{S.stars+=10;render()}],parvchef:['Unlock all dishes and chefs',()=>{S.lv=S.lv.map(l=>Math.max(l,1));S.chef=S.chef.map(()=>1);D.forEach((_,i)=>cook[i]=cook[i]||1e-6);render()}]});
 function begin(){RACED=true;HALT=false;S=fresh();cook=D.map(()=>0);served=0;mult=1;last=performance.now();build();render()}
-RACE.setup({id:'dhaba',name:'Dhaba Tycoon',tag:'Start with a chai stall, build a dhaba empire across India and beyond.',max:4,unit:'₹ earned',timeLimit:300,soloLabel:'Open my dhaba',localLabel:'Take turns · this device (2–4)',
+RACE.setup({id:'dhaba',name:'Dhaba Tycoon',tag:'Start with a chai stall, build a dhaba empire across India and beyond.',max:50,unit:'₹ earned',timeLimit:300,soloLabel:'Open my dhaba',localLabel:'Take turns · this device (2–4)',
   fmt:v=>fmt(v),begin,stop(){HALT=true},score:()=>Math.floor(S?S.life:0),solo:start});
 }</script></body></html>

@@ -593,7 +593,7 @@ function frame(now){requestAnimationFrame(frame);const dt=Math.min(.05,(now-last
   if(composer){grade.uniforms.uTime.value=t;grade.uniforms.uHit.value=hitFx;composer.render(dt);}else renderer.render(scene,camera);}
 requestAnimationFrame(frame);
 /* ---------- multiplayer: score race (everyone rides the basic app) ---------- */
-RACE.setup({id:'galli-rush',name:'Galli Rush',tag:'Race a 3-minute delivery shift. Most ₹ earned wins.',max:4,unit:'₹ earned',
+RACE.setup({id:'galli-rush',name:'Galli Rush',tag:'Race a 3-minute delivery shift. Most ₹ earned wins.',max:50,unit:'₹ earned',
   begin(){paused=false;if(AC)AC.resume();state='over';start(APPS[0]);},
   solo(){refreshTitle();show('titleP');},
   stop(){paused=false;if(AC)AC.resume();state='over';$('#hud').hidden=true;beam.visible=ring.visible=pin.visible=arrow.visible=false;refreshTitle();show('titleP');}});

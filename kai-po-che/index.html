@@ -491,7 +491,7 @@ function frame(now){requestAnimationFrame(frame);const dt=Math.min(.05,(now-last
   if(composer){grade.uniforms.uTime.value=t;grade.uniforms.uHit.value=hitT;
     camera.getWorldDirection(tmp);const fac=tmp.dot(SUN);const sp=camera.position.clone().addScaledVector(SUN,2000).project(camera);grade.uniforms.uSunUV.value.set(sp.x*.5+.5,sp.y*.5+.5);grade.uniforms.uSunAmt.value=smooth(.55,.9,fac);
     composer.render(dt);}else renderer.render(scene,camera);}
-RACE.setup({id:'kai-po-che',name:'Kai Po Che',tag:'Cut the most kites in one round',max:4,unit:'kites cut',
+RACE.setup({id:'kai-po-che',name:'Kai Po Che',tag:'Cut the most kites in one round',max:50,unit:'kites cut',
   begin(info){start();shout(info.name+' - fly!');},
   solo(){state='title';show('titleP');},
   stop(){state='over';paused=false;dholOn=false;$('#hud').hidden=true;panels.forEach(p=>$('#'+p).hidden=true);if(AC)AC.resume();}});

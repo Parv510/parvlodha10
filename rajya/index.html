@@ -116,5 +116,5 @@ async function start(){RACED=false;HALT=false;S=fresh();const sv=await NET.load(
   lastT=Date.now();render()}
 NET.cheats({parvgold:['Bigger stores, full resources',()=>{S.lv.granary+=3;R.forEach(r=>S.r[r]=cap());render()}],parvarmy:['+100 war elephants',()=>{S.u.elephant+=100;render()}],parvfast:['Finish building and training now',()=>{if(S.q)S.q.end=Date.now();S.tq.forEach(q=>q.end=Date.now())}]});
 function begin(){RACED=true;HALT=false;S=fresh();tab='k';armyDirty=false;lastT=Date.now();document.querySelectorAll('nav button').forEach(x=>x.setAttribute('aria-selected',x.dataset.t==='k'));['k','a','c','l'].forEach(t=>document.getElementById('t'+t).hidden=t!=='k');render()}
-RACE.setup({id:'rajya',name:'Rajya',tag:'Grow a village into an empire and take 30 legendary forts.',max:4,unit:'kingdom score',bare:true,timeLimit:300,soloLabel:'Enter my kingdom',localLabel:'Take turns · this device (2–4)',fmt:v=>Math.floor(v/1e8)+' forts · power '+fmt(v%1e8),begin,stop(){HALT=true},score,solo:start});
+RACE.setup({id:'rajya',name:'Rajya',tag:'Grow a village into an empire and take 30 legendary forts.',max:50,unit:'kingdom score',bare:true,timeLimit:300,soloLabel:'Enter my kingdom',localLabel:'Take turns · this device (2–4)',fmt:v=>Math.floor(v/1e8)+' forts · power '+fmt(v%1e8),begin,stop(){HALT=true},score,solo:start});
 }</script></body></html>

@@ -418,7 +418,7 @@ function frame(now){requestAnimationFrame(frame);const dt=Math.min(.033,(now-las
 requestAnimationFrame(frame);
 /* ---------- multiplayer: score race (fixed innings: Match 5 bowling, 18 balls, 3 wickets, no target; race never touches coins/stars) ---------- */
 function raceStop(){paused=false;if(AC)AC.resume();state='title';$('#hud').hidden=true;refreshTitle();show('titleP');}
-RACE.setup({id:'gully-cricket',name:'Gully Cricket',tag:'Race an 18-ball innings. Most runs wins.',max:4,unit:'runs',
+RACE.setup({id:'gully-cricket',name:'Gully Cricket',tag:'Race an 18-ball innings. Most runs wins.',max:50,unit:'runs',
   begin(){paused=false;if(AC)AC.resume();startMatch(4,'race');},
   solo(){raceStop();},stop(){raceStop();}});
 })();

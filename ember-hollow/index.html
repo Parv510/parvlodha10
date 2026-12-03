@@ -761,7 +761,7 @@ function frame(now){
     rays.uniforms.uSunUV.value.set(sp.x*.5+.5,sp.y*.5+.5);rays.uniforms.uAmt.value=smooth(.15,.6,facing)*(1-U.uSmoke.value*.5);
     composer.render(dt);}else renderer.render(scene,camera);
 }
-RACE.setup({id:'ember-hollow',name:'Ember Hollow',tag:'Save the most homes and highest score',max:4,unit:'points',
+RACE.setup({id:'ember-hollow',name:'Ember Hollow',tag:'Save the most homes and highest score',max:50,unit:'points',
   begin(info){start();toast(info.name+' - race: highest score wins');},
   solo(){state='title';show('titleP');resetWorld();},
   stop(){state='over';paused=false;$('#hud').hidden=true;panels.forEach(p=>$('#'+p).hidden=true);if(AC)AC.resume();}});

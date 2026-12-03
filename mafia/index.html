@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
+<title>Mafia</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--nx-acc:#c0392b;--gl:rgba(9,12,28,.68);--gl2:rgba(255,255,255,.07);--tx:#eef0ff;--mut:#a3abcf;--bd:rgba(255,255,255,.13);--vh:100dvh;color-scheme:dark}
+body.day{--gl:rgba(20,32,62,.6);--gl2:rgba(255,255,255,.12);--tx:#fff;--mut:#dde6fa;--bd:rgba(255,255,255,.3)}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;overflow:hidden;background:#070a18;color:var(--tx);font:15px/1.45 Inter,system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+#bg{position:fixed;inset:0;width:100%;height:100%;z-index:0;display:block}
+#app{position:fixed;left:0;top:0;width:100%;height:var(--vh);z-index:1;display:none;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);padding-top:env(safe-area-inset-top)}
+#app.on{display:grid}
+#app.chatOn{grid-template-rows:auto minmax(110px,40%) minmax(0,1fr)}
+#app.chatOn.typing{grid-template-rows:auto minmax(0,22%) minmax(0,1fr)}
+#hd{display:flex;align-items:center;gap:12px;padding:8px 12px;padding-right:190px;min-height:54px}
+#ph{font:800 21px/1 Cinzel,serif;letter-spacing:.03em;text-shadow:0 2px 10px rgba(0,0,0,.5);white-space:nowrap}
+#sub{font-size:12px;color:var(--mut);white-space:nowrap}
+#tm{margin-left:auto;font:700 19px/1 Cinzel,serif;min-width:44px;text-align:right;font-variant-numeric:tabular-nums}
+#tm.lo{color:#ff6b6b;animation:pulse .8s infinite}
+@keyframes pulse{50%{opacity:.45}}
+#stage{overflow-y:auto;overflow-x:hidden;padding:4px 12px 14px;-webkit-overflow-scrolling:touch}
+#panel{max-width:760px;margin:0 auto}
+@keyframes fin{from{opacity:0;transform:translateY(8px)}}
+#app.shake #stage{animation:shk .45s}
+@keyframes shk{20%{transform:translateX(-5px)}40%{transform:translateX(5px)}60%{transform:translateX(-3px)}80%{transform:translateX(2px)}}
+.card{background:var(--gl);border:1px solid var(--bd);border-radius:18px;padding:14px;margin-bottom:10px;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);transition:background-color 1.2s,border-color 1.2s}
+.card h2,.card h3{margin:0 0 6px;font:800 18px/1.2 Cinzel,serif}
+.card p{margin:4px 0;color:var(--mut)}
+.rolebar{display:flex;align-items:center;gap:8px;padding:8px 12px;margin-bottom:10px;border-radius:14px;font-weight:700;background:var(--gl);border:1px solid var(--c);color:var(--c);box-shadow:0 0 18px -6px var(--c);backdrop-filter:blur(8px)}
+.pg{display:grid;grid-template-columns:repeat(auto-fill,minmax(138px,1fr));gap:8px}
+.chip{display:flex;align-items:center;gap:8px;padding:8px 10px;min-height:46px;border-radius:13px;background:var(--gl2);border:1.5px solid var(--bd);color:inherit;font:600 14px Inter,sans-serif;text-align:left;cursor:pointer;position:relative;transition:transform .12s,border-color .2s,background .2s}
+.chip:active{transform:scale(.97)}
+.chip .dot{width:12px;height:12px;border-radius:50%;flex:none}
+.chip .nm{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chip em{font-style:normal;font-weight:400;color:var(--mut);font-size:12px}
+.chip .bd{flex:none;background:#ff5d5d;color:#fff;border-radius:999px;font:800 12px/1 Inter;padding:4px 7px}
+.chip .ck{flex:none;color:#7ae0a0;font-size:12px}
+.chip .pk{flex:none;font-size:11px;color:#ffb3b3}
+.chip.dead{opacity:.55;cursor:default}.chip.dead .nm{text-decoration:line-through}
+.chip.sel{border-color:#ffd166;background:rgba(255,209,102,.2);box-shadow:0 0 14px -4px #ffd166}
+.chip.dis{opacity:.35;pointer-events:none}
+.chip.st{cursor:default}
+.chip.skip{justify-content:center}
+.big{width:100%;min-height:50px;border:0;border-radius:14px;font:800 17px Cinzel,serif;background:#c0392b;color:#fff;cursor:pointer;margin-top:8px;letter-spacing:.02em;box-shadow:0 8px 20px -8px #c0392b}
+.big:disabled{opacity:.4;cursor:default}
+.big.alt{background:var(--gl2);color:var(--tx);box-shadow:none;border:1px solid var(--bd);font:700 15px Inter,sans-serif}
+.tgl{display:flex;width:100%;justify-content:space-between;align-items:center;min-height:50px;padding:0 14px;border-radius:14px;border:1.5px solid var(--bd);background:var(--gl2);color:inherit;font:600 15px Inter;cursor:pointer;margin-top:8px}
+.tgl b{padding:4px 12px;border-radius:999px;background:#555;font-size:13px}.tgl.on b{background:#c0392b}
+.hint{font-size:13px;color:var(--mut);text-align:center;margin:8px 0 0}
+.scene{perspective:900px;display:grid;place-items:center;padding:8px 0 6px}
+.rcard{width:min(270px,76vw);aspect-ratio:2/3;position:relative;transform-style:preserve-3d;transition:transform 1s cubic-bezier(.2,.8,.2,1)}
+.rcard.flip{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;border-radius:22px;backface-visibility:hidden;-webkit-backface-visibility:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:18px;box-shadow:0 24px 50px -10px rgba(0,0,0,.7)}
+.face.f{background:radial-gradient(circle at 50% 35%,#2b2f63,#10122e);border:2px solid #6f76c9;font:800 80px Cinzel,serif;color:#9aa2ff;animation:fl 2.4s ease-in-out infinite}
+@keyframes fl{50%{transform:translateY(-6px)}}
+.face.b{transform:rotateY(180deg);background:radial-gradient(circle at 50% 30%,color-mix(in srgb,var(--c) 38%,#12142c),#0b0d20);border:2px solid var(--c);box-shadow:0 0 50px -8px var(--c),0 24px 50px -10px rgba(0,0,0,.7)}
+.face.b .ic{font-size:76px;line-height:1;filter:drop-shadow(0 4px 12px var(--c))}
+.face.b h2{font:800 28px Cinzel,serif;margin:10px 0 4px;color:var(--c)}
+.face.b p{font-size:13px;margin:0;color:#dfe3ff}
+.ann{background:var(--gl);border:1px solid var(--bd);border-radius:16px;padding:14px 16px;margin-bottom:10px;font-size:17px;font-weight:600;animation:fin .6s both;backdrop-filter:blur(8px)}
+.big-ic{font-size:54px;text-align:center;animation:fl 3s ease-in-out infinite}
+.fallen{font-size:13px;color:var(--mut);margin:10px 2px 0}
+.vrow{margin-bottom:10px}.vrow h3{font:700 14px Inter;margin:0 0 6px}.vrow .pg{grid-template-columns:repeat(auto-fill,minmax(104px,1fr))}.vrow .chip{min-height:38px;font-size:13px;padding:5px 8px}
+table.rt{width:100%;border-collapse:collapse;font-size:14px}.rt td{padding:6px 4px;border-bottom:1px solid var(--bd)}.rt td:last-child{text-align:right;color:var(--mut)}
+.rb{display:inline-block;padding:2px 9px;border-radius:999px;font-weight:700;font-size:12px;border:1px solid}
+.rc{font-size:13px;color:var(--mut);margin:0 0 8px;padding-left:10px;border-left:2px solid var(--bd)}.rc b{color:var(--tx)}
+.win{font:800 30px/1.1 Cinzel,serif;text-align:center;margin:4px 0}
+#chat{display:none;flex-direction:column;min-height:0;margin:0 10px 10px;background:var(--gl);border:1px solid var(--bd);border-radius:18px;overflow:hidden;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);transition:background-color 1.2s}
+#app.chatOn #chat{display:flex}
+#tabs{display:flex;gap:6px;padding:8px 8px 0}
+#tabs button{flex:1;min-height:34px;border:0;border-radius:10px;background:var(--gl2);color:var(--mut);font:700 13px Inter;cursor:pointer}
+#tabs button.on{background:rgba(255,255,255,.2);color:var(--tx)}
+#msgs{flex:1;min-height:0;overflow-y:auto;padding:8px 12px;-webkit-overflow-scrolling:touch}
+#msgs .m{margin:0 0 5px;word-break:break-word;font-size:15px}
+#msgs .m b{font-weight:700;margin-right:5px;text-shadow:0 1px 4px rgba(0,0,0,.6)}
+#msgs .m.me{background:rgba(255,255,255,.07);border-radius:8px;padding:2px 6px;margin-left:-6px}
+#msgs .sys{margin:8px 0;text-align:center;font-size:12.5px;color:var(--mut);font-style:italic}
+#msgs .em{color:var(--mut);text-align:center;margin-top:20px;font-size:14px}
+#cf{display:flex;gap:8px;padding:8px;border-top:1px solid var(--bd)}
+#ci{flex:1;min-height:44px;border-radius:12px;border:1.5px solid var(--bd);background:rgba(0,0,0,.28);color:var(--tx);font:16px Inter,sans-serif;padding:0 12px;outline:none}
+#ci:focus{border-color:#ffd166}
+#ci:disabled{opacity:.5}
+#cs{min-height:44px;min-width:64px;border:0;border-radius:12px;background:#c0392b;color:#fff;font:700 15px Inter;cursor:pointer}
+#cs:disabled{opacity:.4}
+@media(min-width:900px){
+ #app.chatOn,#app.chatOn.typing{grid-template-columns:minmax(0,1fr) 420px;grid-template-rows:auto minmax(0,1fr)}
+ #app.chatOn #hd{grid-column:1/-1}
+ #app.chatOn #chat{grid-column:2;grid-row:2;margin:0 12px 12px 0}
+ #app.chatOn #stage{grid-column:1;grid-row:2}
+}
+</style></head><body>
+<canvas id="bg"></canvas>
+<div id="app"><div id="hd"><div><div id="ph"></div><div id="sub"></div></div><div id="tm"></div></div>
+<div id="stage"><div id="panel"></div></div>
+<div id="chat"><div id="tabs"></div><div id="msgs"></div><form id="cf" autocomplete="off"><input id="ci" maxlength="200" enterkeyhint="send" autocomplete="off" aria-label="Chat message"><button id="cs" type="submit">Send</button></form></div></div>
+<script src="../kit/net.js"></script>
+<script>{
+const $=id=>document.getElementById(id),esc=NET.esc;
+const RL={M:{n:'Mafia',c:'#ff5560',i:'🔪',a:'Mafia',t:'Each night, choose someone to eliminate. Blend in by day. You win when the Mafia equal or outnumber everyone else.'},
+D:{n:'Doctor',c:'#3ddc97',i:'💉',a:'the Doctor',t:'Each night, protect one player (yourself included). You cannot protect the same person two nights in a row.'},
+T:{n:'Detective',c:'#5aa9ff',i:'🔍',a:'the Detective',t:'You get ONE final guess at who the Mafia is. Right: the village wins. Wrong: you are out. You may wait for a better night.'},
+V:{n:'Villager',c:'#f5b942',i:'🏠',a:'a Villager',t:'No special power. Talk, watch, and vote out the Mafia during the day.'}};
+const rnd=n=>Math.random()*n|0,pick=a=>a[rnd(a.length)];
+const nm=i=>NET.name(i);
+const living=g=>{const r=[];for(let i=0;i<g.n;i++)if(g.a[i]===1)r.push(i);return r};
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
+let G=null,gid=-1,AI=null,endAt=Infinity,closeAt=0,minAt=0;
+function AIreset(){AI={at:[],vt:[],acc:[],cnt:[],lastMsg:[],nextChat:0,defer:[],fv:0,recent:[]};endAt=Infinity;closeAt=0;minAt=0}
+function phaseTimer(g,s){endAt=s>0?Date.now()+s*1000:Infinity;g.tl=s>0?s:0}
+/* ================= HOST LOGIC ================= */
+function start({players,solo,local}){
+  const pl=players.map(p=>Object.assign({},p));
+  if(local){let b=1;while(pl.length<6)pl.push({n:'Bot '+b++,bot:1})}
+  else if(solo){let b=1;while(pl.length<10)pl.push({n:'Bot '+b++,bot:1})}
+  const n=pl.length;AIreset();
+  const g={id:(Math.random()*1e9)|0,ph:'setup',n,sm:0,nm:1,m2:0,ro:'',a:Array(n).fill(1),rd:0,tl:0,an:[],kd:'',w:'',rc:[],pk:[],dn:[],dl:-1,du:0,lm:-1,v:[],rdy:Array(n).fill(0),c:{v:[],g:[],m:[]},k:{v:0,g:0,m:0}};
+  if(solo||local)g.__pl=pl;
+  if(n<10||/[?&]preview/.test(location.search))deal(g,0);
+  return g}
+function deal(g,m2){const n=g.n,k=(m2&&n>=10)?2:1,idx=shuffle([...Array(n).keys()]),r=Array(n).fill('V');
+  for(let i=0;i<k;i++)r[idx[i]]='M';r[idx[k]]='T';r[idx[k+1]]='D';
+  g.ro=r.join('');g.nm=k;g.m2=k===2?1:0;g.rd=0;g.ph='role';g.rdy=Array(n).fill(0);phaseTimer(g,NET.local?0:16)}
+function addMsg(g,ch,s,t){const a=g.c[ch];a.push([s,t]);g.k[ch]++;while(a.length>120)a.shift();let tot=0;for(const m of a)tot+=m[1].length;while(tot>9000&&a.length>1)tot-=a.shift()[1].length}
+const sys=(g,t)=>addMsg(g,'v',-1,t);
+function needs(g,i){const r=g.ro[i];return g.a[i]===1&&(r==='M'||r==='D'||(r==='T'&&!g.du))}
+function beginNight(g){g.ph='night';g.rd++;const n=g.n,now=Date.now();g.pk=Array(n).fill(-1);g.lm=-1;g.dn=[];g.v=[];g.an=[];
+  for(let i=0;i<n;i++){g.dn[i]=g.a[i]!==1?1:needs(g,i)?0:(NET.isLocal(i)?0:1);AI.at[i]=now+2500+Math.random()*(NET.local?1500:7000)}
+  closeAt=0;minAt=NET.local?0:now+9000;phaseTimer(g,NET.local?0:40);NET.publish(g,true)}
+function setPick(g,i,t){if(g.ph!=='night'||g.a[i]!==1||!Number.isInteger(t))return false;const r=g.ro[i],okT=t>=0&&t<g.n&&g.a[t]===1;
+  if(r==='M'){if(!okT||g.ro[t]==='M')return false;g.pk[i]=t;g.lm=i;g.dn[i]=1;return true}
+  if(r==='D'){if(!okT||t===g.dl)return false;g.pk[i]=t;g.dn[i]=1;return true}
+  if(r==='T'){if(g.du||g.pk[i]!==-1)return false;if(t===-2){g.pk[i]=-2;g.dn[i]=1;return true}if(!okT||t===i)return false;g.pk[i]=t;g.dn[i]=1;return true}
+  return false}
+function botNight(g,i){const r=g.ro[i],L=living(g);
+  if(r==='M'){const c=L.filter(j=>g.ro[j]!=='M');setPick(g,i,pick(c))}
+  else if(r==='D'){const c=L.filter(j=>j!==g.dl);const t=(i!==g.dl&&Math.random()<.35)?i:pick(c);setPick(g,i,t)}
+  else if(r==='T'){let t=-2;if(!g.du&&(g.rd>=3||(g.rd===2&&Math.random()<.55))){const ms=L.filter(j=>g.ro[j]==='M');
+      if(Math.random()<.5&&ms.length)t=pick(ms);else t=pick(L.filter(j=>j!==i))}
+    setPick(g,i,t)}
+  else g.dn[i]=1}
+function winner(g){let m=0,o=0;for(let i=0;i<g.n;i++)if(g.a[i]===1){if(g.ro[i]==='M')m++;else o++}return m===0?'V':m>=o?'M':''}
+function resolveNight(g){const an=[],rn={mt:-1,sv:-1,k:-1,dg:0,dt:-1,e:-1};let win='',tOut=false;
+  const L=living(g),ti=L.find(i=>g.ro[i]==='T'),di=L.find(i=>g.ro[i]==='D');
+  if(ti!=null&&g.pk[ti]>=0){const t=g.pk[ti];rn.dt=t;g.du=1;
+    if(g.ro[t]==='M'){rn.dg=2;g.a[t]=0;win=winner(g);
+      an.push(win==='V'?'The Detective found the Mafia: '+nm(t)+'!':'The Detective caught a Mafia member: '+nm(t)+'. They were Mafia and are out!')}
+    else{rn.dg=1;tOut=true}}
+  if(!win){
+    const ms=living(g).filter(i=>g.ro[i]==='M'),pk=ms.filter(i=>g.pk[i]>=0);let mt=-1;
+    if(pk.length===1)mt=g.pk[pk[0]];else if(pk.length>1)mt=g.pk[pk.includes(g.lm)?g.lm:pk[0]];
+    if(mt<0||g.a[mt]!==1){const c=living(g).filter(i=>g.ro[i]!=='M');mt=pick(c)}
+    rn.mt=mt;rn.sv=(di!=null&&g.pk[di]>=0)?g.pk[di]:-1;g.dl=rn.sv;
+    if(mt===rn.sv)an.push(tOut?"The Doctor saved the Mafia's victim.":'The Doctor saved someone — nobody died.');
+    else{g.a[mt]=0;rn.k=mt;an.push(nm(mt)+' was killed in the night. They were '+RL[g.ro[mt]].a+'.')}
+    if(tOut&&g.a[ti]===1){g.a[ti]=0;an.push('The Detective guessed wrong and is out.')}
+    win=winner(g)}
+  g.rc.push(rn);g.an=an;g.kd='n';g.w=win;g.ph='rev';phaseTimer(g,NET.local?9:7);closeAt=0;
+  sys(g,'Morning, day '+g.rd+'. '+an.join(' '));NET.publish(g,true)}
+function beginDay(g){const now=Date.now();g.ph='day';g.v=Array(g.n).fill(-2);g.pk=[];g.dn=[];g.an=[];AI.fv=0;AI.nextChat=now+2200;AI.defer=[];
+  for(let i=0;i<g.n;i++)AI.vt[i]=now+25000+Math.random()*70000;
+  sys(g,'Day '+g.rd+' — talk it out, then vote.');phaseTimer(g,120);NET.publish(g,true)}
+function resolveDay(g){const n=g.n,cnt=Array(n).fill(0);let skip=0;
+  g.v.forEach((t,i)=>{if(g.a[i]!==1)return;if(t===-1)skip++;else if(t>=0&&g.a[t]===1)cnt[t]++});
+  let max=0,who=-1,tie=false;cnt.forEach((c,i)=>{if(c>max){max=c;who=i;tie=false}else if(c===max&&c>0)tie=true});
+  const an=[];const rn=g.rc[g.rc.length-1];
+  if(who>=0&&!tie&&max>skip){g.a[who]=0;if(rn)rn.e=who;an.push(nm(who)+' was voted out with '+max+' vote'+(max>1?'s':'')+'. They were '+RL[g.ro[who]].a+'.')}
+  else an.push(max===0||skip>=max&&!tie?'The village chose to wait. Nobody was eliminated.':'The vote was tied. Nobody was eliminated.');
+  g.w=winner(g);g.an=an;g.kd='d';g.ph='rev';phaseTimer(g,NET.local?9:7);sys(g,an[0]);NET.publish(g,true)}
+function endRev(g){if(g.w){g.ph='end';g.tl=0;endAt=Infinity;NET.publish(g,true)}else if(g.kd==='n')beginDay(g);else beginNight(g)}
+/* ---- bots ---- */
+const ACC=["I think it's {X}, they're too quiet.","{X} is acting suspicious. Just saying.","My gut says {X}.","Has anyone noticed {X} hasn't said much?","I'd vote {X} today.","Something's off about {X}.","Let's look at {X} first.","{X} keeps dodging. Sus.","I don't trust {X}, sorry.","Vote {X}, I have a bad feeling."];
+const NEU=["Anyone have a lead?","I'm just a villager, I promise.","Who do we trust here?","Let's not rush, think it through.","Skipping is a waste, let's pick someone.","The Mafia is laughing at us right now.","Stay sharp everyone.","Talk to me people, silence helps the Mafia.","I'll vote with the majority if it makes sense.","Is the Doctor still alive?","I wish the Detective would speak up. Or not."];
+const DEF=["Why me, {X}? I'm a villager!","Wow, {X}, accusing me? Suspicious.","I'm innocent. Look elsewhere, {X}.","That's a reach, {X}. I have been talking plenty.","{X}, you're deflecting.","Not me! Check {X} instead."];
+const AGR=["I agree with {Y}, {X} does seem off.","{Y} might be onto something about {X}.","Same as {Y}, I'm leaning {X}."];
+const reEsc=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+function aiHear(g,from,t){AI.cnt[from]=(AI.cnt[from]||0)+1;const low=t.toLowerCase();
+  const acc=/think|suspect|sus|vote|mafia|liar|fishy|killer|quiet|it'?s|guilty|lying|shady|off|dodg/.test(low);
+  for(let i=0;i<g.n;i++){if(i===from||g.a[i]!==1)continue;const n=nm(i).toLowerCase();if(n.length<2)continue;
+    if(!new RegExp('(^|[^a-z0-9])'+reEsc(n)+'(?![a-z0-9])').test(low))continue;
+    if(acc){AI.acc[i]=(AI.acc[i]||0)+1;if(NET.isBot(i)&&Math.random()<.75)AI.defer.push({at:Date.now()+1500+Math.random()*2200,i,x:from})}}}
+function weigh(g,i,t){let w=1+(AI.acc[t]||0)*1.6+((AI.cnt[t]||0)===0?1.3:0);if(g.ro[i]==='M'&&g.ro[t]==='M')w=0;if(t===i)w=0;return w}
+function pickSus(g,i){const c=living(g).filter(j=>weigh(g,i,j)>0);if(!c.length)return -1;const ws=c.map(j=>weigh(g,i,j)),tot=ws.reduce((a,b)=>a+b,0);let r=Math.random()*tot;for(let k=0;k<c.length;k++){r-=ws[k];if(r<=0)return c[k]}return c[c.length-1]}
+function botVote(g,i){let best=-1,bs=-1;const L=living(g);let anyAcc=0;L.forEach(j=>{anyAcc+=AI.acc[j]||0});
+  if(!anyAcc&&Math.random()<.12)return -1;
+  L.forEach(j=>{const w=weigh(g,i,j);if(w<=0)return;const s=w*(.6+Math.random()*.9);if(s>bs){bs=s;best=j}});return best}
+function fill(s,X,Y){return s.replace(/\{X\}/g,X).replace(/\{Y\}/g,Y||'')}
+function say(g,i,text){addMsg(g,'v',i,text);aiHear(g,i,text);AI.recent.push(text);if(AI.recent.length>10)AI.recent.shift()}
+function botSay(g){const bots=living(g).filter(i=>NET.isBot(i));if(!bots.length)return;
+  bots.sort((a,b)=>((AI.cnt[a]||0)-(AI.cnt[b]||0))+(Math.random()-.5)*2.5);const i=bots[0],sus=pickSus(g,i),r=Math.random();let line='';
+  for(let k=0;k<4;k++){
+    if(r<.55&&sus>=0)line=fill(pick(ACC),nm(sus));
+    else if(r<.68&&sus>=0){const top=living(g).filter(j=>j!==i&&j!==sus).sort((a,b)=>(AI.cnt[b]||0)-(AI.cnt[a]||0))[0];line=top!=null?fill(pick(AGR),nm(sus),nm(top)):fill(pick(ACC),nm(sus))}
+    else if(r<.76){const last=g.rc[g.rc.length-1],d=last&&last.k>=0?nm(last.k):'';line=d?'Rest in peace '+d+'. We have to find the Mafia.':pick(NEU)}
+    else line=pick(NEU);
+    if(!AI.recent.includes(line))break}
+  say(g,i,line)}
+/* ---- host tick ---- */
+function tick(){const g=G;if(!g||!NET.isHost||!NET.started||!AI)return;const ph=g.ph;if(ph==='setup'||ph==='end')return;
+  const now=Date.now();let ch=false;
+  if(ph==='role'){for(let i=0;i<g.n;i++)if(!g.rdy[i]&&NET.isBot(i)){g.rdy[i]=1;ch=true}
+    if(g.rdy.every(x=>x)||now>=endAt){beginNight(g);return}}
+  else if(ph==='night'){
+    for(let i=0;i<g.n;i++)if(g.a[i]===1&&g.dn[i]===0&&NET.isBot(i)&&now>=(AI.at[i]||0)){botNight(g,i);ch=true}
+    const all=g.a.every((x,i)=>x!==1||g.dn[i]===1);
+    if(all&&!closeAt)closeAt=Math.max(now+(NET.local?700:1500),minAt);
+    if((closeAt&&now>=closeAt)||now>=endAt){resolveNight(g);return}}
+  else if(ph==='rev'){if(now>=endAt){endRev(g);return}}
+  else if(ph==='day'){
+    for(let i=0;i<g.n;i++)if(g.a[i]===1&&g.v[i]===-2&&NET.isBot(i)&&now>=(AI.vt[i]||0)){g.v[i]=botVote(g,i);ch=true}
+    if(now>=AI.nextChat){AI.nextChat=now+2500+Math.random()*4500;botSay(g);ch=true}
+    if(AI.defer.length){AI.defer=AI.defer.filter(d=>{if(now<d.at)return true;if(g.a[d.i]===1&&NET.isBot(d.i)){say(g,d.i,fill(pick(DEF),nm(d.x)));ch=true}return false})}
+    const all=g.a.every((x,i)=>x!==1||g.v[i]!==-2);
+    if(all&&!AI.fv){AI.fv=1;endAt=Math.min(endAt,now+(NET.local?3000:5000))}
+    if(now>=endAt){resolveDay(g);return}}
+  const tl=isFinite(endAt)?Math.max(0,Math.ceil((endAt-now)/1000)):0;if(tl!==g.tl){g.tl=tl;ch=true}
+  if(ch)NET.publish(g)}
+setInterval(tick,250);
+function act(slot,d){const g=G;if(!g||!d||!NET.isHost||!AI||!(slot>=0&&slot<g.n))return;const a=d.a,host=NET.local||slot===NET.mySlot;
+  if(a==='tog'&&g.ph==='setup'&&host&&g.n>=10){g.sm=g.sm?0:1;NET.publish(g);return}
+  if(a==='deal'&&g.ph==='setup'&&host){deal(g,g.sm);NET.publish(g,true);return}
+  if(a==='ready'&&g.ph==='role'){g.rdy[slot]=1;NET.publish(g);return}
+  if(a==='pick'){if(setPick(g,slot,+d.t))NET.publish(g,true);return}
+  if(a==='ack'&&g.ph==='night'&&g.a[slot]===1&&!needs(g,slot)){g.dn[slot]=1;NET.publish(g);return}
+  if(a==='vote'&&g.ph==='day'&&g.a[slot]===1){const t=+d.t;if(t===-1||t===-2||(Number.isInteger(t)&&t>=0&&t<g.n&&g.a[t]===1&&t!==slot)){g.v[slot]=t;NET.publish(g)}return}
+  if(a==='end'&&g.ph==='day'&&host){resolveDay(g);return}
+  if(a==='cont'&&g.ph==='rev'&&host){endRev(g);return}
+  if(a==='chat'){const t=String(d.t==null?'':d.t).replace(/\s+/g,' ').trim().slice(0,200);if(!t)return;const now=Date.now();
+    if(now-(AI.lastMsg[slot]||0)<1000)return;const al=g.a[slot]===1,c=d.c;
+    if(c==='v'){if(!al||g.ph!=='day')return}
+    else if(c==='g'){if(al)return}
+    else if(c==='m'){if(!al||g.ro[slot]!=='M'||!g.m2||(g.ph!=='night'&&g.ph!=='day'))return}
+    else return;
+    AI.lastMsg[slot]=now;addMsg(g,c,slot,t);if(c==='v')aiHear(g,slot,t);NET.publish(g)}}
+function onBecomeHost(){const g=G;if(!g)return;AIreset();const now=Date.now();
+  endAt=g.tl>0?now+g.tl*1000:Infinity;minAt=0;closeAt=0;
+  for(let i=0;i<g.n;i++){AI.at[i]=now+2000+Math.random()*5000;AI.vt[i]=now+8000+Math.random()*50000}AI.nextChat=now+3000}
+/* ================= CLIENT UI ================= */
+let sel=-1,LQ={key:'',list:[],idx:-1,cur:-1},ukey='',lastSig='',lastPh='',lastChat={},cview='v',tabKey='',sendAt=0,vAt=0,flipped='';
+const viewer=()=>NET.local?((G&&(G.ph==='role'||G.ph==='night'))?LQ.cur:-1):NET.mySlot;
+const humans=g=>{const r=[];for(let i=0;i<g.n;i++)if(NET.isLocal(i))r.push(i);return r};
+function pubRole(g,i,me){if(g.ph==='end'||g.a[i]!==1)return g.ro[i];if(me>=0&&i===me)return g.ro[i];if(me>=0&&g.m2&&g.ro[me]==='M'&&g.ro[i]==='M')return 'M';return ''}
+function chip(g,i,me,o){o=o||{};const dead=g.a[i]!==1,r=pubRole(g,i,me);
+  return `<button type="button" class="chip ${dead?'dead':''} ${o.cls||''}" ${o.attr||''}><i class="dot" style="background:${NET.color(i)}"></i><span class="nm">${esc(nm(i))}${i===me&&!NET.local?' <em>(you)</em>':''}</span>${r?`<span title="${RL[r].n}">${RL[r].i}</span>`:''}${o.ex||''}</button>`}
+const grid=h=>`<div class="pg">${h}</div>`;
+function bar(g,me){if(me<0||!g.ro)return '';const r=g.ro[me],o=RL[r];return `<div class="rolebar" style="--c:${o.c}"><span style="font-size:22px">${o.i}</span><span>You are ${esc(o.a)}${g.a[me]!==1?' · out of the game':''}</span></div>`}
+function tally(g){const c=Array(g.n).fill(0);let s=0;(g.v||[]).forEach((t,i)=>{if(g.a[i]!==1)return;if(t===-1)s++;else if(t>=0)c[t]++});return{c,s}}
+function pSetup(g){const host=NET.isHost;
+  return `<div class="card"><h2>The village gathers</h2><p>${g.n} players are in town. One of them is not who they seem.</p>
+  ${g.n>=10?(host?`<button type="button" class="tgl ${g.sm?'on':''}" data-a="tog"><span>Two Mafia</span><b>${g.sm?'ON':'OFF'}</b></button><p class="hint">With 10+ players the host can add a second Mafia.</p>`:`<p>Mafia in play: <b>${g.sm?2:1}</b></p>`):''}
+  ${host?`<button type="button" class="big" data-a="deal">Deal the roles</button>`:'<p class="hint">Waiting for the host to deal the roles…</p>'}</div>
+  <div class="card"><h3>Roles</h3><p>🔪 Mafia · 🔍 Detective · 💉 Doctor · 🏠 Villagers</p></div>`}
+function pRole(g,me){
+  if(NET.local&&me<0)return `<div class="card"><p class="big-ic">🎴</p><h2 style="text-align:center">Dealing the roles…</h2><p class="hint">Pass the device to each player in turn.</p></div>`;
+  if(me<0)return `<div class="card"><h2>Spectating</h2><p>The roles are being dealt. Hidden roles stay hidden until players fall.</p></div>`;
+  const r=g.ro[me],o=RL[r],key=g.id+':'+me;let ptn='';
+  if(r==='M'&&g.m2){const o2=[];for(let i=0;i<g.n;i++)if(i!==me&&g.ro[i]==='M')o2.push(nm(i));ptn=`<p style="margin-top:8px;color:#ffb3b3">Your partner: <b>${esc(o2.join(', '))}</b></p>`}
+  const done=!!g.rdy[me];
+  return `<div class="scene"><div class="rcard ${flipped===key?'flip':''}" id="rcard" data-key="${key}"><div class="face f">?</div><div class="face b" style="--c:${o.c}"><div class="ic">${o.i}</div><h2>${o.n}</h2><p>${esc(o.t)}</p>${ptn}</div></div></div>
+  ${NET.local?`<button type="button" class="big" data-a="hide">Hide &amp; pass the device</button>`:`<button type="button" class="big" data-a="ready" ${done?'disabled':''}>${done?'Waiting for the others…':"I'm ready"}</button><p class="hint" id="wt"></p>`}`}
+function pNight(g,me){let h='';const alive=me>=0&&g.a[me]===1;
+  if(NET.local&&me<0)return `<div class="card"><p class="big-ic">🌙</p><h2 style="text-align:center">Night falls…</h2><p class="hint" style="text-align:center">Pass the device to each player in turn.</p></div>`;
+  h+=bar(g,me);
+  if(me<0)return h+`<div class="card"><p class="big-ic">🌙</p><h2 style="text-align:center">The village sleeps</h2><p class="hint" style="text-align:center">You are watching.</p></div>`+grid(living(g).map(i=>chip(g,i,me,{cls:'st'})).join(''));
+  if(!alive)return h+`<div class="card"><p class="big-ic">👻</p><h2 style="text-align:center">You are a ghost</h2><p class="hint" style="text-align:center">Watch the night unfold. Whisper with the other ghosts in the Ghosts chat.</p></div>`;
+  const r=g.ro[me],L=living(g),done=g.dn[me]===1,left=g.a.filter((x,i)=>x===1&&!g.dn[i]).length;
+  if(r==='M'){const c=L.filter(i=>g.ro[i]!=='M'),pt=g.m2?L.find(i=>i!==me&&g.ro[i]==='M'):null;
+    h+=`<div class="card"><h3>🔪 Choose who to eliminate</h3><p>${done?'Choice locked in — you can still change it.':'Tap a villager. You must choose.'}${pt!=null?` Your partner <b>${esc(nm(pt))}</b> picks too; the last pick counts.`:''}</p></div>`+
+      grid(c.map(i=>chip(g,i,me,{cls:g.pk[me]===i?'sel':'',attr:`data-p="${i}"`,ex:pt!=null&&g.pk[pt]===i?'<span class="pk">partner</span>':''})).join(''))}
+  else if(r==='D'){h+=`<div class="card"><h3>💉 Who do you protect?</h3><p>${done?'Choice locked in — you can still change it.':'You may protect yourself.'}${g.dl>=0?` You protected <b>${esc(nm(g.dl))}</b> last night, so not them again.`:''}</p></div>`+
+      grid(L.map(i=>chip(g,i,me,{cls:(g.pk[me]===i?'sel':'')+(i===g.dl?' dis':''),attr:`data-p="${i}"`})).join(''))}
+  else if(r==='T'){
+    if(g.du)h+=`<div class="card"><p class="big-ic">🔍</p><h3 style="text-align:center">Your guess is spent</h3><p class="hint" style="text-align:center">You used your one guess. Sleep tight, Detective.</p></div>`;
+    else if(done)h+=`<div class="card"><p class="big-ic">🔍</p><h3 style="text-align:center">Decision made</h3><p class="hint" style="text-align:center">${g.pk[me]===-2?'You wait for a later night.':'Your final guess is in. Dawn will tell.'}</p></div>`;
+    else h+=`<div class="card"><h3>🔍 Your ONE final guess</h3><p>Pick who you think is the Mafia. Right: the village wins. Wrong: you are out. Or wait for a better night.</p></div>`+
+      grid(L.filter(i=>i!==me).map(i=>chip(g,i,me,{cls:sel===i?'sel':'',attr:`data-s="${i}"`})).join(''))+
+      `<button type="button" class="big" data-a="guess" ${sel<0?'disabled':''}>${sel<0?'Select a suspect':'Accuse '+esc(nm(sel))+' — final'}</button><button type="button" class="big alt" data-a="wait">Wait for a later night</button>`}
+  else{h+=`<div class="card"><p class="big-ic">😴</p><h3 style="text-align:center">You sleep…</h3><p class="hint" style="text-align:center">Footsteps outside. A distant howl. The village waits for dawn.</p></div>`;
+    if(NET.local)h+=`<button type="button" class="big" data-a="ack" id="ackb" ${Date.now()<vAt?'disabled':''}>I'm done sleeping</button>`}
+  if(NET.local){if(r==='M'||r==='D'||r==='T')h+=`<button type="button" class="big alt" data-a="hide" ${done?'':'disabled'}>Hide &amp; pass the device</button>`;else h+=`<button type="button" class="big alt" data-a="hide" ${done?'':'disabled'}>Hide &amp; pass the device</button>`}
+  else h+=`<p class="hint" id="wt">${left>0?'Waiting for '+left+' more…':'Dawn is coming…'}</p>`;
+  return h}
+function pRev(g,me){const night=g.kd==='n';
+  return `<div class="big-ic" style="margin-top:6px">${night?'🌅':'⚖️'}</div><h2 style="text-align:center;font:800 24px Cinzel,serif;margin:4px 0 10px">${night?'Morning, day '+g.rd:'The village has spoken'}</h2>`+
+    g.an.map((t,i)=>`<div class="ann" style="animation-delay:${.25+i*.45}s">${esc(t)}</div>`).join('')+
+    (NET.isHost?`<button type="button" class="big alt" data-a="cont">Continue</button>`:'')+
+    `<div style="height:8px"></div>`+grid(g.a.map((x,i)=>i).map(i=>chip(g,i,me,{cls:'st'})).join(''))}
+function pDay(g,me){const t=tally(g),alive=me>=0&&g.a[me]===1,L=living(g);let h=bar(g,me);
+  const fallen=g.a.map((x,i)=>i).filter(i=>g.a[i]!==1);
+  const fl=fallen.length?`<p class="fallen">☠ Fallen: ${fallen.map(i=>esc(nm(i))+' ('+RL[g.ro[i]].n+')').join(' · ')}</p>`:'';
+  if(NET.local){
+    h+=`<div class="card"><h3>☀️ Day ${g.rd} — vote together</h3><p>Talk it over out loud. Each player picks who they think is the Mafia. Tap your pick again to undo.</p></div>`;
+    h+=grid(L.map(i=>chip(g,i,-1,{cls:'st',ex:(t.c[i]?`<span class="bd">${t.c[i]}</span>`:'')+(g.v[i]!==-2?'<span class="ck">✓</span>':'')})).join(''));
+    humans(g).filter(i=>g.a[i]===1).forEach(s=>{h+=`<div class="vrow card" style="margin-top:10px"><h3 style="color:${NET.color(s)}">${esc(nm(s))} votes ${g.v[s]===-2?'':g.v[s]===-1?'(skip)':'→ '+esc(nm(g.v[s]))}</h3><div class="pg">`+
+      L.filter(i=>i!==s).map(i=>`<button type="button" class="chip ${g.v[s]===i?'sel':''}" data-lv="${s}:${i}"><i class="dot" style="background:${NET.color(i)}"></i><span class="nm">${esc(nm(i))}</span></button>`).join('')+
+      `<button type="button" class="chip skip ${g.v[s]===-1?'sel':''}" data-lv="${s}:-1">Skip</button></div></div>`});
+    h+=`<button type="button" class="big" data-a="end">Count the votes now</button>`+fl;return h}
+  h+=`<div class="card"><h3>☀️ Day ${g.rd} — who is the Mafia?</h3><p>${alive?(g.v[me]===-2?'Talk, then tap a player to vote. Tap again to undo.':g.v[me]===-1?'You chose to skip.':'You voted for <b>'+esc(nm(g.v[me]))+'</b>.'):'You cannot vote, but you can watch and whisper with the ghosts.'}</p></div>`;
+  h+=grid(L.map(i=>chip(g,i,me,{cls:(g.v[me]===i?'sel':'')+(alive&&i!==me?'':' st'),attr:alive&&i!==me?`data-v="${i}"`:'',ex:(t.c[i]?`<span class="bd">${t.c[i]}</span>`:'')+(g.v[i]!==-2?'<span class="ck">✓</span>':'')})).join('')+
+    (alive?`<button type="button" class="chip skip ${g.v[me]===-1?'sel':''}" data-v="-1">Skip vote${t.s?` <span class="bd">${t.s}</span>`:''}</button>`:''));
+  if(NET.isHost)h+=`<button type="button" class="big alt" data-a="end">End discussion &amp; count votes</button>`;
+  return h+fl}
+function pEnd(g,me){const w=g.w,mine=me>=0&&!NET.local?(g.ro[me]==='M')===(w==='M'):null;
+  let h=`<div class="big-ic">${w==='V'?'🏆':'🌑'}</div><div class="win" style="color:${w==='V'?'#ffd166':'#ff5560'}">${w==='V'?'The Village wins!':'The Mafia wins!'}</div>`+
+   `<p class="hint" style="margin:0 0 10px">${w==='V'?'The Mafia has been rooted out.':'The Mafia has taken over the village.'}${mine==null?'':mine?' <b>You won!</b>':' You lost this time.'}</p>`;
+  const order=g.a.map((x,i)=>i).sort((a,b)=>'MTDV'.indexOf(g.ro[a])-'MTDV'.indexOf(g.ro[b]));
+  h+=`<div class="card"><h3>Who was who</h3><table class="rt">${order.map(i=>{const o=RL[g.ro[i]];return `<tr><td><i class="dot" style="display:inline-block;width:11px;height:11px;border-radius:50%;background:${NET.color(i)};margin-right:7px"></i>${esc(nm(i))}${i===me&&!NET.local?' <em style="color:var(--mut)">(you)</em>':''}</td><td><span class="rb" style="color:${o.c};border-color:${o.c}">${o.i} ${o.n}</span></td><td>${g.a[i]===1?'survived':'out'}</td></tr>`}).join('')}</table></div>`;
+  h+=`<div class="card"><h3>Recap</h3>`+g.rc.map((r,k)=>{let t=`<b>Night ${k+1}</b> — `;
+    if(r.mt>=0)t+=`Mafia chose ${esc(nm(r.mt))}${r.k>=0?` (${esc(nm(r.k))} died)`:r.sv===r.mt?', but the Doctor protected them':' '}. `;
+    if(r.sv>=0&&r.sv!==r.mt)t+=`Doctor protected ${esc(nm(r.sv))}. `;
+    if(r.dg)t+=`Detective accused ${esc(nm(r.dt))}: ${r.dg===2?'correct!':'wrong, out.'} `;
+    if(r.mt<0&&!r.dg)t+='quiet night. ';
+    const lastR=k===g.rc.length-1;
+    if(!(lastR&&g.kd==='n'))t+=`<b>Day ${k+1}</b> — `+(r.e>=0?`${esc(nm(r.e))} (${RL[g.ro[r.e]].n}) voted out.`:'nobody voted out.');
+    return `<p class="rc">${t}</p>`}).join('')+`</div>`;
+  h+=NET.online&&!NET.isHost?`<button type="button" class="big" disabled>Waiting for the host…</button>`:`<button type="button" class="big" data-a="again">Play again</button>`;
+  h+=`<button type="button" class="big alt" data-a="menu">Menu</button>`;return h}
+function sigOf(g,me){const base=[g.ph,g.rd,g.a.join(''),me,g.w,sel,LQ.cur,g.du,g.dl,NET.isHost,g.sm,g.an.join('|')];
+  if(g.ph==='night')base.push(g.dn.join(''),g.pk.join(','),Date.now()<vAt);
+  else if(g.ph==='day')base.push(g.v.join(','));
+  else if(g.ph==='role')base.push(me>=0&&g.rdy[me]);
+  return JSON.stringify(base)}
+function render(){const g=G;if(!g||!NET.started){$('app').classList.remove('on');return}
+  $('app').classList.add('on');
+  if(g.id!==gid){gid=g.id;sel=-1;lastSig='';lastPh='';lastChat={};cview='v';tabKey='';flipped='';LQ={key:'',list:[],idx:-1,cur:-1};$('msgs').innerHTML=''}
+  const dayT=(g.ph==='day'||g.ph==='rev'||(g.ph==='end'&&g.w==='V'))?1:0;scene.dayT=g.ph==='setup'?.12:dayT;document.body.classList.toggle('day',dayT===1);
+  if(NET.local)localDrive(g);
+  const me=viewer(),nk=g.id+':'+g.ph+':'+g.rd;
+  if(lastPh!==nk){if(lastPh&&(g.ph==='rev')&&g.an.some(t=>/killed|voted out|caught|found|out\./.test(t))){const a=$('app');a.classList.remove('shake');void a.offsetWidth;a.classList.add('shake')}sel=-1;lastPh=nk;tabKey=''}
+  // header
+  const PH={setup:'Gathering',role:'Your Role',night:'Night '+g.rd,rev:g.kd==='n'?'Morning '+g.rd:'The Verdict',day:'Day '+g.rd,end:'Game Over'};
+  $('ph').textContent=PH[g.ph]||'';const lv=g.ro?living(g).length:g.n;
+  $('sub').textContent=g.ph==='setup'?g.n+' players':lv+' alive'+(g.m2?' · 2 Mafia':'');
+  const tm=$('tm');tm.textContent=g.tl>0&&g.ph!=='setup'&&g.ph!=='end'?Math.floor(g.tl/60)+':'+String(g.tl%60).padStart(2,'0'):'';tm.classList.toggle('lo',g.tl>0&&g.tl<=10&&(g.ph==='night'||g.ph==='day'));
+  const sg=sigOf(g,me);
+  if(sg!==lastSig){lastSig=sg;const st=$('stage'),sc=st.scrollTop,p=$('panel');
+    const html=g.ph==='setup'?pSetup(g):g.ph==='role'?pRole(g,me):g.ph==='night'?pNight(g,me):g.ph==='rev'?pRev(g,me):g.ph==='day'?pDay(g,me):pEnd(g,me);
+    p.innerHTML=html;st.scrollTop=sc;
+    if(g.ph==='role'&&me>=0){const rc=$('rcard');if(rc&&flipped!==rc.dataset.key){const k=rc.dataset.key;setTimeout(()=>{const e=$('rcard');if(e&&e.dataset.key===k){e.classList.add('flip');flipped=k}},850)}}}
+  if(g.ph==='role'){const w=$('wt');if(w){const c=g.rdy.filter((x,i)=>!x&&!NET.isBot(i)).length;w.textContent=c>0?'Waiting for '+c+' player'+(c>1?'s':'')+'…':'Starting…'}}
+  chatUpdate(g,me)}
+function localDrive(g){const key=g.id+':'+g.ph+':'+g.rd;if(LQ.key===key)return;LQ.key=key;LQ.cur=-1;LQ.idx=-1;LQ.list=[];
+  if(g.ph==='role')LQ.list=humans(g).filter(i=>!g.rdy[i]);
+  else if(g.ph==='night')LQ.list=humans(g).filter(i=>g.a[i]===1&&g.dn[i]===0);
+  else return;
+  setTimeout(nextLocal,0)}
+function nextLocal(){const g=G;if(!g)return;LQ.idx++;LQ.cur=-1;sel=-1;lastSig='';if(LQ.idx>=LQ.list.length){render();return}
+  const s=LQ.list[LQ.idx];render();
+  NET.cover(nm(s)+"'s turn",()=>{LQ.cur=s;sel=-1;vAt=Date.now()+2500;lastSig='';render();setTimeout(()=>{lastSig='';render()},2600)},"I'm "+nm(s),'Hand the device to '+nm(s)+'. Only they should look.')}
+/* ---- chat ---- */
+function chatUpdate(g,me){const alive=me>=0&&g.a[me]===1,app=$('app');
+  const tabs=[['v','Village']];if(me>=0&&!alive&&g.ph!=='setup'&&g.ph!=='role')tabs.push(['g','Ghosts 👻']);if(alive&&g.ro[me]==='M'&&g.m2)tabs.push(['m','Mafia 🔪']);
+  const show=!NET.local&&(g.ph==='day'||g.ph==='rev'||(g.ph==='night'&&tabs.length>1));
+  app.classList.toggle('chatOn',show);if(!show)return;
+  const tk=g.id+g.ph+g.rd+me+alive;
+  if(tk!==tabKey){tabKey=tk;if(g.ph==='night')cview=tabs.find(t=>t[0]==='m')?'m':tabs.find(t=>t[0]==='g')?'g':'v';else if(g.ph==='day'||g.ph==='rev')cview=(!alive&&me>=0&&cview==='g')?'g':(cview==='m'&&alive&&g.m2&&g.ro[me]==='M'?'m':'v')}
+  if(!tabs.find(t=>t[0]===cview))cview='v';
+  const th=tabs.length>1?tabs.map(t=>`<button type="button" data-c="${t[0]}" class="${t[0]===cview?'on':''}">${t[1]}</button>`).join(''):'';
+  const T=$('tabs');if(T.innerHTML!==th){T.innerHTML=th}T.style.display=th?'flex':'none';
+  const can=(cview==='v'&&alive&&g.ph==='day')||(cview==='g'&&me>=0&&!alive)||(cview==='m'&&alive&&(g.ph==='night'||g.ph==='day'));
+  const ci=$('ci'),ph=can?(cview==='g'?'Whisper to the ghosts…':cview==='m'?'Whisper to your partner…':'Say something to the village…'):me<0?'Spectating':!alive?'You are out. Use the Ghosts tab.':g.ph==='night'?'Night: the village sleeps…':'Chat opens at day.';
+  if(ci.placeholder!==ph)ci.placeholder=ph;if(ci.disabled===can){ci.disabled=!can;$('cs').disabled=!can}
+  const k=g.k[cview]+':'+cview+':'+(g.c[cview].length);
+  if(lastChat.k!==k){const box=$('msgs'),near=box.scrollHeight-box.scrollTop-box.clientHeight<90||lastChat.v!==cview;lastChat={k,v:cview};
+    box.innerHTML=g.c[cview].length?g.c[cview].map(([s,t])=>s<0?`<div class="sys">${esc(t)}</div>`:`<div class="m ${s===me?'me':''}"><b style="color:${NET.color(s)}">${esc(nm(s))}${g.a[s]!==1?' ☠':''}</b>${esc(t)}</div>`).join(''):`<div class="em">${cview==='g'?'Only the dead can read this.':cview==='m'?'Only you and your partner can read this.':'No messages yet. Say hello!'}</div>`;
+    if(near)box.scrollTop=box.scrollHeight}}
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(!b)return;cview=b.dataset.c;lastChat={};render()});
+$('cf').addEventListener('submit',e=>{e.preventDefault();const ci=$('ci'),t=ci.value.trim(),now=Date.now();if(!t||ci.disabled||!G)return;if(now-sendAt<1050)return;sendAt=now;ci.value='';NET.send({a:'chat',c:cview,t:t.slice(0,200)});ci.focus()});
+$('cs').addEventListener('pointerdown',e=>e.preventDefault());
+$('ci').addEventListener('focus',()=>{if(innerWidth<900)$('app').classList.add('typing');setTimeout(()=>{const b=$('msgs');b.scrollTop=b.scrollHeight},250)});
+$('ci').addEventListener('blur',()=>setTimeout(()=>$('app').classList.remove('typing'),120));
+/* ---- input handling ---- */
+$('panel').addEventListener('click',e=>{const b=e.target.closest('[data-a],[data-p],[data-v],[data-s],[data-lv]');if(!b||b.disabled||!G)return;const g=G,me=viewer(),d=b.dataset;
+  if(d.p!=null){NET.send({a:'pick',t:+d.p},me);return}
+  if(d.s!=null){sel=sel===+d.s?-1:+d.s;lastSig='';render();return}
+  if(d.v!=null){const t=+d.v;NET.send({a:'vote',t:g.v[me]===t?-2:t},me);return}
+  if(d.lv!=null){const[s,t]=d.lv.split(':').map(Number);NET.send({a:'vote',t:g.v[s]===t?-2:t},s);return}
+  switch(d.a){
+    case 'tog':NET.send({a:'tog'});break;case 'deal':NET.send({a:'deal'});break;
+    case 'ready':NET.send({a:'ready'});break;
+    case 'hide':if(g.ph==='role')NET.send({a:'ready'},me);nextLocal();break;
+    case 'ack':NET.send({a:'ack'},me);break;
+    case 'guess':if(sel>=0){NET.send({a:'pick',t:sel},me);sel=-1}break;
+    case 'wait':NET.send({a:'pick',t:-2},me);break;
+    case 'end':NET.send({a:'end'});break;case 'cont':NET.send({a:'cont'});break;
+    case 'again':NET.again();break;case 'menu':NET.menu();break}});
+function onState(g){G=g;render()}
+function onMenu(){G=null;gid=-1;$('app').classList.remove('on');$('app').classList.remove('chatOn');document.body.classList.remove('day');scene.dayT=0;endAt=Infinity;lastSig=''}
+/* ================= SCENE ================= */
+const cv=$('bg'),cx=cv.getContext('2d');
+const scene={dayT:0,day:0};
+let W=0,H=0,dpr=1,hs=[[],[]],lamps=[],trees=[],vig=null,fogS=null,last=0;
+const stars=Array.from({length:110},()=>({x:Math.random(),y:Math.random()*.6,r:Math.random()*1.5+.4,p:Math.random()*7}));
+const flies=Array.from({length:30},()=>({x:Math.random(),y:.5+Math.random()*.45,a:Math.random()*6,s:.2+Math.random()*.6,p:Math.random()*7}));
+const PAL={s0:[[5,8,22],[84,156,222]],s1:[[24,32,68],[252,228,178]],hill:[[13,19,44],[108,140,178]],h1:[[10,15,36],[72,94,132]],h2:[[6,9,22],[48,66,94]],gr:[[3,5,12],[46,76,58]]};
+const mc=(p,t)=>{const a=p[0],b=p[1];return `rgb(${a[0]+(b[0]-a[0])*t|0},${a[1]+(b[1]-a[1])*t|0},${a[2]+(b[2]-a[2])*t|0})`};
+function rng(s){return()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function resize(){dpr=Math.min(devicePixelRatio||1,1.75);W=innerWidth;H=innerHeight;cv.width=W*dpr|0;cv.height=H*dpr|0;
+  const r=rng(7);hs=[[],[]];for(let L=0;L<2;L++){let x=-30;while(x<W+40){const w=(L?60:44)+r()*(L?70:50),h=(L?60:38)+r()*(L?80:50);const win=[];const nw=1+(r()*3|0);for(let k=0;k<nw;k++)win.push({x:.18+r()*.5,y:.3+r()*.4,on:r()<.75,f:r()*9});hs[L].push({x,w,h,roof:r()<.7,win});x+=w+(r()*14)}}
+  lamps=[.14,.5,.86].map(x=>x*W);trees=[];for(let i=0;i<9;i++)trees.push({x:r()*W,h:50+r()*70});
+  vig=cx.createRadialGradient(W/2,H/2,Math.min(W,H)*.25,W/2,H/2,Math.max(W,H)*.75);vig.addColorStop(0,'rgba(0,0,0,0)');vig.addColorStop(1,'rgba(0,0,0,.85)');
+  fogS=document.createElement('canvas');fogS.width=320;fogS.height=140;const f=fogS.getContext('2d'),g2=f.createRadialGradient(160,70,5,160,70,150);g2.addColorStop(0,'rgba(190,200,230,.5)');g2.addColorStop(1,'rgba(190,200,230,0)');f.fillStyle=g2;f.fillRect(0,0,320,140)}
+function frame(ts){requestAnimationFrame(frame);const dt=Math.min(.05,(ts-last)/1000||0);last=ts;
+  scene.day+=(scene.dayT-scene.day)*(1-Math.exp(-dt*1.7));const d=scene.day,n=1-d;
+  cx.setTransform(dpr,0,0,dpr,0,0);
+  const sg=cx.createLinearGradient(0,0,0,H*.82);sg.addColorStop(0,mc(PAL.s0,d));sg.addColorStop(1,mc(PAL.s1,d));cx.fillStyle=sg;cx.fillRect(0,0,W,H);
+  if(n>.03)for(const s of stars){cx.fillStyle=`rgba(255,255,255,${n*(.4+.5*Math.sin(ts/650+s.p))})`;cx.fillRect(s.x*W,s.y*H,s.r,s.r)}
+  const R=Math.min(W,H)*.075;
+  if(n>.03){const mx=W*.78,my=H*(.17+.5*d);let g=cx.createRadialGradient(mx,my,R*.5,mx,my,R*4);g.addColorStop(0,`rgba(190,205,255,${.4*n})`);g.addColorStop(1,'rgba(190,205,255,0)');cx.fillStyle=g;cx.fillRect(mx-R*4,my-R*4,R*8,R*8);
+    cx.globalAlpha=Math.min(1,n*1.2);cx.fillStyle='#eef2ff';cx.beginPath();cx.arc(mx,my,R,0,7);cx.fill();cx.fillStyle='rgba(150,165,205,.5)';[[-.3,-.2,.2],[.25,.15,.26],[-.1,.4,.14]].forEach(c=>{cx.beginPath();cx.arc(mx+c[0]*R,my+c[1]*R,c[2]*R,0,7);cx.fill()});cx.globalAlpha=1}
+  if(d>.03){const sx=W*.2,sy=H*(.55-.35*d);let g=cx.createRadialGradient(sx,sy,R*.4,sx,sy,R*5);g.addColorStop(0,`rgba(255,236,170,${.7*d})`);g.addColorStop(1,'rgba(255,236,170,0)');cx.fillStyle=g;cx.fillRect(sx-R*5,sy-R*5,R*10,R*10);cx.globalAlpha=Math.min(1,d*1.2);cx.fillStyle='#fff4c4';cx.beginPath();cx.arc(sx,sy,R*.9,0,7);cx.fill();cx.globalAlpha=1}
+  // hills
+  cx.fillStyle=mc(PAL.hill,d);cx.beginPath();cx.moveTo(0,H);for(let x=0;x<=W;x+=24)cx.lineTo(x,H*.66+Math.sin(x/170)*H*.03+Math.sin(x/61)*H*.008);cx.lineTo(W,H);cx.fill();
+  const bases=[H*.74,H*.86],cols=[PAL.h1,PAL.h2];
+  for(let L=0;L<2;L++){cx.fillStyle=mc(cols[L],d);const by=bases[L];
+    for(const h of hs[L]){cx.fillRect(h.x,by-h.h,h.w,h.h+4);if(h.roof){cx.beginPath();cx.moveTo(h.x-4,by-h.h);cx.lineTo(h.x+h.w/2,by-h.h-h.w*.38);cx.lineTo(h.x+h.w+4,by-h.h);cx.fill()}else cx.fillRect(h.x-3,by-h.h-5,h.w+6,6);
+      for(const w of h.win){const lit=w.on?Math.max(0,n*(.75+.25*Math.sin(ts/420+w.f))):0;const wx=h.x+w.x*h.w,wy=by-h.h+w.y*h.h,ws=L?9:6;
+        if(lit>.03){cx.fillStyle=`rgba(255,196,100,${lit})`;cx.fillRect(wx,wy,ws,ws*1.3);cx.fillStyle=`rgba(255,180,80,${lit*.18})`;cx.fillRect(wx-ws,wy-ws,ws*3,ws*3.6)}
+        else{cx.fillStyle=`rgba(255,255,255,${.1+.12*d})`;cx.fillRect(wx,wy,ws,ws*1.3)}}}
+    if(L===0){const fa=.06+.1*n;cx.globalAlpha=fa;for(let k=0;k<3;k++){const fx=((ts/60*(5+k*3)+k*400)%(W+400))-320;cx.drawImage(fogS,fx,by-70-k*14,360,160)}cx.globalAlpha=1}}
+  // ground, trees, lamps
+  const gy=H*.9;cx.fillStyle=mc(PAL.gr,d);cx.fillRect(0,gy,W,H-gy);
+  for(const t of trees){cx.beginPath();cx.moveTo(t.x-t.h*.28,gy+4);cx.lineTo(t.x,gy-t.h);cx.lineTo(t.x+t.h*.28,gy+4);cx.fill()}
+  for(const lx of lamps){cx.fillStyle=mc(PAL.h2,d);cx.fillRect(lx-2,gy-70,4,74);if(n>.03){const g=cx.createRadialGradient(lx,gy-74,2,lx,gy-74,90);g.addColorStop(0,`rgba(255,200,110,${.5*n*(.9+.1*Math.sin(ts/230+lx))})`);g.addColorStop(1,'rgba(255,200,110,0)');cx.fillStyle=g;cx.fillRect(lx-90,gy-164,180,180);cx.fillStyle=`rgba(255,226,160,${n})`;cx.beginPath();cx.arc(lx,gy-74,5,0,7);cx.fill()}else{cx.fillStyle='rgba(255,255,255,.5)';cx.beginPath();cx.arc(lx,gy-74,4,0,7);cx.fill()}}
+  cx.globalAlpha=.1+.14*n;for(let k=0;k<3;k++){const fx=((ts/50*(6+k*2)+k*520)%(W+420))-340;cx.drawImage(fogS,fx,gy-60-k*12,420,170)}cx.globalAlpha=1;
+  // particles
+  for(const f of flies){f.a+=dt*f.s;const x=((f.x+Math.sin(f.a)*.03)%1+1)%1*W,y=(f.y+Math.cos(f.a*1.3)*.03)*H;
+    if(n>.1){const a=n*(.4+.6*Math.sin(ts/300+f.p)**2);cx.fillStyle=`rgba(190,255,150,${a*.9})`;cx.beginPath();cx.arc(x,y,1.8,0,7);cx.fill();cx.fillStyle=`rgba(190,255,150,${a*.15})`;cx.beginPath();cx.arc(x,y,7,0,7);cx.fill()}
+    else if(d>.5){cx.fillStyle=`rgba(255,255,230,${d*.35})`;cx.beginPath();cx.arc(x,(y+ts*.01*f.s)%H,1.5,0,7);cx.fill()}}
+  cx.globalAlpha=.55*n+.18*d;cx.fillStyle=vig;cx.fillRect(0,0,W,H);cx.globalAlpha=1}
+addEventListener('resize',resize);resize();requestAnimationFrame(frame);
+/* ---- mobile keyboard: keep the chat input above it ---- */
+function vv(){const v=window.visualViewport,h=v?v.height:innerHeight;document.documentElement.style.setProperty('--vh',h+'px');$('app').style.transform=v&&v.offsetTop>0?`translateY(${v.offsetTop}px)`:'';if(v&&v.offsetTop>0)scrollTo(0,0)}
+if(window.visualViewport){visualViewport.addEventListener('resize',vv);visualViewport.addEventListener('scroll',vv)}addEventListener('resize',vv);vv();
+NET.cheats({parvroles:['Show all roles (host)',()=>{if(G&&G.ro)NET.toast(G.ro.split('').map((r,i)=>nm(i)+': '+RL[r].n).join('\n'))}],parvwin:['Village wins now',()=>{if(G&&G.ro&&G.ph!=='end'){G.a=G.a.map((x,i)=>G.ro[i]==='M'?0:x);G.w='V';G.kd='d';G.ph='rev';G.an=['Cheat: the Mafia vanished.'];phaseTimer(G,3);NET.publish(G,true)}}]});
+NET.setup({id:'mafia',name:'Mafia',tag:'Lie, deduce, survive the night. 1 Mafia, 1 Detective, 1 Doctor, everyone else is a villager.',min:4,max:50,rate:8,local:true,localMax:4,soloLabel:'Play vs 9 bots',localLabel:'Pass the device · 2–4 + bots',start,onInput:act,onState,onMenu,onBecomeHost});
+}</script></body></html>

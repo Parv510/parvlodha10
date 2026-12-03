@@ -667,7 +667,7 @@ requestAnimationFrame(frame);
 pickBeam.visible=pickRing.visible=dropBeam.visible=dropRing.visible=arrow.visible=false;
 /* ---------- multiplayer: score race (everyone drives the stock Kumo Hatch, no upgrades, basic home; race never touches the saved wallet) ---------- */
 function raceEnd(){paused=false;if(AC)AC.resume();if(realSave){save=realSave;realSave=null;applyCar();}toMenu();}
-RACE.setup({id:'wet-neon',name:'Wet Neon',tag:'Race a 3-minute night shift. Most $ earned wins.',max:4,unit:'$ earned',
+RACE.setup({id:'wet-neon',name:'Wet Neon',tag:'Race a 3-minute night shift. Most $ earned wins.',max:50,unit:'$ earned',
   begin(){if(!realSave){realSave=save;save={wallet:0,owned:['kumo'],car:'kumo',up:{engine:0,nitro:0,grip:0},home:0};}paused=false;if(AC)AC.resume();start();},
   solo(){raceEnd();},
   stop(){raceEnd();}});

@@ -513,7 +513,7 @@ requestAnimationFrame(frame);
 /* ---------- multiplayer: score race (same 6 customers for every racer, seeded; race never touches the best-day record) ---------- */
 let rcSeed=1;
 function raceStop(){paused=false;if(AC)AC.resume();state='title';radioOn=false;$('#hud').hidden=true;$('#resultP').hidden=true;show('titleP');}
-RACE.setup({id:'kainchi-hair-salon',name:'Kainchi Hair Salon',tag:'Race a 6-customer day. Most ₹ earned wins.',max:4,unit:'₹ earned',
+RACE.setup({id:'kainchi-hair-salon',name:'Kainchi Hair Salon',tag:'Race a 6-customer day. Most ₹ earned wins.',max:50,unit:'₹ earned',
   begin(info){if(info.mode==='online'){const g=RACE.info();rcSeed=(g&&g.t)%2147483647||1;}else if(info.slot===0)rcSeed=Date.now()%2147483647||1;
     daySeed=rcSeed;try{paused=false;start();}finally{daySeed=null;}},
   solo(){raceStop();},stop(){raceStop();}});

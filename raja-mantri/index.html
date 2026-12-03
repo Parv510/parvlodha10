@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Raja Mantri Chor Sipahi</title>
+<link href="https://fonts.googleapis.com/css2?family=Rozha+One&family=Outfit:wght@600;700&family=Inter:wght@400;600&family=Noto+Sans+Devanagari:wght@700&display=swap" rel="stylesheet">
+<style>
+:root{--nx-acc:#ff9f1c;--ind:#1b1a55;--ind2:#2c2a85;--mar:#ffb300;--saf:#ff7a1a;--rani:#d81b60;--cream:#fff4dc;--paper:#f6e3b8;color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;overflow:hidden}
+body{height:100vh;height:100dvh;background:radial-gradient(ellipse at 50% -10%,#4b40b8 0,transparent 60%),#17154a;color:var(--cream);font:16px/1.4 Inter,system-ui,sans-serif;touch-action:manipulation;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+body::before{content:"";position:fixed;inset:0;background-image:radial-gradient(rgba(255,179,0,.11) 2px,transparent 2.6px);background-size:26px 26px;pointer-events:none}
+#app{position:relative;height:100%;display:flex;flex-direction:column;max-width:1100px;margin:0 auto;padding:0 8px env(safe-area-inset-bottom)}
+.toran{height:30px;flex:none;margin:0 -8px;background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='96' height='30'><path d='M0 2H96' stroke='%23ffb300' stroke-width='4'/><path d='M4 3L28 3L16 28Z' fill='%23ffb300'/><path d='M36 3L60 3L48 28Z' fill='%23ff7a1a'/><path d='M68 3L92 3L80 28Z' fill='%23d81b60'/></svg>") repeat-x 0 0/96px 30px}
+.head{flex:none;height:44px;display:flex;align-items:center}
+.ttl b{display:block;font:700 21px/1.1 'Noto Sans Devanagari',Outfit,sans-serif;color:var(--mar);text-shadow:0 2px 0 rgba(0,0,0,.35)}
+.ttl small{font:600 11px Outfit,sans-serif;letter-spacing:.14em;text-transform:uppercase;opacity:.75}
+.bar{flex:none;display:flex;gap:8px;align-items:center;margin:2px 0 4px}
+.pill{background:rgba(255,244,220,.12);border:1px solid rgba(255,179,0,.4);border-radius:999px;padding:5px 12px;font:600 13px Outfit,sans-serif;white-space:nowrap}
+.ghost{font:600 13px Outfit,sans-serif;color:var(--cream);background:transparent;border:1px solid rgba(255,244,220,.4);border-radius:999px;padding:5px 12px;min-height:32px;cursor:pointer;margin-left:auto}
+#msg{flex:none;min-height:72px;text-align:center;padding:2px 4px}
+#msg h2{margin:0;font:400 clamp(18px,4.6vw,26px)/1.15 'Rozha One',serif;color:#fff}
+#msg p{margin:4px 0 0;font-size:clamp(12px,3.3vw,15px);opacity:.88}
+#msg .res{animation:pop .5s .9s both cubic-bezier(.3,1.5,.5,1)}
+@keyframes pop{from{opacity:0;transform:scale(.7)}to{opacity:1;transform:none}}
+.dots i{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--mar);margin:0 2px;animation:dt 1s infinite}.dots i:nth-child(2){animation-delay:.15s}.dots i:nth-child(3){animation-delay:.3s}
+@keyframes dt{0%,100%{transform:translateY(0);opacity:.4}40%{transform:translateY(-5px);opacity:1}}
+#table{flex:1;min-height:0;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:4px 10px;padding:10px 8px;border-radius:22px;background:radial-gradient(circle at 50% 40%,#8c1740,#5b0d2b 80%);box-shadow:inset 0 0 0 3px rgba(255,179,0,.55),inset 0 0 0 7px rgba(91,13,43,.9),inset 0 0 0 8px rgba(255,179,0,.25),0 14px 30px rgba(0,0,0,.4)}
+@media (min-aspect-ratio:13/10){#table{grid-template-columns:repeat(4,1fr);grid-template-rows:1fr}}
+.seat{display:flex;flex-direction:column;align-items:center;min-height:0}
+.cw{flex:1;min-height:0;width:100%;container-type:size;display:grid;place-items:center}
+.card{position:relative;width:min(100cqw,75cqh);aspect-ratio:3/4;perspective:900px;cursor:pointer;border-radius:12px;box-shadow:0 8px 16px rgba(0,0,0,.45);container-type:size;transition:transform .25s,box-shadow .25s}
+.inside{position:absolute;inset:0;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1cqw;color:#fff;text-align:center;border:3px solid rgba(255,255,255,.55);background:var(--rc,#3b2a66)}
+.inside .em{font-size:36cqw;line-height:1;filter:drop-shadow(0 3px 3px rgba(0,0,0,.3))}
+.inside .rh{font:700 15cqw/1.1 'Noto Sans Devanagari',sans-serif}
+.inside .rn{font:600 9cqw/1 Outfit,sans-serif;letter-spacing:.12em;text-transform:uppercase;opacity:.9}
+.inside .rp{font:700 9cqw/1 Outfit,sans-serif;background:rgba(0,0,0,.28);padding:1.6cqw 5cqw;border-radius:99px;margin-top:2cqw}
+.inside .q{font:400 44cqw/1 'Rozha One',serif;opacity:.25}
+.fl{position:absolute;left:0;right:0;height:50%;backface-visibility:hidden;-webkit-backface-visibility:hidden;transition:transform .85s cubic-bezier(.3,1.25,.5,1);background-color:var(--paper)}
+.fl.t{top:0;transform-origin:50% 0;border-radius:12px 12px 0 0;background-image:linear-gradient(#fbebc8,#edd49a),repeating-linear-gradient(45deg,rgba(150,90,0,.07) 0 2px,transparent 2px 9px);background-blend-mode:multiply;border:2px solid #d9b46a;border-bottom:1px solid rgba(120,70,0,.35)}
+.fl.b{bottom:0;transform-origin:50% 100%;border-radius:0 0 12px 12px;background-image:linear-gradient(#e6c987,#f7e5ba),repeating-linear-gradient(-45deg,rgba(150,90,0,.07) 0 2px,transparent 2px 9px);background-blend-mode:multiply;border:2px solid #d9b46a;border-top:1px solid rgba(120,70,0,.35)}
+.open .fl.t{transform:rotateX(180deg)}.open .fl.b{transform:rotateX(-180deg)}
+.seal{position:absolute;left:50%;top:50%;width:34cqw;height:34cqw;margin:-17cqw 0 0 -17cqw;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffd45e,#ff9a00 70%,#c76a00);display:grid;place-items:center;font:400 20cqw/1 'Rozha One',serif;color:#7a2a00;box-shadow:0 2px 5px rgba(0,0,0,.4),inset 0 0 0 2px rgba(255,255,255,.4);transition:opacity .3s,transform .5s;pointer-events:none}
+.open .seal{opacity:0;transform:scale(1.8) rotate(40deg)}
+.plate{margin-top:6px;background:rgba(255,244,220,.96);color:var(--ind);border-radius:12px;padding:4px 8px;display:flex;align-items:center;gap:6px;width:min(100%,220px);font:700 clamp(12px,3.4vw,15px) Outfit,sans-serif;position:relative}
+.seat.me .plate{box-shadow:0 0 0 3px var(--mar)}
+.plate .nm{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.plate .rl{font-size:11px;padding:1px 7px;border-radius:99px;color:#fff;background:var(--rc);white-space:nowrap}
+.plate .sc{background:var(--ind);color:var(--mar);border-radius:99px;padding:1px 9px;min-width:34px;text-align:center}
+.plate .dl{position:absolute;right:6px;top:-13px;font:700 13px Outfit,sans-serif;color:#fff;background:#2e9e5b;border-radius:99px;padding:0 8px;animation:pop .4s 1s both cubic-bezier(.3,1.5,.5,1)}
+.plate .dl.z{background:#7a6a5a}
+.card.dealing{animation:dealIn .8s cubic-bezier(.2,.9,.3,1.1) both;animation-delay:calc(var(--i)*.13s)}
+@keyframes dealIn{0%{opacity:0;transform:translateY(-55vh) rotate(calc((var(--i) - 1.5)*30deg)) scale(.5)}55%{opacity:1}100%{opacity:1;transform:none}}
+.card.cand{animation:glow 1.2s infinite}
+@keyframes glow{0%,100%{box-shadow:0 0 0 3px rgba(255,179,0,.7),0 8px 16px rgba(0,0,0,.45)}50%{box-shadow:0 0 0 5px #ffb300,0 0 24px 8px rgba(255,179,0,.7)}}
+.card.sel{transform:translateY(-8px) scale(1.05);animation:none;box-shadow:0 0 0 5px #fff,0 0 26px 8px rgba(255,179,0,.9)}
+.card.ponder{transform:translateY(-6px);box-shadow:0 0 0 4px #fff}
+.card.ok{box-shadow:0 0 0 5px #3ddc84,0 0 28px 8px rgba(61,220,132,.7)}
+.card.bad{box-shadow:0 0 0 5px #ff4d6d,0 0 28px 8px rgba(255,77,109,.7)}
+.card.shake{animation:shake .6s .9s}
+@keyframes shake{0%,100%{transform:none}20%{transform:translateX(-8px) rotate(-3deg)}40%{transform:translateX(8px) rotate(3deg)}60%{transform:translateX(-5px)}80%{transform:translateX(5px)}}
+#act{flex:none;min-height:64px;display:flex;gap:10px;justify-content:center;align-items:center;padding:8px 0 10px;flex-wrap:wrap}
+.btn{font:700 17px Outfit,sans-serif;min-height:48px;padding:0 24px;border:0;border-radius:14px;cursor:pointer;color:#3a1500;background:linear-gradient(#ffd45e,#ffa000);box-shadow:0 4px 0 #b36b00,0 8px 14px rgba(0,0,0,.35);transition:transform .1s}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 #b36b00}
+.btn:disabled{opacity:.5;box-shadow:0 4px 0 #8a6a3a}
+.btn.s{background:linear-gradient(#f4ead4,#d9c9a3);box-shadow:0 4px 0 #9d8a5e}
+.btn:focus-visible,.ghost:focus-visible,.card:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.wait{opacity:.85;font:600 15px Outfit,sans-serif}
+#drawer{position:fixed;left:0;right:0;bottom:0;z-index:32;max-height:62dvh;max-height:62vh;overflow:auto;background:#fff4dc;color:var(--ind);border-radius:20px 20px 0 0;padding:14px 16px 20px;box-shadow:0 -10px 30px rgba(0,0,0,.5);max-width:620px;margin:0 auto}
+#drawer[hidden],#ov[hidden]{display:none}
+#drawer h3{margin:0 0 8px;font:400 20px 'Rozha One',serif;display:flex;justify-content:space-between;align-items:center}
+#drawer h3 button{border:0;background:var(--ind);color:#fff;border-radius:99px;min-height:34px;padding:0 14px;font:600 14px Outfit,sans-serif;cursor:pointer}
+.tot{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:10px}
+.tot div{background:var(--ind);color:#fff;border-radius:10px;padding:6px;text-align:center;font:600 13px Outfit,sans-serif;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tot b{display:block;color:var(--mar);font-size:18px}
+.lg{border-top:1px dashed #c9a96a;padding:7px 0;font-size:14px;line-height:1.35}
+.lg b{font-family:Outfit,sans-serif}.lg .y{color:#1b8a4d;font-weight:600}.lg .n{color:#c0264a;font-weight:600}
+#ov{position:fixed;inset:0;z-index:30;background:rgba(15,12,50,.82);backdrop-filter:blur(4px);display:grid;place-items:center;padding:14px}
+.fin{background:#fff4dc;color:var(--ind);border-radius:24px;padding:22px 20px;width:min(430px,100%);max-height:94vh;overflow:auto;text-align:center;box-shadow:0 30px 70px rgba(0,0,0,.6);border:4px solid var(--mar);animation:pop .5s both cubic-bezier(.3,1.5,.5,1)}
+.fin h2{margin:0 0 4px;font:400 28px/1.1 'Rozha One',serif}
+.fin p{margin:0 0 12px;opacity:.75;font-size:14px}
+.fin ol{list-style:none;margin:0 0 14px;padding:0;display:grid;gap:7px}
+.fin li{display:flex;align-items:center;gap:10px;background:#f6e3b8;border-radius:12px;padding:9px 12px;font:700 17px Outfit,sans-serif;text-align:left}
+.fin li:first-child{background:linear-gradient(#ffe38a,#ffc23d);box-shadow:0 0 0 3px #fff inset}
+.fin li .nm{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.fin li .sc{background:var(--ind);color:var(--mar);border-radius:99px;padding:1px 12px}
+.fin .col{display:grid;gap:10px}
+#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:31}
+@media (max-height:620px){#msg{min-height:54px}#act{min-height:54px;padding:4px 0 6px}.head{height:36px}.ttl b{font-size:17px}.toran{height:22px;background-size:72px 22px}}
+@media (prefers-reduced-motion:reduce){.card.dealing,.card.cand,.dots i{animation:none}}
+</style></head><body>
+<div id="app">
+<div class="toran"></div>
+<div class="head"><div class="ttl"><b>राजा मंत्री चोर सिपाही</b><small>Raja Mantri Chor Sipahi</small></div></div>
+<div class="bar"><span class="pill" id="rd">Round –</span><button class="ghost" id="logb" type="button">📜 Round log</button></div>
+<div id="msg"><h2 id="mt"></h2><p id="ms"></p></div>
+<div id="table"></div>
+<div id="act"></div>
+</div>
+<div id="drawer" hidden></div>
+<div id="ov" hidden></div>
+<canvas id="fx"></canvas>
+<script src="../kit/net.js"></script>
+<script>
+(()=>{
+const $=id=>document.getElementById(id),esc=NET.esc;
+const ROLES=[
+ {k:'Raja',h:'राजा',e:'👑',p:1000,c:'linear-gradient(160deg,#e9a400,#a85f00)'},
+ {k:'Mantri',h:'मंत्री',e:'📜',p:800,c:'linear-gradient(160deg,#5f59e0,#2a2587)'},
+ {k:'Sipahi',h:'सिपाही',e:'🛡️',p:500,c:'linear-gradient(160deg,#1fa58c,#0b6455)'},
+ {k:'Chor',h:'चोर',e:'🎭',p:0,c:'linear-gradient(160deg,#9c2f6e,#3d0f33)'}];
+const RC=['#c98400','#4a44c2','#13896f','#8a2660'];
+const BASE=[1000,800,500,0];
+const BOTN=['Bholu','Guddu','Pinky','Chintu','Munni','Kalu','Pappu','Rani'];
+const PREVIEW=/[?&]preview\b/.test(location.search);
+let G=null,open=false,sel=-1,ready='',lastRK='',lastPK='',coverKey='',logOpen=false,S=[];
+const tk={key:'',at:0};
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const nm=i=>esc(NET.name(i));
+
+/* ---------- audio ---------- */
+let AC=null;
+function ac(){if(!AC){try{AC=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(AC&&AC.state==='suspended')AC.resume().catch(()=>{});return AC}
+function tone(f,t0,d,type,v){const a=AC;if(!a)return;const o=a.createOscillator(),g=a.createGain(),t=a.currentTime+t0;o.type=type||'sine';o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v||.07,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+d+.05)}
+const SND={flip(){tone(520,0,.12,'triangle');tone(780,.07,.12,'triangle')},deal(){for(let k=0;k<4;k++)tone(260+k*45,k*.13,.09,'square',.03)},win(){[523,659,784,1047].forEach((f,k)=>tone(f,k*.1,.28,'triangle',.08))},bad(){tone(220,0,.25,'sawtooth',.05);tone(165,.16,.38,'sawtooth',.05)}};
+addEventListener('pointerdown',ac,{passive:true});addEventListener('keydown',ac);
+
+/* ---------- confetti ---------- */
+const fx=$('fx'),fc=fx.getContext('2d');let P=[],fxOn=false,DPR=1;
+function fit(){DPR=Math.min(devicePixelRatio||1,2);fx.width=Math.round(innerWidth*DPR);fx.height=Math.round(innerHeight*DPR);fc.setTransform(DPR,0,0,DPR,0,0)}
+addEventListener('resize',fit);fit();
+const reduce=matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches;
+function burst(x,y,n,cols,pow){if(reduce)n=Math.min(n,10);for(let i=0;i<n;i++){const a=Math.random()*Math.PI*2,v=(pow||7)*(.4+Math.random());P.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-4,r:3+Math.random()*5,rot:Math.random()*6,vr:(Math.random()-.5)*.4,c:cols[i%cols.length],l:1,sh:i%3})}if(!fxOn){fxOn=true;requestAnimationFrame(loop)}}
+function loop(){fc.clearRect(0,0,innerWidth,innerHeight);P=P.filter(p=>p.l>0&&p.y<innerHeight+30);for(const p of P){p.vy+=.22;p.vx*=.99;p.x+=p.vx;p.y+=p.vy;p.rot+=p.vr;p.l-=.008;fc.globalAlpha=Math.max(0,Math.min(1,p.l*2));fc.fillStyle=p.c;fc.save();fc.translate(p.x,p.y);fc.rotate(p.rot);if(p.sh===0){fc.beginPath();fc.ellipse(0,0,p.r*1.4,p.r*.7,0,0,7);fc.fill()}else if(p.sh===1)fc.fillRect(-p.r/2,-p.r/2,p.r,p.r*1.6);else{fc.beginPath();fc.arc(0,0,p.r*.7,0,7);fc.fill()}fc.restore()}fc.globalAlpha=1;if(P.length)requestAnimationFrame(loop);else{fxOn=false;fc.clearRect(0,0,innerWidth,innerHeight)}}
+const COLS=['#ffb300','#ff7a1a','#d81b60','#ffd45e','#2ec4a6','#7c6cff'];
+function seatPos(i){const r=S[i].card.getBoundingClientRect();return[r.left+r.width/2,r.top+r.height/2]}
+
+/* ---------- host logic ---------- */
+function start({players,solo,local}){
+  const pl=players.map(p=>Object.assign({},p));
+  const pool=shuffle(BOTN.slice());
+  while(pl.length<4)pl.push({n:pool.pop()+' 🤖',bot:1});
+  const g={id:Math.random().toString(36).slice(2,7),r:0,R:5,ph:'cfg',h:pl.map(p=>p.bot?0:1),loc:local?1:0,sc:[0,0,0,0],lg:[],ch:[0,1,2,3],pk:[0,0,0,0],rv:[],acc:-1,rp:[0,0,0,0],lp:-1,__pl:pl};
+  if(PREVIEW&&solo&&!local)deal(g);
+  return g;
+}
+function deal(g){g.r++;g.ch=shuffle([0,1,2,3]);g.pk=[0,0,0,0];g.rv=[];g.acc=-1;g.rp=[0,0,0,0];g.ph='deal';g.lp=g.loc?g.h.indexOf(1):-1}
+function nextH(g,i){for(let k=i+1;k<4;k++)if(g.h[k])return k;return -1}
+function accuse(g,s){
+  const m=g.ch.indexOf(1),c=g.ch.indexOf(3),ok=s===c,pts=g.ch.map(x=>BASE[x]);
+  if(!ok){pts[m]=0;pts[c]=800}
+  g.acc=s;g.rp=pts;g.sc=g.sc.map((v,i)=>v+pts[i]);
+  g.lg.push({r:g.r,c:g.ch.slice(),a:s,o:ok?1:0});g.ph='reveal';
+}
+function onInput(slot,d){
+  const g=G;if(!g||!d)return;
+  const priv=!NET.online||slot===NET.mySlot;
+  if(d.a==='rounds'){if(g.ph==='cfg'&&priv&&(d.n===5||d.n===10)){g.R=d.n;deal(g);NET.publish(g,true)}return}
+  if(d.a==='pk'){
+    if(g.ph!=='deal'||slot<0||slot>3||g.pk[slot])return;
+    if(g.loc&&slot!==g.lp)return;
+    g.pk[slot]=1;if(g.loc)g.lp=nextH(g,slot);
+    if(g.pk.every(Boolean))g.ph='raja';
+    NET.publish(g,true);return}
+  if(d.a==='rv'){
+    const r=g.ch.indexOf(0);
+    if(g.ph==='raja'&&(slot===r||g.loc)){g.rv=[r];g.ph='call';NET.publish(g,true)}return}
+  if(d.a==='acc'){
+    const m=g.ch.indexOf(1);
+    if(g.ph==='guess'&&(slot===m||g.loc)&&g.ch[d.s]>=2){accuse(g,d.s);NET.publish(g,true)}return}
+  if(d.a==='next'){
+    if(g.ph==='reveal'&&priv){if(g.r>=g.R)g.ph='end';else deal(g);NET.publish(g,true)}return}
+}
+function tick(){
+  const g=G;if(!g||!NET.isHost||!NET.started)return;
+  const key=g.id+g.r+g.ph+g.rv.length;
+  if(tk.key!==key){tk.key=key;tk.at=Date.now()+({deal:1400,raja:1100,call:1500,guess:2400+Math.random()*2000}[g.ph]||0)}
+  if(Date.now()<tk.at)return;
+  if(g.ph==='deal'){let c=false;for(let i=0;i<4;i++)if(NET.isBot(i)&&!g.pk[i]){g.pk[i]=1;c=true}
+    if(c){if(g.pk.every(Boolean))g.ph='raja';NET.publish(g,true)}}
+  else if(g.ph==='raja'){const r=g.ch.indexOf(0);if(NET.isBot(r)){g.rv=[r];g.ph='call';NET.publish(g,true)}}
+  else if(g.ph==='call'){g.rv.push(g.ch.indexOf(1));g.ph='guess';NET.publish(g,true)}
+  else if(g.ph==='guess'){const m=g.ch.indexOf(1);if(NET.isBot(m)){const c=cands(g);accuse(g,c[Math.random()*c.length|0]);NET.publish(g,true)}}
+}
+setInterval(tick,200);
+
+/* ---------- helpers ---------- */
+const cands=g=>[0,1,2,3].filter(i=>g.ch[i]>=2);
+function canAccuse(g){if(g.ph!=='guess')return false;const m=g.ch.indexOf(1);return NET.local?!NET.isBot(m):NET.mySlot===m}
+function canReveal(g){if(g.ph!=='raja')return false;const r=g.ch.indexOf(0);return NET.local?!NET.isBot(r):NET.mySlot===r}
+function me(g){return NET.local?(g.ph==='deal'?g.lp:-1):NET.mySlot}
+function vis(g,i){
+  if(g.ph==='reveal'||g.ph==='end')return true;
+  if(g.rv.indexOf(i)>=0)return true;
+  if(g.ph==='cfg')return false;
+  if(NET.local)return g.ph==='deal'&&i===g.lp&&ready===g.id+g.r+':'+g.lp&&open;
+  return i===NET.mySlot&&open;
+}
+const isHostish=()=>!NET.online||NET.isHost;
+
+/* ---------- UI build ---------- */
+function build(){
+  const tb=$('table');
+  for(let i=0;i<4;i++){
+    const d=document.createElement('div');d.className='seat';
+    d.innerHTML='<div class="cw"><div class="card" tabindex="0" role="button"><div class="inside"></div><div class="fl t"></div><div class="fl b"></div><div class="seal">?</div></div></div><div class="plate"><span class="nm"></span><span class="rl" hidden></span><span class="sc">0</span></div>';
+    tb.appendChild(d);
+    const card=d.querySelector('.card');
+    const s={el:d,card,inside:d.querySelector('.inside'),seal:d.querySelector('.seal'),fl:d.querySelectorAll('.fl'),nm:d.querySelector('.nm'),rl:d.querySelector('.rl'),sc:d.querySelector('.sc'),dl:null,k:-1,rk:''};
+    card.onclick=()=>tap(i);card.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();tap(i)}};
+    S.push(s);
+  }
+}
+function tap(i){
+  const g=G;if(!g)return;
+  if(g.ph==='guess'&&canAccuse(g)){if(cands(g).includes(i)){sel=i;render()}return}
+  if(NET.local){if(g.ph==='deal'&&i===g.lp&&ready===g.id+g.r+':'+g.lp){open=!open;render()}return}
+  if(i===NET.mySlot&&(g.ph==='deal'||g.ph==='raja'||g.ph==='call'||g.ph==='guess')){open=!open;if(open)SND.flip();render()}
+}
+function dealAnim(){S.forEach((s,i)=>{s.card.style.setProperty('--i',i);s.card.classList.remove('dealing');void s.card.offsetWidth;s.card.classList.add('dealing')});setTimeout(()=>S.forEach(s=>s.card.classList.remove('dealing')),1600);SND.deal()}
+
+function fill(s,k){
+  const r=ROLES[k];s.inside.style.setProperty('--rc',r.c);
+  s.inside.innerHTML=`<div class="em">${r.e}</div><div class="rh">${r.h}</div><div class="rn">${r.k}</div><div class="rp">${r.p} pts</div>`;s.k=k;
+}
+function texts(g){
+  const m=g.ch.indexOf(1),c=g.ch.indexOf(3),r=g.ch.indexOf(0),mi=me(g);
+  switch(g.ph){
+  case 'cfg':return(NET.online&&!NET.isHost)?['Host is choosing the game length…','Four chits: Raja 1000 · Mantri 800 · Sipahi 500 · Chor 0.']:['How many rounds?','Chits are dealt in secret: Raja 1000, Mantri 800, Sipahi 500, Chor 0. The Mantri must find the Chor!'];
+  case 'deal':
+    if(NET.local){if(g.lp<0)return['Chits dealt…',''];return ready===g.id+g.r+':'+g.lp?[`${nm(g.lp)}, your secret chit`,open?'Memorise it, then hide it and pass the device.':'Tap your chit to unfold it.']:[`Pass the device to ${nm(g.lp)}`,'Each player peeks in private.']}
+    if(mi<0)return['Players are peeking at their chits…',''];
+    if(!g.pk[mi])return open?[`You are the ${ROLES[g.ch[mi]].k}!`,'Keep it secret. Tap "Got it" to fold it back.']:['Tap your chit to unfold it','Only you can see it. Keep it secret!'];
+    return['Chit folded ✓',`Waiting for the others… (${g.pk.reduce((a,b)=>a+b,0)}/4 ready)`];
+  case 'raja':
+    if(NET.local)return['Raja, step forward!',canReveal(g)?'Whoever holds the Raja chit, tap Reveal.':'The Raja is about to reveal…'];
+    return['Who is the Raja?',canReveal(g)?'You hold the Raja chit. Reveal yourself!':'Waiting for the Raja to reveal…'];
+  case 'call':return[`👑 ${nm(r)} is the Raja!`,'The Raja calls for the Mantri…'];
+  case 'guess':
+    if(canAccuse(g))return[NET.local?`${nm(m)}, find the Chor!`:'You are the Mantri — find the Chor!',sel>=0?'Ready? Make your accusation!':'Tap the player you suspect.'];
+    return[`📜 ${nm(m)} is the Mantri`,`${nm(m)} is thinking <span class="dots"><i></i><i></i><i></i></span>`];
+  case 'reveal':{
+    const ok=g.acc===c;
+    return ok?[`<span class="res">✅ Caught! ${nm(m)} found the Chor, ${nm(c)}</span>`,`<span class="res">Mantri keeps 800 · Chor gets 0</span>`]
+      :[`<span class="res">❌ Wrong! ${nm(m)} accused ${nm(g.acc)}</span>`,`<span class="res">The real Chor was ${nm(c)}. Mantri and Chor swap points: Mantri 0, Chor 800!</span>`]}
+  default:return['Game over!','']}
+}
+function acts(g){
+  const a=$('act');let h='',hs=[];
+  const B=(id,t,cls,fn,dis)=>{h+=`<button type="button" class="btn ${cls||''}" id="${id}" ${dis?'disabled':''}>${t}</button>`;hs.push([id,fn])};
+  const W=t=>{h+=`<span class="wait">${t}</span>`};
+  const mi=me(g);
+  if(g.ph==='cfg'){
+    if(isHostish()){B('b5','5 rounds','',()=>NET.send({a:'rounds',n:5}));B('b10','10 rounds','s',()=>NET.send({a:'rounds',n:10}))}else W('Waiting for the host…');
+  }else if(g.ph==='deal'){
+    if(NET.local){
+      if(g.lp>=0&&ready===g.id+g.r+':'+g.lp){
+        if(!open)B('bo','Unfold my chit','',()=>{open=true;SND.flip();render()});
+        else B('bh','Got it — hide &amp; pass','',()=>{open=false;const l=g.lp;render();NET.send({a:'pk'},l)});
+      }
+    }else if(mi>=0&&!g.pk[mi]){
+      if(!open)B('bo','Unfold my chit','',()=>{open=true;SND.flip();render()});
+      else B('bh','Got it — fold it away','',()=>{open=false;render();NET.send({a:'pk'})});
+    }
+  }else if(g.ph==='raja'){
+    if(canReveal(g))B('br',NET.local?'👑 Reveal the Raja':'👑 Reveal myself','',()=>NET.send({a:'rv'}));
+  }else if(g.ph==='guess'){
+    if(canAccuse(g))B('ba',sel>=0?`Accuse ${nm(sel)}!`:'Pick a suspect','',()=>{if(sel>=0){const s=sel;sel=-1;NET.send({a:'acc',s})}},sel<0);
+  }else if(g.ph==='reveal'){
+    const last=g.r>=g.R;
+    if(isHostish())B('bn',last?'See final results 🏆':'Next round →','',()=>NET.send({a:'next'}));else W('Waiting for the host…');
+  }
+  a.innerHTML=h;hs.forEach(([id,fn])=>{$(id).onclick=fn});
+}
+function logHTML(g){
+  if(!g)return '';
+  let h=`<div class="tot">${[0,1,2,3].map(i=>`<div>${nm(i)}<b>${g.sc[i]}</b></div>`).join('')}</div>`;
+  if(!g.lg.length)h+='<div class="lg">No rounds played yet.</div>';
+  g.lg.slice().reverse().forEach(e=>{
+    const w=k=>e.c.indexOf(k),m=w(1);
+    h+=`<div class="lg"><b>Round ${e.r}</b> · 👑 ${nm(w(0))} · 📜 ${nm(m)} · 🛡️ ${nm(w(2))} · 🎭 ${nm(w(3))}<br>${e.o?`<span class="y">${nm(m)} caught the Chor ✓</span> (Mantri 800, Chor 0)`:`<span class="n">${nm(m)} accused ${nm(e.a)} ✗</span> (Mantri 0, Chor 800)`}</div>`});
+  return h;
+}
+function finalHTML(g){
+  const idx=[0,1,2,3].sort((a,b)=>g.sc[b]-g.sc[a]),top=g.sc[idx[0]];
+  const win=idx.filter(i=>g.sc[i]===top);
+  const medals=['🥇','🥈','🥉','4️⃣'];
+  let rk=0;
+  const rows=idx.map((i,k)=>{if(k===0||g.sc[i]!==g.sc[idx[k-1]])rk=k;return `<li><span>${medals[rk]}</span><span class="nm">${nm(i)}${!NET.local&&i===NET.mySlot?' (you)':''}</span><span class="sc">${g.sc[i]}</span></li>`}).join('');
+  const canAgain=isHostish();
+  return `<div class="fin"><h2>${win.length>1?'It\'s a tie!':'🏆 '+nm(win[0])+' wins!'}</h2><p>${win.length>1?win.map(nm).join(' &amp; ')+' share the crown. ':''}${g.R} rounds played</p><ol>${rows}</ol><div class="col">${canAgain?'<button class="btn" id="fa" type="button">Play again</button>':'<button class="btn" disabled type="button">Waiting for the host…</button>'}<button class="btn s" id="fm" type="button">Menu</button></div></div>`;
+}
+
+function render(){
+  const g=G;
+  if(!g){
+    $('mt').textContent='Raja Mantri Chor Sipahi';$('ms').textContent='Four chits. One Chor. Can the Mantri find them?';$('act').innerHTML='';$('rd').textContent='Round –';
+    $('ov').hidden=true;$('drawer').hidden=true;
+    S.forEach(s=>{s.card.classList.remove('open','cand','sel','ok','bad','ponder','shake');s.nm.textContent='—';s.sc.textContent='0';s.rl.hidden=true;s.seal.textContent='?';s.inside.innerHTML='';s.k=-1;s.rk=''});
+    lastRK='';lastPK='';return;
+  }
+  const rk=g.id+':'+g.r,pk=rk+g.ph;
+  const newRound=rk!==lastRK;
+  if(newRound){lastRK=rk;open=false;sel=-1;ready='';coverKey='';dealAnim()}
+  const phChanged=pk!==lastPK;
+  if(phChanged){
+    const was=lastPK;lastPK=pk;
+    if(g.ph==='guess')sel=-1;
+    if(g.ph==='reveal'&&was.indexOf(rk)===0)reveal(g);
+    if(g.ph==='end'&&was)endFx();
+    if(g.ph==='call'||(g.ph==='guess'&&g.rv.length))SND.flip();
+  }
+  const mi=NET.local?-1:NET.mySlot,m=g.ch.indexOf(1),cs=cands(g);
+  const ponder=g.ph==='guess'&&NET.isBot(m);
+  const flip=Math.floor(Date.now()/550)%2;
+  for(let i=0;i<4;i++){
+    const s=S[i],v=vis(g,i),k=g.ch[i];
+    if(v){if(s.k!==k)fill(s,k)}else if(s.rk!==rk){s.inside.innerHTML='<div class="q">?</div>';s.inside.style.removeProperty('--rc');s.k=-1}
+    s.rk=rk;
+    if(!v&&s.k>=0&&!s.clr){const ii=i;s.clr=setTimeout(()=>{s.clr=0;if(G&&!vis(G,ii)){s.inside.innerHTML='<div class="q">?</div>';s.inside.style.removeProperty('--rc');s.k=-1}},1100)}
+    s.card.classList.toggle('open',v);
+    const dly=g.ph==='reveal'?(i===g.acc?0:.55+((i+4-g.acc)%4)*.18):0;
+    s.fl.forEach(f=>f.style.transitionDelay=dly+'s');
+    s.card.classList.toggle('cand',canAccuse(g)&&cs.includes(i));
+    s.card.classList.toggle('sel',g.ph==='guess'&&i===sel);
+    s.card.classList.toggle('ponder',ponder&&cs.length>0&&cs.indexOf(i)===flip%cs.length);
+    const ended=g.ph==='reveal'||g.ph==='end';
+    s.card.classList.toggle('ok',g.ph==='reveal'&&i===g.acc&&g.ch[i]===3);
+    s.card.classList.toggle('bad',g.ph==='reveal'&&i===g.acc&&g.ch[i]!==3);
+    s.seal.textContent=(g.ph==='deal'&&g.pk[i])?'✓':'?';
+    s.el.classList.toggle('me',i===mi);
+    s.nm.innerHTML=nm(i);
+    s.sc.textContent=g.sc[i];
+    if(v&&s.k>=0){s.rl.hidden=false;s.rl.textContent=ROLES[k].k;s.rl.style.setProperty('--rc',RC[k])}else s.rl.hidden=true;
+    if(s.dl){s.dl.remove();s.dl=null}
+    if(g.ph==='reveal'){const d=document.createElement('span');d.className='dl'+(g.rp[i]?'':' z');d.textContent='+'+g.rp[i];s.el.querySelector('.plate').appendChild(d);s.dl=d}
+  }
+  $('rd').textContent=g.ph==='cfg'?'Get ready':`Round ${g.r} / ${g.R}`;
+  const [t,sub]=texts(g);$('mt').innerHTML=t;$('ms').innerHTML=sub;
+  acts(g);
+  // local pass-the-device cover
+  if(NET.local&&g.ph==='deal'&&g.lp>=0){
+    const key=g.id+g.r+':'+g.lp;
+    if(coverKey!==key){coverKey=key;const lp=g.lp;
+      setTimeout(()=>{if(!G||G.ph!=='deal'||G.lp!==lp||G.id+G.r+':'+lp!==key)return;
+        NET.cover(NET.name(lp)+"'s turn",()=>{ready=key;render();setTimeout(()=>{if(ready===key){open=true;SND.flip();render()}},250)},'Show my chit','Hand the device over. Everyone else look away!')},g.r===1&&lp===g.h.indexOf(1)?1200:700)}
+  }
+  // overlays
+  const ov=$('ov');
+  if(g.ph==='end'){ov.hidden=false;if(ov.dataset.k!==rk){ov.dataset.k=rk;ov.innerHTML=finalHTML(g);
+      const fa=$('fa'),fm=$('fm');if(fa)fa.onclick=()=>{ov.hidden=true;ov.dataset.k='';NET.again()};if(fm)fm.onclick=()=>{NET.menu()}}}
+  else{ov.hidden=true;ov.dataset.k=''}
+  if(logOpen)$('drawer').innerHTML=`<h3>Round log <button type="button" id="lc">Close</button></h3>`+logHTML(g),$('lc').onclick=()=>{logOpen=false;$('drawer').hidden=true};
+}
+function reveal(g){
+  const rk=g.id+':'+g.r;
+  setTimeout(()=>{
+    if(!G||G.id+':'+G.r!==rk||G.ph==='cfg')return;
+    const c=g.ch.indexOf(3),m=g.ch.indexOf(1),ok=g.acc===c;
+    if(ok){SND.win();const[x,y]=seatPos(m);burst(x,y,50,COLS,8);}
+    else{SND.bad();S[g.acc].card.classList.add('shake');S[m].card.classList.add('shake');const[x,y]=seatPos(c);burst(x,y,26,['#ff4d6d','#8a2660','#ffb300'],6);setTimeout(()=>{S[g.acc].card.classList.remove('shake');S[m].card.classList.remove('shake')},1700)}
+  },900);
+}
+function endFx(){SND.win();setTimeout(()=>{if(!G||G.ph!=='end')return;for(let k=0;k<5;k++)setTimeout(()=>burst(innerWidth*(.15+Math.random()*.7),innerHeight*(.2+Math.random()*.3),40,COLS,9),k*260)},350)}
+
+$('logb').onclick=()=>{logOpen=!logOpen;const d=$('drawer');d.hidden=!logOpen;if(logOpen){d.innerHTML=`<h3>Round log <button type="button" id="lc">Close</button></h3>`+logHTML(G);$('lc').onclick=()=>{logOpen=false;d.hidden=true}}};
+addEventListener('keydown',e=>{
+  if(e.target&&(/^(INPUT|TEXTAREA|BUTTON)$/.test(e.target.tagName)))return;
+  if(/^[1-4]$/.test(e.key)){tap(+e.key-1);return}
+  if(e.key==='Enter'){const b=document.querySelector('#act .btn:not([disabled])');if(b)b.click()}
+});
+setInterval(()=>{if(G&&G.ph==='guess'&&NET.isBot(G.ch.indexOf(1)))render()},550);
+
+function onState(g){G=g;if(!g){render();return}
+  if(PREVIEW&&!onState.p&&g.ph==='deal'&&!NET.local){onState.p=1;setTimeout(()=>{open=true;render()},900)}
+  render()}
+function onMenu(){G=null;lastRK='';lastPK='';open=false;sel=-1;ready='';coverKey='';logOpen=false;NET.uncover();render()}
+function onBecomeHost(){tk.key='';render()}
+
+build();render();
+NET.setup({id:'rajamantri',name:'Raja Mantri Chor Sipahi',tag:'The folk game of secret chits. Four players, one Chor, one clever Mantri.',min:2,max:4,start,onInput,onState,onMenu,onBecomeHost,rate:6,local:true,localMax:4,
+  soloLabel:'Play vs 3 computers',localLabel:'Pass the device · 2–4 players (bots fill seats)'});
+})();
+</script>
+</body></html>

@@ -23,12 +23,12 @@ const css=`.nx *,.nx{box-sizing:border-box}.nx input{max-width:100%;letter-spaci
 .nx-or{text-align:center;color:#8a8c94;font-size:13px;margin:6px 0}.nx-msg{min-height:20px;font-size:14px;color:#b3261e;margin:10px 0 0}
 .nx-code{font:700 46px/1 Outfit,sans-serif;letter-spacing:.18em;text-align:center;background:#15161b;color:#fff;border-radius:16px;padding:16px 0 14px;margin:6px 0 4px}
 .nx-pl{list-style:none;padding:0;margin:14px 0;display:grid;gap:6px}.nx-pl li{display:flex;align-items:center;gap:10px;background:#f3f0e8;border-radius:10px;padding:8px 12px}
-.nx-dot{width:12px;height:12px;border-radius:50%;flex:none}.nx-pl small{margin-left:auto;color:#6b6d75}
+.nx-dot{width:12px;height:12px;border-radius:50%;flex:none}.nx-pl.many{grid-template-columns:repeat(auto-fill,minmax(120px,1fr));max-height:40vh;overflow:auto}.nx-pl.many li{padding:6px 10px;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.nx-cnt{font-size:13px;color:#6b6d75;margin:10px 0 -6px}.nx-pl small{margin-left:auto;color:#6b6d75}
 .nx-hud{position:fixed;top:10px;right:10px;z-index:40;display:flex;gap:6px;font:600 13px Inter,sans-serif}
 .nx-hud span,.nx-hud button{background:rgba(10,10,16,.72);color:#fff;border:0;border-radius:999px;padding:8px 12px;min-height:36px;cursor:pointer;font:inherit}
 .nx-off{font-size:13px;color:#6b6d75;margin:4px 0 0}`;
 const COL=['#e63946','#2a9d8f','#f4a261','#457b9d','#9b5de5','#ffb703','#06d6a0','#ef476f'];
-N.color=i=>COL[i%COL.length];
+N.color=i=>i<COL.length?COL[i]:`hsl(${Math.round((i*137.508)%360)} 68% 56%)`;
 const $=id=>document.getElementById(id);
 function ui(){
   const st=document.createElement('style');st.textContent=css;document.head.appendChild(st);
@@ -54,7 +54,7 @@ function menu(){
   $('nx-name').value=LS('nx-name')||'';
   if($('nx-local'))$('nx-local').onclick=()=>{save();if((cfg.localMax||2)>2)pickLocal();else local(2)};
   if(cfg.noRooms){if($('nx-solo'))$('nx-solo').onclick=()=>{save();solo()};N.cloud().then(c=>{const e=$('nx-cloud');if(e)e.textContent=(c?'✓ Progress saves to your Claude account, so you can continue on any device. ':'Progress saves in this browser. Open the game on claude.ai to save to your account. ')+(cfg.roomNote||'')});return}
-  const m=(location.hash||'').match(/^#r-([a-z]{4})$/);if(m)$('nx-code').value=m[1].toUpperCase();
+  const m=(location.hash||'').match(/^#r-([a-z]{4})/);if(m)$('nx-code').value=m[1].toUpperCase();
   if($('nx-solo'))$('nx-solo').onclick=()=>{save();solo()};
   $('nx-new').onclick=()=>{save();const a='abcdefghjkmnpqrstuvwxyz';let c='';for(let i=0;i<4;i++)c+=a[Math.random()*a.length|0];go(c)};
   $('nx-join').onclick=()=>{save();const c=$('nx-code').value.trim().toLowerCase();if(!/^[a-z]{4}$/.test(c)){msg('Type the 4-letter code your friend sees.');return}go(c)};
@@ -88,7 +88,8 @@ async function go(c){
   unsub.push(rm.onPeers(onPeers,()=>{msg('Lost the room connection.')}));
   roomView();
 }
-function leave(){unsub.forEach(u=>{try{u()}catch(e){}});unsub=[];if(rm){rm.leave().catch(()=>{});rm=null}N.online=false;N.isHost=true;try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}}
+function capMax(){return Math.max(cfg.min,Math.min(cfg.max,N.cap||cfg.max))}
+function leave(){N.cap=0;unsub.forEach(u=>{try{u()}catch(e){}});unsub=[];if(rm){rm.leave().catch(()=>{});rm=null}N.online=false;N.isHost=true;try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}}
 function present(){return rm?rm.peers().filter(p=>p.kind==='viewer'&&p.presence&&p.presence.j):[]}
 function elect(ps){const s=ps.slice().sort((a,b)=>(a.presence.j-b.presence.j)||(a.peer<b.peer?-1:1));return s[0]}
 function onPeers(ch){
@@ -96,8 +97,9 @@ function onPeers(ch){
   const h=elect(ps);const wasHost=N.isHost;hostPeer=h?h.peer:myPeer;N.isHost=!h||h.sameTab;
   if(N.isHost){
     if(!N.started){ // lobby: seats = present peers by join order
-      const np=ps.slice().sort((a,b)=>a.presence.j-b.presence.j).slice(0,cfg.max).map(p=>({p:p.peer,n:String(p.presence.n||'Player').slice(0,14)}));
+      const np=ps.slice().sort((a,b)=>a.presence.j-b.presence.j).slice(0,capMax()).map(p=>({p:p.peer,n:String(p.presence.n||'Player').slice(0,14)}));
       if(JSON.stringify(np)!==JSON.stringify(N.pl)||!wasHost){N.pl=np;sendSt();}
+      if(N.cap&&N.pl.length>=capMax()&&N.pl.length>=cfg.min&&ph==='room'){setTimeout(()=>{if(!N.started&&N.isHost&&ph==='room'&&N.pl.length>=capMax())startGame()},900)}
     }else{
       let ch2=false;
       N.pl.forEach(s=>{if(s.bot)return;const on=ps.some(p=>p.peer===s.p);if(!on&&!s.off){s.off=1;ch2=true}if(on&&s.off){delete s.off;ch2=true}});
@@ -127,14 +129,15 @@ function roomView(force){
   const key=JSON.stringify([N.pl,N.isHost,hostPeer,ps.length,code]);if(!force&&key===rvKey&&d.querySelector('.nx-code'))return;rvKey=key;
   d.innerHTML=`<div class="nx-card"><h2>${esc(cfg.name)}</h2><p class="nx-sub">Share this code with friends. They tap Join and type it in.</p>
   <div class="nx-code">${esc(code.toUpperCase())}</div>
-  <ul class="nx-pl">${N.pl.map((p,i)=>`<li><span class="nx-dot" style="background:${N.color(i)}"></span>${esc(p.n)}${p.p===myPeer?' (you)':''}<small>${p.p===hostPeer?'host':''}</small></li>`).join('')||'<li>Connecting…</li>'}</ul>
-  ${ps.length>cfg.max?`<p class="nx-off">${ps.length-cfg.max} more will watch (max ${cfg.max} players).</p>`:''}
+  ${N.pl.length>6?`<p class="nx-cnt">${N.pl.length} / ${capMax()} players</p>`:''}<ul class="nx-pl${N.pl.length>8?' many':''}">${N.pl.map((p,i)=>`<li><span class="nx-dot" style="background:${N.color(i)}"></span>${esc(p.n)}${p.p===myPeer?' (you)':''}<small>${p.p===hostPeer?'host':''}</small></li>`).join('')||'<li>Connecting…</li>'}</ul>
+  ${ps.length>capMax()?`<p class="nx-off">${ps.length-capMax()} more will watch (max ${capMax()} players).</p>`:''}${N.cap?`<p class="nx-off">Starts by itself when ${capMax()} players are in.</p>`:''}
   <div class="nx-col">${N.isHost?`<button id="nx-go" class="p" type="button" ${canStart?'':'disabled'}>${canStart?'Start game':`Waiting for ${cfg.min-N.pl.length} more…`}</button>`:'<button disabled type="button">Waiting for host to start…</button>'}
-  <button id="nx-copy" type="button">Copy code</button><button id="nx-back" type="button">Leave room</button></div><p class="nx-msg" id="nx-msg"></p></div>`;
-  if($('nx-go'))$('nx-go').onclick=()=>{N.started=true;N.mySlot=N.pl.findIndex(s=>s.p===myPeer);const g=cfg.start({players:N.pl.map(p=>({n:p.n,p:p.p})),solo:false});if(g.__pl){N.pl=g.__pl.map((x,i)=>Object.assign({},N.pl[i]||{},x));delete g.__pl}$('nx').hidden=true;hud();N.publish(g,true)};
-  $('nx-copy').onclick=()=>{try{navigator.clipboard.writeText(code.toUpperCase()).then(()=>msg('Code copied.'),()=>msg('Code: '+code.toUpperCase()))}catch(e){msg('Code: '+code.toUpperCase())}};
+  <button id="nx-copy" type="button">Copy invite link</button><button id="nx-back" type="button">Leave room</button></div><p class="nx-msg" id="nx-msg"></p></div>`;
+  if($('nx-go'))$('nx-go').onclick=startGame;
+  $('nx-copy').onclick=()=>{try{navigator.clipboard.writeText(location.href.split('#')[0]+'#r-'+code).then(()=>msg('Invite link copied.'),()=>msg('Code: '+code.toUpperCase()))}catch(e){msg('Code: '+code.toUpperCase())}};
   $('nx-back').onclick=()=>{leave();menu()};
 }
+function startGame(){if(N.started)return;N.started=true;N.mySlot=N.pl.findIndex(s=>s.p===myPeer);const g=cfg.start({players:N.pl.map(p=>({n:p.n,p:p.p})),solo:false});if(g.__pl){N.pl=g.__pl.map((x,i)=>Object.assign({},N.pl[i]||{},x));delete g.__pl}$('nx').hidden=true;hud();N.publish(g,true)}
 N.publish=function(g,now){
   N.state=g;cfg.onState&&cfg.onState(g);
   if(!N.online||!N.isHost||!rm)return;
@@ -224,8 +227,46 @@ N.setup=function(c){cfg=c;ui();menu();
   if(/[?&]preview\b/.test(location.search)){const st=document.createElement('style');st.textContent='#nx,#nxh,.nx-hud{display:none!important}';document.head.appendChild(st);if(cfg.solo!==false)setTimeout(solo,60)}
   if(window.claude&&typeof claude.use==='function')claude.use('user').then(u=>u&&u.isOwner()).then(v=>{owner=!!v},()=>{});
   const p=(window.claude&&typeof claude.use==='function')?claude.use('room'):(location.protocol.startsWith('http')&&!window.__noPeer?peerLobby():Promise.resolve(null));
-  p.then(r=>{lobby=r;if(ph==='menu')menu()},()=>{});
+  const H=hashOpts();const pv=/[?&]preview\b/.test(location.search);
+  if(!pv&&H.play==='solo'&&cfg.solo!==false){clearHash();setTimeout(()=>{if(ph==='menu')solo()},60)}
+  else if(!pv&&H.play==='local'&&cfg.local){clearHash();setTimeout(()=>{if(ph==='menu')local(+H.n||2)},60)}
+  p.then(r=>{lobby=r;if(ph==='menu'){menu();if(r&&H.room&&H.go!=null){N.cap=+H.n||0;go(H.room)}}},()=>{});
+  N.site(cfg.name);
 };
+function hashOpts(){const h=(location.hash||'').slice(1),o={};h.split('&').forEach(kv=>{const i=kv.indexOf('=');if(i>0)o[kv.slice(0,i)]=decodeURIComponent(kv.slice(i+1));else if(kv)o[kv]=''});const m=h.match(/^r-([a-z]{4})/);if(m)o.room=m[1];return o}
+function clearHash(){try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}}
+N.hashOpts=hashOpts;
+/* Site-wide "online now": every open page joins one shared room and shows who is around and what they are playing.
+   Invites ride on presence: {inv:{to:peerId,g:folder,c:code,n:count,game:name,k:stamp}}. */
+let siteP=null,siteRm=null,seenInv={},siteSubs=[],myChat=[],chatSubs=[],chatSeen={},chatLog=[],lastChat=0;
+try{chatLog=JSON.parse(sessionStorage.getItem('nx-chat')||'[]');chatLog.forEach(m=>chatSeen[m[0]]=1)}catch(e){chatLog=[]}
+N.site=function(status,opts){opts=opts||{};
+  if(window.claude&&typeof claude.use==='function')return Promise.resolve(null);
+  if(!location.protocol.startsWith('http'))return Promise.resolve(null);
+  if(siteP){siteP.then(r=>r&&r.presence({at:status||'',n:LS('nx-name')||'Player'}));return siteP}
+  const base=opts.base!=null?opts.base:'../';
+  siteP=N.getLobby().then(l=>l?l.join('site-hub'):null).then(r=>{if(!r)return null;siteRm=r;
+    r.presence({n:LS('nx-name')||'Player',av:LS('nx-av')||'',at:status||'',j:Date.now(),ch:myChat.slice(-20)});
+    r.onPeers(()=>{const ps=r.peers();const me=ps.find(p=>p.isMe);
+      let newMsg=false;ps.forEach(p=>{const c=p.presence&&p.presence.ch;if(Array.isArray(c))c.forEach(m=>{if(Array.isArray(m)&&m.length>=3&&!chatSeen[m[0]]){chatSeen[m[0]]=1;chatLog.push([+m[0]||0,String(m[1]).slice(0,200),String(m[2]||'Player').slice(0,14),String(m[3]||'').slice(0,4)]);newMsg=true}})});
+      if(newMsg){chatLog.sort((a,b)=>a[0]-b[0]);if(chatLog.length>150)chatLog.splice(0,chatLog.length-150);try{sessionStorage.setItem('nx-chat',JSON.stringify(chatLog))}catch(e){}chatSubs.forEach(f=>{try{f(chatLog)}catch(e){}})}
+      ps.forEach(p=>{const v=p.presence&&p.presence.inv;if(!me||!v||v.to!==me.peer||seenInv[v.k])return;seenInv[v.k]=1;if(Date.now()-v.k<120000)inviteCard(p.presence.n,v,base)});
+      siteSubs.forEach(f=>{try{f(ps.filter(p=>p.presence&&p.presence.j))}catch(e){}})});
+    return r}).catch(()=>null);
+  return siteP};
+N.onSite=f=>{siteSubs.push(f);if(siteRm)f(siteRm.peers().filter(p=>p.presence&&p.presence.j))};
+N.invite=function(peer,inv){if(!siteRm)return false;inv.to=peer;inv.k=Date.now()+Math.random();siteRm.presence({inv});return true};
+N.siteName=n=>{if(siteRm)siteRm.presence({n,av:LS('nx-av')||''})};
+/* Site chat: each page publishes its own last 20 messages in presence; everyone merges what they see. */
+N.chatSend=function(t){t=String(t||'').replace(/\s+/g,' ').trim().slice(0,200);if(!t||!siteRm)return false;const now=Date.now();if(now-lastChat<800)return false;lastChat=now;
+  const m=[now+Math.random()/10,t,(LS('nx-name')||'Player').slice(0,14),LS('nx-av')||''];myChat.push(m);if(myChat.length>20)myChat.shift();siteRm.presence({ch:myChat.slice()});return true};
+N.onChat=f=>{chatSubs.push(f);f(chatLog)};
+function inviteCard(from,v,base){const id='nx-inv';let w=document.getElementById(id);if(!w){w=document.createElement('div');w.id=id;w.style.cssText='position:fixed;right:16px;bottom:16px;z-index:120;display:grid;gap:10px;max-width:calc(100vw - 32px);width:340px';document.body.appendChild(w)}
+  const c=document.createElement('div');c.style.cssText='background:#fffdf8;color:#15161b;border-radius:18px;padding:16px;box-shadow:0 20px 50px rgba(0,0,0,.45);font:15px/1.45 Hind,Inter,system-ui,sans-serif;animation:nxIn .35s cubic-bezier(.2,.9,.3,1.2)';
+  c.innerHTML=`<style>@keyframes nxIn{from{opacity:0;transform:translateY(20px) scale(.96)}}</style><b style="font-size:17px">${esc(from||'A friend')} invited you</b><div style="color:#5b5d66;margin:2px 0 12px">to play ${esc(v.game||v.g)}${v.n?` · ${+v.n} players`:''}</div><div style="display:flex;gap:8px"><button type="button" data-a="y" style="flex:1;min-height:44px;border:0;border-radius:12px;background:#f6a91f;color:#241400;font:700 16px Hind,Inter,sans-serif;cursor:pointer">Join</button><button type="button" data-a="n" style="min-height:44px;border:0;border-radius:12px;background:#ece8de;padding:0 16px;font:600 15px Hind,Inter,sans-serif;cursor:pointer">Not now</button></div>`;
+  w.appendChild(c);const t=setTimeout(()=>c.remove(),90000);
+  c.querySelector('[data-a=y]').onclick=()=>{clearTimeout(t);const u=base+encodeURIComponent(v.g)+'/index.html#r-'+String(v.c).replace(/[^a-z]/g,'').slice(0,4)+'&go';if(location.href.split('#')[0].endsWith('/'+v.g+'/index.html')||location.pathname.endsWith('/'+v.g+'/')){location.hash='r-'+v.c+'&go';location.reload()}else location.href=u};
+  c.querySelector('[data-a=n]').onclick=()=>{clearTimeout(t);c.remove()}}
 })();
 
 /* RACE: turn any single-player game into a score race on top of NET.
@@ -252,16 +293,17 @@ function rank(g){const r=g.pl.map((n,i)=>({n,i,s:g.sc[i]}));r.sort((a,b)=>a.s==n
 function hud(g){let h=$('rc-hud');if(!h){h=document.createElement('div');h.id='rc-hud';h.className='rc-hud';document.body.appendChild(h)}
   if(!g||g.mode==='solo'||g.ph==='done'){h.hidden=true;return}h.hidden=false;
   const left=endAt?Math.max(0,Math.ceil((endAt-Date.now())/1000)):0;
-  const rows=g.pl.map((n,i)=>{if(g.mode==='online'&&N.isBot(i)&&g.sc[i]==null)return `<div><span>${esc(n)}</span><i>left</i></div>`;
+  const big=g.mode==='online'&&g.pl.length>8;let order=g.pl.map((_,i)=>i);if(big){const val=i=>g.sc[i]!=null?g.sc[i]:g.live[i]||0;order.sort((a,b)=>C.low?val(a)-val(b):val(b)-val(a));const me=N.mySlot;order=order.slice(0,6).concat(order.slice(6).includes(me)?[me]:[])}
+  const rows=order.map(i=>[g.pl[i],i]).map(([n,i])=>{if(g.mode==='online'&&N.isBot(i)&&g.sc[i]==null)return `<div><span>${esc(n)}</span><i>left</i></div>`;
     const v=g.sc[i]!=null?fmt(g.sc[i])+' ✓':g.mode==='local'?(i===g.turn?'playing':i<g.turn?'':'waiting'):fmt(g.live[i]);return `<div><span>${esc(n)}${(g.mode==='online'?i===N.mySlot:i===g.turn)?' ◀':''}</span><i>${v}</i></div>`}).join('');
-  h.innerHTML=`<b>${g.mode==='local'?esc(g.pl[g.turn])+"'s turn":'Race · '+esc(unit())}</b>${left?`<div class="t">${Math.floor(left/60)}:${String(left%60).padStart(2,'0')}</div>`:''}${rows}`}
+  h.innerHTML=`<b>${g.mode==='local'?esc(g.pl[g.turn])+"'s turn":'Race · '+esc(unit())+(big?' · '+g.pl.length+' racers':'')}</b>${left?`<div class="t">${Math.floor(left/60)}:${String(left%60).padStart(2,'0')}</div>`:''}${rows}`}
 function startTimer(){clearInterval(timer);endAt=0;if(!C.timeLimit)return;endAt=Date.now()+C.timeLimit*1000;timer=setInterval(()=>{hud(G);if(Date.now()>=endAt){clearInterval(timer);endAt=0;let v=0;try{v=+C.score()||0}catch(e){}RACE.done(v)}},500)}
 function run(info){N.uncover&&N.uncover();doneSent=-1;try{C.begin(info)}catch(e){console.error(e)}startTimer();hud(G)}
 function stop(){clearInterval(timer);endAt=0;if(C.stop){try{C.stop()}catch(e){}}}
 function results(g){stop();hud(null);let w=$('rc-done');if(w)w.remove();w=document.createElement('div');w.id='rc-done';w.className='nx';w.style.zIndex=61;
   const r=rank(g);const canAgain=g.mode==='local'||N.isHost;
   w.innerHTML=`<div class="nx-card"><h2>${esc(r[0]&&r[0].s!=null?r[0].n+' wins!':'Race over')}</h2><p class="nx-sub">${esc(C.name)} · ${C.low?'lowest':'highest'} ${esc(unit())} wins</p>
-  <ol class="rc-res">${r.map((x,k)=>`<li>${k+1}. ${esc(x.n)}<small>${x.s==null?'did not finish':fmt(x.s)+(C.bare?'':' '+esc(unit()))}</small></li>`).join('')}</ol>
+  <ol class="rc-res" style="max-height:46vh;overflow:auto">${r.map((x,k)=>`<li>${k+1}. ${esc(x.n)}<small>${x.s==null?'did not finish':fmt(x.s)+(C.bare?'':' '+esc(unit()))}</small></li>`).join('')}</ol>
   <div class="nx-col">${canAgain?'<button class="p" id="rc-again" type="button">Race again</button>':'<button disabled type="button">Waiting for the host…</button>'}<button id="rc-menu" type="button">Menu</button></div></div>`;
   document.body.appendChild(w);if($('rc-again'))$('rc-again').onclick=()=>{w.remove();if(g.mode==='local')N.again();else{const ng=fresh(g.pl.length,g.pl);N.publish(ng,true)}};
   $('rc-menu').onclick=()=>{w.remove();N.menu()}}
@@ -272,7 +314,7 @@ function onState(g){G=g;if(!g)return;
 function finish(g){if(g.mode==='online'){g.ph=g.pl.every((_,i)=>g.sc[i]!=null||N.isBot(i))?'done':'play'}}
 window.RACE={
   setup(c){C=c;css();
-    N.setup({id:c.id,name:c.name,tag:c.tag,min:2,max:c.max||4,rate:4,local:true,localMax:c.localMax||4,
+    N.setup({id:c.id,name:c.name,tag:c.tag,min:2,max:c.max||50,rate:4,local:true,localMax:c.localMax||4,
       soloLabel:c.soloLabel||'Play solo',localLabel:c.localLabel||'Take turns · this device (2–4)',
       onMenu(){G=null;began=-1;stop();hud(null);const w=$('rc-done');if(w)w.remove()},
       start({players,solo,local}){const names=players.map(p=>p.n);

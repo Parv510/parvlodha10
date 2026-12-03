@@ -76,14 +76,16 @@ document.getElementById('grid').addEventListener('click',e=>{const b=e.target.cl
 document.querySelector('.bar').addEventListener('click',e=>{const b=e.target.closest('button[data-m]');if(!b)return;mult=+b.dataset.m;document.querySelectorAll('.bar [data-m]').forEach(x=>x.setAttribute('aria-pressed',x===b));render()});
 document.getElementById('fr').onclick=()=>{const add=starsFor(S.life)-S.stars;if(add<1)return;const ok=window.__frc===true;if(!ok){window.__frc=true;document.getElementById('fr').textContent='Tap again: restart with +'+add+'★ (money and levels reset)';setTimeout(()=>{window.__frc=false;render()},4000);return}
   window.__frc=false;const st=S.stars+add,city=Math.min(CITY.length-1,S.city+1),life=S.life,best=Math.max(S.best||0,life);S=fresh();S.stars=st;S.city=city;S.life=life;S.best=best;cook=D.map(()=>0);toast('New branch open! ★ '+st);persist(true);render()};
-function persist(now){S.t=Date.now();NET.save(S);if(now||Date.now()-boardT>300000){boardT=Date.now();NET.board(Math.floor(S.life),CITY[S.city][0]).then(showBoard)}}
+let RACED=false,HALT=false;
+function persist(now){if(RACED)return;S.t=Date.now();NET.save(S);if(now||Date.now()-boardT>300000){boardT=Date.now();NET.board(Math.floor(S.life),CITY[S.city][0]).then(showBoard)}}
 function showBoard(b){const el=document.getElementById('lb');el.innerHTML=b&&b.length?b.map((r,i)=>`<div><span>${i+1}. ${NET.esc(r.n)} · ${NET.esc(r.label)}</span><b>₹${fmt(+r.score||0)}</b></div>`).join(''):'Open the game on claude.ai and share it with friends to see their dhabas here.'}
 function tick(){if(!S)return;const now=performance.now(),dt=Math.min(1,(now-last)/1000);last=now;
   D.forEach((d,i)=>{if(!S.lv[i]||!cook[i])return;const T=time(i);cook[i]+=dt/T;if(cook[i]>=1){const n=Math.floor(cook[i]);gain(earn(i)*n);cook[i]=S.chef[i]?cook[i]-n:0;served+=n}
     const p=document.getElementById('p'+i);if(p)p.style.width=(T<.25&&S.chef[i]?100:Math.min(100,cook[i]*100))+'%'})}
 let served=0,frames=0;
-setInterval(()=>{if(!S||!document.getElementById('d0'))return;tick();if(++frames%6===0)render()},50);
-setInterval(()=>{if(S)persist()},15000);
+setInterval(()=>{if(!S||HALT||!document.getElementById('d0'))return;tick();if(++frames%6===0)render()},50);
+setInterval(()=>{if(S&&!HALT)persist()},15000);
+setInterval(()=>{if(S&&RACED&&!HALT)RACE.live(Math.floor(S.life))},1000);
 // scene
 const sc=document.getElementById('scene'),sx=sc.getContext('2d');let cust=[];
 function scene(){const w=1200;sx.fillStyle='#ffd8a8';sx.fillRect(0,0,w,150);sx.fillStyle='#ffc078';sx.fillRect(0,110,w,40);sx.fillStyle='#868e96';sx.fillRect(0,128,w,22);sx.fillStyle='#fff';for(let x=0;x<w;x+=60)sx.fillRect(x,138,30,3);
@@ -96,9 +98,10 @@ function scene(){const w=1200;sx.fillStyle='#ffd8a8';sx.fillRect(0,0,w,150);sx.f
     sx.fillStyle=c.c;sx.fillRect(c.x-7,c.y-26,14,18);sx.fillStyle='#e0ac69';sx.beginPath();sx.arc(c.x,c.y-32,7,0,7);sx.fill();sx.fillStyle='#343a40';sx.fillRect(c.x-6,c.y-8,4,10);sx.fillRect(c.x+2,c.y-8,4,10);return c.x>-40&&c.x<1240});
   requestAnimationFrame(scene)}
 requestAnimationFrame(scene);
-async function start(){S=fresh();const sv=await NET.load();if(sv&&sv.lv&&sv.lv.length===D.length){S=Object.assign(fresh(),sv);const away=Math.min(8*3600,(Date.now()-(sv.t||Date.now()))/1000);const off=ips()*away;if(off>1){gain(off);setTimeout(()=>toast('Welcome back! Your chefs earned ₹'+fmt(off)+' while you were away.'),400)}}
+async function start(){RACED=false;HALT=false;last=performance.now();cook=D.map(()=>0);S=fresh();const sv=await NET.load();if(sv&&sv.lv&&sv.lv.length===D.length){S=Object.assign(fresh(),sv);const away=Math.min(8*3600,(Date.now()-(sv.t||Date.now()))/1000);const off=ips()*away;if(off>1){gain(off);setTimeout(()=>toast('Welcome back! Your chefs earned ₹'+fmt(off)+' while you were away.'),400)}}
   D.forEach((_,i)=>{if(S.chef[i])cook[i]=1e-6});build();render();NET.board(null).then(showBoard)}
 NET.cheats({parvcash:['Lots of money',()=>{gain(Math.max(1e7,S.m*10));render()}],parvstar:['+10 stars',()=>{S.stars+=10;render()}],parvchef:['Unlock all dishes and chefs',()=>{S.lv=S.lv.map(l=>Math.max(l,1));S.chef=S.chef.map(()=>1);D.forEach((_,i)=>cook[i]=cook[i]||1e-6);render()}]});
-NET.setup({id:'dhaba',name:'Dhaba Tycoon',tag:'Start with a chai stall, build a dhaba empire across India and beyond.',min:1,max:1,noRooms:true,soloLabel:'Open my dhaba',roomNote:'Compete with friends on the leaderboard.',
-  start:()=>{start();return{}},onState:()=>{}});
+function begin(){RACED=true;HALT=false;S=fresh();cook=D.map(()=>0);served=0;mult=1;last=performance.now();build();render()}
+RACE.setup({id:'dhaba',name:'Dhaba Tycoon',tag:'Start with a chai stall, build a dhaba empire across India and beyond.',max:4,unit:'₹ earned',timeLimit:300,soloLabel:'Open my dhaba',localLabel:'Take turns · this device (2–4)',
+  fmt:v=>fmt(v),begin,stop(){HALT=true},score:()=>Math.floor(S?S.life:0),solo:start});
 }</script></body></html>

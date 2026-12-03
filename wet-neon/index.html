@@ -120,7 +120,7 @@ select,input[type=range]{font:inherit;color:var(--ink);background:#12131c;border
     <div class="grid2">
       <kbd>W / ↑</kbd><span>Accelerate</span><kbd>S / ↓</kbd><span>Brake and reverse</span><kbd>A D / ← →</kbd><span>Steer</span>
       <kbd>Shift</kbd><span>Nitro. Refills over time and with every near miss.</span><kbd>Space</kbd><span>Handbrake. Hold it into a corner to drift for cash.</span><kbd>Near miss</kbd><span>Blast past traffic at speed without touching it. Chain them for a multiplier.</span><kbd>H</kbd><span>Horn</span><kbd>Esc</kbd><span>Pause</span>
-      <kbd>Jobs</kbd><span>Follow the floating arrow. Stop in the blue beam to pick up, then reach the pink beam before the timer ends. Late jobs cost a star.</span>
+      <kbd>Multiplayer</kbd><span>Take turns on one device, or make a room so 2–4 friends race at once.</span><kbd>Jobs</kbd><span>Follow the floating arrow. Stop in the blue beam to pick up, then reach the pink beam before the timer ends. Late jobs cost a star.</span>
     </div>
     <div class="menu"><button class="mb" data-back type="button">Back</button></div></div>
 </div>
@@ -142,6 +142,7 @@ select,input[type=range]{font:inherit;color:var(--ink);background:#12131c;border
     <div class="menu"><button class="mb primary" id="againBtn" type="button">Next night</button><button class="mb" id="endGarBtn" type="button">Garage &amp; home</button><button class="mb" id="menuBtn" type="button">Main menu</button></div></div>
 </div>
 
+<script src="../kit/net.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/objects/Reflector.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/CopyShader.js"></script>
@@ -478,7 +479,7 @@ const UPS=[{id:'engine',name:'Engine tune',price:[600,1400,3000],desc:'+10% acce
 const HOMES=[{name:'Capsule room',price:0,bonus:0,desc:'A bed and a charger.'},{name:'Harbor loft',price:4000,bonus:.1,desc:'+10% on every delivery.'},{name:'Skyline penthouse',price:15000,bonus:.25,desc:'+25% on every delivery. Gold sign on the tower.'}];
 let save={wallet:0,owned:['kumo'],car:'kumo',up:{engine:0,nitro:0,grip:0},home:0};
 try{const sv=JSON.parse(localStorage.getItem('neon-save')||'null');if(sv)save=Object.assign(save,sv,{up:Object.assign(save.up,sv.up||{})});}catch(e){}
-const persist=()=>{try{localStorage.setItem('neon-save',JSON.stringify(save));}catch(e){}};
+let realSave=null;const persist=()=>{if(realSave)return;try{localStorage.setItem('neon-save',JSON.stringify(save));}catch(e){}};
 const CAR=()=>CARS.find(c=>c.id===save.car)||CARS[0];
 function applyCar(){const c=CAR();player.paint.color.setHex(c.color);player.g.scale.set(1,c.sy,1);}
 function money(n){return '$'+Math.round(n).toLocaleString('en-US');}
@@ -579,7 +580,7 @@ function show(id){panels.forEach(p=>$('#'+p).hidden=p!==id);}
 $('#howBtn').onclick=()=>{backTo='titleP';show('howP');};$('#setBtn').onclick=()=>{backTo='titleP';show('setP');};$('#pSetBtn').onclick=()=>{backTo='pauseP';show('setP');};
 document.querySelectorAll('[data-back]').forEach(b=>b.onclick=()=>show(backTo));
 $('#startBtn').onclick=start;$('#againBtn').onclick=start;$('#garGo').onclick=start;$('#garBtn').onclick=()=>{backTo='titleP';renderGarage();show('garP');};
-$('#menuBtn').onclick=()=>toMenu();$('#endGarBtn').onclick=()=>{backTo='endP';renderGarage();show('garP');};$('#quitBtn').onclick=()=>{paused=false;toMenu();};
+$('#menuBtn').onclick=()=>toMenu();$('#endGarBtn').onclick=()=>{backTo='endP';renderGarage();show('garP');};$('#quitBtn').onclick=()=>{paused=false;if(RACE.active()&&state==='play'){if(AC)AC.resume();endShift(true);}else toMenu();};
 $('#resumeBtn').onclick=togglePause;$('#pauseBtn').onclick=togglePause;
 function toMenu(){state='title';show('titleP');$('#hud').hidden=true;pickBeam.visible=pickRing.visible=dropBeam.visible=dropRing.visible=arrow.visible=false;}
 function togglePause(){if(state!=='play')return;paused=!paused;if(paused){backTo='pauseP';show('pauseP');if(AC)AC.suspend();}else{panels.forEach(p=>$('#'+p).hidden=true);if(AC)AC.resume();}}
@@ -591,6 +592,7 @@ function start(){initAudio();if(AC&&AC.state==='suspended')AC.resume();applyCar(
   cash=0;deliveries=0;stars=5;shiftLeft=180;updateStars();state='play';paused=false;panels.forEach(p=>$('#'+p).hidden=true);$('#hud').hidden=false;arrow.visible=true;newJob();
   toast('You’re online. First job is close.','good');}
 function endShift(timeUp){if(state!=='play')return;state='over';$('#hud').hidden=true;arrow.visible=false;
+  if(RACE.active()){RACE.done(cash);return;}
   $('#endTag').textContent=timeUp?'Shift over · 4:00 a.m.':'Deactivated';$('#endTitle').textContent=timeUp?'Clocked out':'Rating hit zero';
   $('#endLede').textContent=timeUp?(deliveries?deliveries+' drops through the rain. The noodle place already knows your car.':'Not one delivery. Tomorrow will be better.'):'Too many late orders. The app has locked your account until tomorrow night.';
   save.wallet+=cash;persist();refreshTitle();$('#endLede').textContent+=' Wallet now '+money(save.wallet)+'.';
@@ -658,11 +660,17 @@ function frame(now){requestAnimationFrame(frame);let dt=Math.min(.05,(now-last)/
     screechG.gain.value=state==='play'&&P.slip>4.5&&spd>8?Math.min(.12,(P.slip-4.5)*.02):0;}
   // HUD
   comboShowT-=dt;if(comboShowT<=0)$('#combo').style.opacity=0;
-  uiAcc+=dt;if(state==='play'&&uiAcc>.05){uiAcc=0;$('#nitroBar').style.width=(P.nos*100)+'%';$('#spd').textContent=Math.round(spd*3.6);$('#cash').textContent='$'+cash;$('#clock').textContent=fmt(Math.max(0,shiftLeft));drawMini();}
+  uiAcc+=dt;if(state==='play'&&uiAcc>.05){uiAcc=0;$('#nitroBar').style.width=(P.nos*100)+'%';$('#spd').textContent=Math.round(spd*3.6);$('#cash').textContent='$'+cash;RACE.live(cash);$('#clock').textContent=fmt(Math.max(0,shiftLeft));drawMini();}
   hitFx=Math.max(0,hitFx-dt*3);
   if(composer){grade.uniforms.uTime.value=t;grade.uniforms.uSpeed.value=Math.min(1.3,spd/75+(P.nosOn?.3:0));grade.uniforms.uHit.value=hitFx;composer.render(dt);}else renderer.render(scene,camera);}
 requestAnimationFrame(frame);
 pickBeam.visible=pickRing.visible=dropBeam.visible=dropRing.visible=arrow.visible=false;
+/* ---------- multiplayer: score race (everyone drives the stock Kumo Hatch, no upgrades, basic home; race never touches the saved wallet) ---------- */
+function raceEnd(){paused=false;if(AC)AC.resume();if(realSave){save=realSave;realSave=null;applyCar();}toMenu();}
+RACE.setup({id:'wet-neon',name:'Wet Neon',tag:'Race a 3-minute night shift. Most $ earned wins.',max:4,unit:'$ earned',
+  begin(){if(!realSave){realSave=save;save={wallet:0,owned:['kumo'],car:'kumo',up:{engine:0,nitro:0,grip:0},home:0};}paused=false;if(AC)AC.resume();start();},
+  solo(){raceEnd();},
+  stop(){raceEnd();}});
 })();
 </script>
 

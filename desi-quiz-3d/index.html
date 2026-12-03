@@ -20,10 +20,14 @@ h1{font:800 30px/1 Outfit,sans-serif;margin:8px 0 14px}
 .opts button:disabled{cursor:default}
 .sc{display:none;margin-top:20px;background:rgba(0,0,0,.25);border-radius:16px;padding:12px}.sc div{display:flex;justify-content:space-between;padding:3px 0;font-weight:600}
 .done{font-size:14px;opacity:.8}
+#hint{display:none;margin:0 0 12px;padding:8px 12px;border-radius:12px;background:rgba(255,255,255,.12);font-weight:600;font-size:15px}.loc #hint{display:block}#hint b{color:#ffd60a}
+#bz{display:none;position:fixed;left:0;right:0;bottom:0;z-index:20;gap:8px;padding:8px;background:rgba(10,2,30,.85)}.loc #bz{display:flex}.loc .w{padding-bottom:110px;padding-top:26vh}
+#bz button{flex:1;min-height:64px;border:0;border-radius:14px;color:#fff;font:800 17px/1.15 Outfit,sans-serif;cursor:pointer;box-shadow:0 5px 0 rgba(0,0,0,.3);touch-action:manipulation}
+#bz button small{display:block;font:600 12px Inter;opacity:.85}#bz button:disabled{opacity:.3;cursor:default}#bz button.on{outline:4px solid #fff;transform:translateY(-3px)}
 .big{margin-top:14px;min-height:50px;width:100%;border:0;border-radius:14px;background:#ffd60a;color:#1a1a1a;font:800 18px Outfit;cursor:pointer}
 </style></head><body><canvas id="gl" aria-hidden="true"></canvas><div class="w">
 <div class="meta"><span id="qn"></span><span id="tm"></span></div><div class="bar"><i id="bar"></i></div>
-<p id="q"></p><div class="opts" id="opts"></div><div class="sc" id="sc"></div><div id="end"></div></div>
+<p id="q"></p><p id="hint"></p><div class="opts" id="opts"></div><div class="sc" id="sc"></div><div id="end"></div></div><div id="bz" aria-label="Buzzers"></div>
 <script src="../kit/net.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>/* F3D: shared three.js helpers — scene presets, jointed characters, pose engine. */
@@ -173,25 +177,42 @@ const Q=[
 ['Durga Puja is the biggest festival of which state?',['West Bengal','Kerala','Punjab','Goa'],0],
 ['Which animal is called the ship of the desert?',['Horse','Camel','Donkey','Yak'],1],
 ];
-const N=10,TL=15;let G=null,my=-1,lastQ=-1;
-function start({players,solo}){const idx=[...Q.keys()].sort(()=>Math.random()-.5).slice(0,N);return{idx,qi:0,ph:'q',t0:Date.now(),ans:{},sc:players.map(()=>0),last:{}}}
+const N=10,TL=15,BT=6;let G=null,my=-1,lastQ=-1;
+// Same device (g.loc): buzzer round. Players buzz with their key/button; first buzzer answers (1-4 or tap) within BT s; wrong passes to the rest.
+const BK=[['a'],['l'],['v','z'],['m','arrowup']],BKN=['A','L','V or Z','M or ↑'];
+function start({players,solo,local}){document.body.classList.toggle('loc',!!local);const idx=[...Q.keys()].sort(()=>Math.random()-.5).slice(0,N);const g={idx,qi:0,ph:'q',t0:Date.now(),ans:{},sc:players.map(()=>0),last:{}};if(local)Object.assign(g,{loc:1,bz:-1,out:{},wr:[]});return g}
+function lans(g,slot,c){g.ans[slot]=c;if(c===Q[g.idx[g.qi]][2]){g.last[slot]=Math.max(0,TL-(g.bt0-g.t0)/1000);reveal(g);return}
+  if(c>=0&&!g.wr.includes(c))g.wr.push(c);g.out[slot]=1;g.bz=-1;g.t0+=Date.now()-g.bt0;
+  if(NET.pl.every((p,i)=>g.out[i]))reveal(g);else NET.publish(g,true)}
 function act(slot,d){const g=G;if(!g||!d)return;if(d.a==='again'){if(g.ph==='over')NET.backToRoom();return}
+  if(g.loc){if(g.ph!=='q')return;if(d.a==='buzz'&&g.bz<0&&!g.out[slot]){g.bz=slot;g.bt0=Date.now();NET.publish(g,true)}
+    else if(d.a==='ans'&&slot===g.bz){const c=d.c|0;if(c<0||c>3||g.wr.includes(c))return;lans(g,slot,c)}return}
   if(d.a==='ans'&&g.ph==='q'&&g.ans[slot]==null){const c=d.c|0;if(c<0||c>3)return;g.ans[slot]=c;g.last[slot]=Math.max(0,TL-(Date.now()-g.t0)/1000);
     if(Object.keys(g.ans).length>=NET.pl.filter(p=>!p.off).length)reveal(g);else NET.publish(g)}}
 function reveal(g){const ok=Q[g.idx[g.qi]][2];Object.keys(g.ans).forEach(s=>{if(g.ans[s]===ok)g.sc[s]+=Math.round(100+g.last[s]*20)});g.ph='r';g.t0=Date.now();NET.publish(g,true)}
-function tick(){const g=G;if(!g||!NET.isHost)return;const el=(Date.now()-g.t0)/1000;if(g.ph==='q'&&el>TL)reveal(g);else if(g.ph==='r'&&el>3.5){if(g.qi+1>=N){g.ph='over';if(!NET.online)NET.board(g.sc[0],'Desi Quiz').then(b=>{board=b;onState(G)})}else{g.qi++;g.ph='q';g.ans={};g.last={};g.t0=Date.now()}NET.publish(g,true)}}
+function tick(){const g=G;if(!g||!NET.isHost)return;if(g.loc&&g.ph==='q'&&g.bz>=0){if(Date.now()-g.bt0>BT*1000)lans(g,g.bz,-1);return}const el=(Date.now()-g.t0)/1000;if(g.ph==='q'&&el>TL)reveal(g);else if(g.ph==='r'&&el>3.5){if(g.qi+1>=N){g.ph='over';if(!NET.online&&!g.loc)NET.board(g.sc[0],'Desi Quiz').then(b=>{board=b;onState(G)})}else{g.qi++;g.ph='q';g.ans={};g.last={};g.t0=Date.now();if(g.loc)Object.assign(g,{bz:-1,out:{},wr:[]})}NET.publish(g,true)}}
 let board=null;setInterval(tick,250);
-setInterval(()=>{if(!G)return;const el=(Date.now()-G.t0)/1000;const left=G.ph==='q'?Math.max(0,TL-el):0;document.getElementById('bar').style.width=(G.ph==='q'?left/TL*100:0)+'%';document.getElementById('tm').textContent=G.ph==='q'?Math.ceil(left)+'s':''},200);
+setInterval(()=>{if(!G)return;const now=Date.now(),bz=G.loc&&G.ph==='q'&&G.bz>=0;const el=((bz?G.bt0:now)-G.t0)/1000;const left=G.ph==='q'?Math.max(0,TL-el):0;document.getElementById('bar').style.width=(G.ph==='q'?left/TL*100:0)+'%';document.getElementById('tm').textContent=G.ph!=='q'?'':bz?NET.name(G.bz)+' answers… '+Math.max(0,Math.ceil(BT-(now-G.bt0)/1000))+'s':Math.ceil(left)+'s'},200);
 function onState(g){G=g;const me=NET.mySlot,q=Q[g.idx[Math.min(g.qi,N-1)]];
   document.getElementById('qn').textContent=g.ph==='over'?'Final scores':'Question '+(g.qi+1)+' of '+N;
   document.getElementById('q').textContent=g.ph==='over'?(()=>{const m=Math.max(...g.sc);const w=g.sc.map((s,i)=>s===m?NET.name(i):null).filter(Boolean);return w.join(' & ')+' win'+(w.length>1?'':'s')+'! 🏆'})():q[0];
   const mine=g.ans[me];
-  document.getElementById('opts').innerHTML=g.ph==='over'?'':q[1].map((o,i)=>`<button type="button" data-c="${i}" class="${mine===i?'sel ':''}${g.ph==='r'?(i===q[2]?'ok':'no'):''}" ${mine!=null||g.ph!=='q'||me<0?'disabled':''}>${NET.esc(o)}</button>`).join('');
+  document.getElementById('opts').innerHTML=g.ph==='over'?'':g.loc?q[1].map((o,i)=>`<button type="button" data-c="${i}" class="${g.ph==='r'?(i===q[2]?'ok':'no'):g.wr.includes(i)?'no':''}" ${g.ph!=='q'||g.bz<0||g.wr.includes(i)?'disabled':''}><b>${i+1}</b> · ${NET.esc(o)}</button>`).join(''):q[1].map((o,i)=>`<button type="button" data-c="${i}" class="${mine===i?'sel ':''}${g.ph==='r'?(i===q[2]?'ok':'no'):''}" ${mine!=null||g.ph!=='q'||me<0?'disabled':''}>${NET.esc(o)}</button>`).join('');
+  if(g.loc)locUI(g,q);
   const ord=g.sc.map((s,i)=>[s,i]).sort((a,b)=>b[0]-a[0]);
-  document.getElementById('sc').innerHTML=ord.map(([s,i])=>`<div><span>${NET.esc(NET.name(i))}${i===me?' (you)':''} ${g.ph==='q'&&g.ans[i]!=null?'<span class="done">✓ answered</span>':''}${g.ph==='r'&&g.ans[i]===q[2]?' ✅':''}</span><span>${s}</span></div>`).join('');
+  document.getElementById('sc').innerHTML=ord.map(([s,i])=>`<div><span>${NET.esc(NET.name(i))}${i===me&&!g.loc?' (you)':''} ${g.ph==='q'&&g.ans[i]!=null?'<span class="done">✓ answered</span>':''}${g.ph==='r'&&g.ans[i]===q[2]?' ✅':''}</span><span>${s}</span></div>`).join('');
   document.getElementById('end').innerHTML=g.ph==='over'?((board&&board.length?'<div class="sc"><b>Top solo scores</b>'+board.map(b=>`<div><span>${NET.esc(b.n)}</span><span>${+b.score||0}</span></div>`).join('')+'</div>':'')+(!NET.online||NET.isHost?'<button class="big" id="ag" type="button">Play again</button>':'')):'';
-  const ag=document.getElementById('ag');if(ag)ag.onclick=()=>NET.backToRoom()}
-document.getElementById('opts').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&!b.disabled)NET.send({a:'ans',c:+b.dataset.c})});
+  const ag=document.getElementById('ag');if(ag)ag.onclick=()=>{if(g.loc)NET.again();else NET.backToRoom()}}
+const hx=c=>'#'+c.toString(16).padStart(6,'0');
+function locUI(g,q){const E=NET.esc,h=document.getElementById('hint');h.style.display=g.ph==='over'?'none':'';
+  h.innerHTML=g.ph==='over'?'':g.ph==='r'?(g.ans[g.bz]===q[2]&&g.bz>=0?`<b>${E(NET.name(g.bz))}</b> got it right!`:'Nobody got it this time.'):g.bz>=0?`<b>${E(NET.name(g.bz))}</b> buzzed! Answer with keys <b>1–4</b> or tap an option (${BT}s).`:
+    'Buzz to answer: '+NET.pl.map((p,i)=>g.out[i]?`<s>${E(NET.name(i))}</s>`:`${E(NET.name(i))} <b>[${BKN[i]}]</b>`).join(' · ')+'. First to buzz answers; a wrong answer passes to the others.';
+  const bz=document.getElementById('bz');bz.style.display=g.ph==='over'?'none':'';bz.innerHTML=g.ph==='over'?'':NET.pl.map((p,i)=>`<button type="button" data-s="${i}" class="${g.bz===i&&g.ph==='q'?'on':''}" style="background:${hx(PC[i%8])}" ${g.ph!=='q'||g.bz>=0||g.out[i]?'disabled':''}>${E(NET.name(i))}<small>BUZZ · ${BKN[i]}</small></button>`).join('')}
+document.getElementById('bz').addEventListener('pointerdown',e=>{const b=e.target.closest('button');if(!b||b.disabled||!G||!G.loc)return;e.preventDefault();NET.send({a:'buzz'},+b.dataset.s)});
+addEventListener('keydown',e=>{const g=G;if(!g||!g.loc||!NET.local||e.repeat||e.target.tagName==='INPUT'||document.getElementById('nx-cv')||!document.getElementById('nx').hidden)return;const k=e.key.toLowerCase();
+  if(g.ph==='q'&&g.bz>=0&&/^[1-4]$/.test(k)){e.preventDefault();NET.send({a:'ans',c:+k-1},g.bz);return}
+  const s=BK.findIndex((ks,i)=>i<NET.pl.length&&ks.includes(k));if(s>=0){e.preventDefault();NET.send({a:'buzz'},s)}});
+document.getElementById('opts').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&!b.disabled)NET.send({a:'ans',c:+b.dataset.c},G&&G.loc?G.bz:undefined)});
 
 // ---- 3D stage ----
 const F=F3D;let X=null,pods=[];const PC=[0xf72585,0x4cc9f0,0xffd60a,0x06d6a0,0xff7b00,0x9b5de5,0xef476f,0x118ab2];
@@ -210,12 +231,12 @@ function stage(){requestAnimationFrame(stage);if(!window.THREE)return;if(!X)X=F.
     const span=Math.min(9,n*1.8);pods.forEach((p,i)=>{const x=n===1?0:-span/2+i*span/(n-1);const a=n===1?0:(i/(n-1)-.5)*.5;p.grp.position.set(x,0,Math.abs(x)*.25);p.grp.rotation.y=-a;
       const key=NET.name(i)+'|'+g.sc[i];if(p.key!==key){p.key=key;p.front.material.map=podTex(NET.name(i),g.sc[i],PC[i%8]);p.front.material.needsUpdate=true}
       const ok=Q[g.idx[Math.min(g.qi,N-1)]][2];let pose=IDLE,jump=0;
-      if(g.ph==='q')pose=g.ans[i]!=null?LOCK:THINK;else if(g.ph==='r')pose=g.ans[i]===ok?CHEER:SLUMP;else if(g.ph==='over'){const m=Math.max(...g.sc);pose=g.sc[i]===m?CHEER:IDLE}
+      if(g.ph==='q')pose=g.loc?(g.bz===i?LOCK:g.out[i]?SLUMP:THINK):g.ans[i]!=null?LOCK:THINK;else if(g.ph==='r')pose=g.ans[i]===ok?CHEER:SLUMP;else if(g.ph==='over'){const m=Math.max(...g.sc);pose=g.sc[i]===m?CHEER:IDLE}
       if(pose===CHEER)jump=Math.abs(Math.sin(now/180+i))*.25;p.ch.g.position.y=.4+jump;F.apply(p.ch,F.full(pose,F.full(IDLE)),.15)});
     const push=g.ph==='r'?.6:0;X.cam.position.lerp(new X.T.Vector3(0,2.5-push*.2,8.6-push+(innerWidth<innerHeight?5:0)),.05);X.cam.lookAt(0,-.5,0)}
   else{X.cam.position.set(Math.sin(now/5000)*3,2.5,8.6);X.cam.lookAt(0,-.5,0)}
   X.rd.render(X.sc,X.cam)}
 requestAnimationFrame(stage);
 NET.cheats({parvans:['Show the right answer',()=>{if(!G)return;const q=Q[G.idx[Math.min(G.qi,N-1)]];NET.toast('Answer: '+q[1][q[2]])}],parvpts:['+1000 points',()=>{G.sc[NET.mySlot]+=1000;NET.publish(G,true)}]});
-NET.setup({id:'quiz',name:'Desi Quiz',tag:'10 quick questions on India — faster right answers score more.',min:1,max:8,start,onInput:act,onState,soloLabel:'Play solo'});
+NET.setup({id:'quiz',name:'Desi Quiz',tag:'10 quick questions on India — faster right answers score more.',min:1,max:8,start,onInput:act,onState,soloLabel:'Play solo',local:true,localMax:4,localLabel:'Same device · buzzer round (2–4)',onMenu(){document.body.classList.remove('loc')}});
 }</script></body></html>

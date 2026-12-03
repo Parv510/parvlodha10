@@ -10,7 +10,8 @@ const SS=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const N=window.NET={isHost:true,online:false,mySlot:0,pl:[],state:null,esc,started:false};
 let lastX={},cfg,lobby=null,rm=null,myPeer=null,joinT=0,lastIn={},inSeq=0,stSeq=0,lastSt=-1,hostPeer=null,ph='menu',lastNet=0,netT=null,code='',unsub=[];
-const css=`.nx{position:fixed;inset:0;z-index:50;display:grid;place-items:center;background:rgba(8,8,14,.72);backdrop-filter:blur(6px);padding:16px;font:16px/1.5 Inter,system-ui,sans-serif;color:#15161b}
+const css=`.nx *,.nx{box-sizing:border-box}.nx input{max-width:100%;letter-spacing:normal}.nx button{text-transform:none;letter-spacing:normal}
+.nx{position:fixed;inset:0;z-index:50;display:grid;place-items:center;background:rgba(8,8,14,.72);backdrop-filter:blur(6px);padding:16px;font:16px/1.5 Inter,system-ui,sans-serif;color:#15161b}
 .nx[hidden]{display:none}.nx-card{background:#fffdf8;border-radius:22px;padding:26px;width:min(440px,100%);box-shadow:0 30px 70px rgba(0,0,0,.45);max-height:92vh;overflow:auto}
 .nx h2{font:700 32px/1.05 Outfit,system-ui,sans-serif;margin:0 0 4px}.nx-sub{margin:0 0 18px;color:#5b5d66;font-size:15px}
 .nx label{display:block;font-size:14px;font-weight:500;margin-bottom:12px}.nx input{display:block;width:100%;margin-top:4px;font:16px Inter,sans-serif;padding:11px 13px;border:1.5px solid #d9d5ca;border-radius:12px;background:#fff;color:#15161b;min-height:44px}
@@ -66,14 +67,14 @@ function pickLocal(){const d=$('nx');const mx=Math.min(cfg.localMax||2,4);let bs
   d.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>local(+b.dataset.k));$('nx-lb').onclick=menu}
 let lastK=2;
 function local(k){
-  N.online=false;N.isHost=true;N.local=true;N.mySlot=0;
+  ph='play';N.online=false;N.isHost=true;N.local=true;N.mySlot=0;
   k=Math.max(2,Math.min(k||lastK,cfg.localMax||2,4));lastK=k;
   N.pl=[];for(let i=0;i<k;i++)N.pl.push({n:i?('Player '+(i+1)):name(),me:1,loc:1});
   $('nx').hidden=true;N.started=true;hud();
   const g=cfg.start({players:N.pl.slice(),solo:true,local:true});N.pl=g.__pl||N.pl;delete g.__pl;N.publish(g);
 }
 function solo(){
-  N.local=false;N.online=false;N.isHost=true;N.mySlot=0;N.pl=[{n:name(),me:1}];
+  ph='play';N.local=false;N.online=false;N.isHost=true;N.mySlot=0;N.pl=[{n:name(),me:1}];
   $('nx').hidden=true;N.started=true;hud();
   const g=cfg.start({players:N.pl.slice(),solo:true});N.pl=g.__pl||N.pl;delete g.__pl;N.publish(g);
 }
@@ -234,11 +235,13 @@ N.setup=function(c){cfg=c;ui();menu();
      solo(){...}        // optional: what the Solo button does (default begin({mode:'solo'}))
      soloLabel, localLabel })
    The game calls RACE.done(score) when a run ends, and may call RACE.live(score) any time (online live board).
+   bare:true = fmt() already says everything, don't append the unit.
    RACE.active() is true during a local or online race; RACE.mode() gives 'solo'|'local'|'online'. */
 (function(){
 const N=window.NET,esc=N.esc;let C=null,G=null,began=-1,liveT=0,liveV=null,timer=null,endAt=0,doneSent=-1;
 const $=id=>document.getElementById(id);
-function css(){const s=document.createElement('style');s.textContent=`.rc-hud{position:fixed;left:10px;top:10px;z-index:45;background:rgba(10,10,16,.78);color:#fff;border-radius:14px;padding:8px 12px;font:600 13px/1.5 Inter,system-ui,sans-serif;min-width:150px;pointer-events:none}
+function css(){const s=document.createElement('style');s.textContent=`.nx-hud{top:calc(50% - 112px)!important;right:auto!important;left:8px!important;font-size:12px!important}.nx-hud span,.nx-hud button{padding:6px 10px!important;min-height:30px!important;line-height:1.2!important}
+.rc-hud{position:fixed;left:8px;top:calc(50% - 46px);opacity:.92;z-index:45;background:rgba(10,10,16,.78);color:#fff;border-radius:14px;padding:8px 12px;font:600 13px/1.5 Inter,system-ui,sans-serif;min-width:150px;pointer-events:none}
 .rc-hud b{font:700 14px Outfit,Inter,sans-serif;display:block;margin-bottom:2px}.rc-hud div{display:flex;gap:10px;justify-content:space-between}.rc-hud i{font-style:normal;opacity:.7}
 .rc-hud .t{font:700 18px Outfit,Inter,sans-serif;color:#ffd166}.rc-res{list-style:none;padding:0;margin:14px 0;display:grid;gap:6px}.rc-res li{display:flex;gap:10px;align-items:center;background:#f3f0e8;border-radius:10px;padding:9px 12px;font-weight:600}
 .rc-res li:first-child{background:#ffe08a}.rc-res small{margin-left:auto}`;document.head.appendChild(s)}
@@ -257,7 +260,7 @@ function stop(){clearInterval(timer);endAt=0;if(C.stop){try{C.stop()}catch(e){}}
 function results(g){stop();hud(null);let w=$('rc-done');if(w)w.remove();w=document.createElement('div');w.id='rc-done';w.className='nx';w.style.zIndex=61;
   const r=rank(g);const canAgain=g.mode==='local'||N.isHost;
   w.innerHTML=`<div class="nx-card"><h2>${esc(r[0]&&r[0].s!=null?r[0].n+' wins!':'Race over')}</h2><p class="nx-sub">${esc(C.name)} · ${C.low?'lowest':'highest'} ${esc(unit())} wins</p>
-  <ol class="rc-res">${r.map((x,k)=>`<li>${k+1}. ${esc(x.n)}<small>${x.s==null?'did not finish':fmt(x.s)+' '+esc(unit())}</small></li>`).join('')}</ol>
+  <ol class="rc-res">${r.map((x,k)=>`<li>${k+1}. ${esc(x.n)}<small>${x.s==null?'did not finish':fmt(x.s)+(C.bare?'':' '+esc(unit()))}</small></li>`).join('')}</ol>
   <div class="nx-col">${canAgain?'<button class="p" id="rc-again" type="button">Race again</button>':'<button disabled type="button">Waiting for the host…</button>'}<button id="rc-menu" type="button">Menu</button></div></div>`;
   document.body.appendChild(w);if($('rc-again'))$('rc-again').onclick=()=>{w.remove();if(g.mode==='local')N.again();else{const ng=fresh(g.pl.length,g.pl);N.publish(ng,true)}};
   $('rc-menu').onclick=()=>{w.remove();N.menu()}}
@@ -284,7 +287,7 @@ window.RACE={
   done(score){const g=G;if(!g||g.mode==='solo')return;clearInterval(timer);endAt=0;
     if(g.mode==='local'){if(g.ph!=='play'||g.sc[g.turn]!=null)return;g.sc[g.turn]=+score||0;const who=g.pl[g.turn];g.turn++;
       if(g.turn>=g.pl.length){g.ph='done';stop();setTimeout(()=>results(g),900);return}
-      stop();const nx=g.pl[g.turn];setTimeout(()=>N.cover(nx+"'s turn",()=>run({mode:'local',slot:g.turn,name:nx}),'Start',`${who} scored ${fmt(score)} ${unit()}. Hand the device to ${nx}.`),900);hud(g);return}
+      stop();const nx=g.pl[g.turn];setTimeout(()=>N.cover(nx+"'s turn",()=>run({mode:'local',slot:g.turn,name:nx}),'Start',`${who} scored ${fmt(score)}${C.bare?'':' '+unit()}. Hand the device to ${nx}.`),900);hud(g);return}
     if(doneSent===g.t)return;doneSent=g.t;N.send({a:'done',s:+score||0});stop()},
   live(score){const g=G;if(!g||g.mode!=='online'||g.ph!=='play')return;liveV=+score||0;const t=Date.now();if(t-liveT<700)return;liveT=t;N.send({a:'live',s:liveV})},
   active(){return !!(G&&G.mode!=='solo'&&G.ph==='play')},

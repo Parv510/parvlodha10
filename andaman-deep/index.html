@@ -90,7 +90,7 @@ select,input[type=range]{font:inherit;color:var(--ink);background:#062633;border
 <div class="panel" id="howP" hidden><div class="card"><div class="tag">Dive briefing</div><h2>Before you go in</h2>
   <div class="grid2"><kbd>Mouse</kbd><span>Click once to lock the view, then look around.</span><kbd>W A S D</kbd><span>Swim. Hold Shift to kick harder (uses more air).</span>
   <kbd>Space · C</kbd><span>Rise · sink</span><kbd>E</kbd><span>Pick up a find when it glints in front of you.</span><kbd>F</kbd><span>Dive torch. Below 20 m the reef loses its colour without it.</span>
-  <kbd>Air</kbd><span>You use air faster the deeper you go. Surface near the boat to refill your tank.</span><kbd>Log</kbd><span>Get close to manta rays, turtles, barramundi, reef sharks and fish schools to log them.</span></div>
+  <kbd>Air</kbd><span>You use air faster the deeper you go. Surface near the boat to refill your tank.</span><kbd>Log</kbd><span>Get close to manta rays, turtles, barramundi, reef sharks and fish schools to log them.</span><kbd>Multiplayer</kbd><span>Multiplayer: take turns on one device, or make a room so 2–4 friends race at once.</span></div>
   <div class="menu"><button class="btn ghost" data-back type="button">Back</button></div></div></div>
 
 <div class="panel" id="setP" hidden><div class="card"><div class="tag">Settings</div><h2>Settings</h2>
@@ -106,6 +106,7 @@ select,input[type=range]{font:inherit;color:var(--ink);background:#062633;border
   <div class="stats"><div><span class="lbl">Finds</span><b id="eFound">0</b></div><div><span class="lbl">Species</span><b id="eSpc">0</b></div><div><span class="lbl">Max depth</span><b id="eDepth">0 m</b></div></div>
   <div class="menu"><button class="btn" id="againBtn" type="button">Dive again</button><button class="btn ghost" id="menuBtn" type="button">Main menu</button></div></div></div>
 
+<script src="../kit/net.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/CopyShader.js"></script>
@@ -444,6 +445,7 @@ function start(){initAudio();if(AC&&AC.state==='suspended')AC.resume();Object.as
   finds.forEach(f=>{f.got=false;f.o.visible=true;f.gl.visible=true;});seen.clear();renderLog();warned=false;
   state='play';paused=false;panels.forEach(p=>$('#'+p).hidden=true);$('#hud').hidden=false;exhale();msg('Kalinga Star wreck','Follow the reef wall down and out. Click to lock the view.');}
 function endDive(reason){if(state!=='play')return;state='over';if(document.exitPointerLock&&locked)document.exitPointerLock();$('#hud').hidden=true;
+  if(RACE.active()){RACE.done(finds.filter(f=>f.got).length*100+seen.size*40);return;}
   const g=finds.filter(f=>f.got).length;$('#eFound').textContent=g+'/'+finds.length;$('#eSpc').textContent=seen.size+'/'+SPECIES.length;$('#eDepth').textContent=D.max.toFixed(1)+' m';
   $('#endTag').textContent=reason==='air'?'Emergency ascent':'Dive log';$('#endTitle').textContent=reason==='air'?'Out of air':g===finds.length?'The whole wreck, recovered':'Back on the boat';
   $('#endLede').textContent=reason==='air'?'You made a fast ascent with an empty tank. Watch your air gauge and turn back at 50 bar.':g?'You brought up '+g+' of the Kalinga Star’s lost things'+(seen.size?' and logged '+seen.size+' species.':'.'):'Nothing found this time, but the reef was worth it. The wreck lies to the north-west at about 30 m.';
@@ -481,6 +483,7 @@ function frame(now){requestAnimationFrame(frame);const dt=Math.min(.05,(now-last
     const depth=-D.y;D.max=Math.max(D.max,depth);D.time+=dt;D.air-=dt*.55*(1+depth/10)*(keys.ShiftLeft||keys.ShiftRight?1.5:1);
     if(depth<1.2&&Math.hypot(D.x-boat.position.x,D.z-boat.position.z)<9){if(D.air<199){D.air=Math.min(200,D.air+dt*40);if(Math.random()<dt)msg('Tank refilled at the boat','Swim back down when you are ready');}if(finds.every(f=>f.got)){endDive('done');}}
     if(D.air<50&&!warned){warned=true;msg('Low air','Head up to the boat now');}if(D.air>60)warned=false;
+    RACE.live(finds.filter(f=>f.got).length*100+seen.size*40);
     if(D.air<=0){D.air=0;endDive('air');}
     breathT-=dt;if(breathT<=0){breathPhase^=1;breathT=breathPhase?1.6:2.4;breath(!!breathPhase);if(!breathPhase)exhale();}}
   else if(state==='title'){D.yaw=Math.sin(t*.05)*.6+.3;D.pitch=-.18+Math.sin(t*.07)*.1;D.x=8+Math.sin(t*.03)*6;D.z=-38+Math.sin(t*.025)*8;D.y=-11+Math.sin(t*.2)*.3;}
@@ -519,6 +522,10 @@ function frame(now){requestAnimationFrame(frame);const dt=Math.min(.05,(now-last
       $('#airBar').firstElementChild.style.width=(D.air/2)+'%';$('#airBar').classList.toggle('low',D.air<50);$('#warn').style.opacity=D.air<50?(.6+.4*Math.sin(t*5)):0;
       const hd=((D.yaw*180/Math.PI)%360+360)%360;$('#head').textContent=HEAD[Math.round(hd/45)%8];}}
   if(composer){grade.uniforms.uTime.value=t;grade.uniforms.uDepth.value=depth;grade.uniforms.uMask.value=playing?1:0;grade.uniforms.uLow.value=playing&&D.air<50?1:0;composer.render(dt);}else renderer.render(scene,camera);}
+RACE.setup({id:'andaman-deep',name:'Andaman Deep',tag:'Most finds and species in one dive',max:4,unit:'points',
+  begin(info){start();msg(info.name,'Race: finds and species score points');},
+  solo(){state='title';show('titleP');},
+  stop(){state='over';paused=false;try{if(document.exitPointerLock)document.exitPointerLock();}catch(e){}$('#hud').hidden=true;panels.forEach(p=>$('#'+p).hidden=true);if(AC)AC.resume();}});
 requestAnimationFrame(frame);
 })();
 </script>

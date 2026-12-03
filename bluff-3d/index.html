@@ -17,9 +17,9 @@ h1{font:800 28px/1 Outfit,sans-serif;margin:0 0 6px;text-shadow:0 2px 8px #000}
 .acts{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center;margin-bottom:8px}
 .acts button,.acts select{min-height:46px;border:0;border-radius:12px;padding:0 18px;font:700 16px Outfit;cursor:pointer}
 .acts select{background:#fff;color:#111;font:600 16px Inter}
-#play{background:#2a9d4a;color:#fff}#pass{background:#ece8de;color:#111}#bluff{background:#c1121f;color:#fff;font-size:20px;letter-spacing:.04em;box-shadow:0 0 0 0 rgba(193,18,31,.7);animation:pl 1s infinite}
+#play{background:#2a9d4a;color:#fff}#pass{background:#ece8de;color:#111}#bluff,.bl{background:#c1121f;color:#fff;font-size:20px;letter-spacing:.04em;box-shadow:0 0 0 0 rgba(193,18,31,.7);animation:pl 1s infinite}
 @keyframes pl{to{box-shadow:0 0 0 12px rgba(193,18,31,0)}}@media(prefers-reduced-motion:reduce){#bluff{animation:none}}
-.acts button:disabled{opacity:.35;cursor:default;animation:none}
+.acts .bl{font-size:17px}.acts button:disabled{opacity:.35;cursor:default;animation:none}
 .hand{display:flex;justify-content:center;flex-wrap:nowrap;overflow-x:auto;padding:14px 6px 4px;gap:0}
 .hand button{flex:none;width:58px;height:84px;margin-left:-14px;border:0;padding:0;border-radius:8px;background:#fff;color:#111;font:800 18px Outfit;box-shadow:-2px 2px 6px rgba(0,0,0,.4);cursor:pointer;transition:transform .12s;display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;padding:5px 6px}
 .hand button:first-child{margin-left:0}.hand button.r{color:#c1121f}.hand button span{font-size:22px;align-self:center}
@@ -29,8 +29,8 @@ h1{font:800 28px/1 Outfit,sans-serif;margin:0 0 6px;text-shadow:0 2px 8px #000}
 <canvas id="gl" aria-hidden="true"></canvas>
 <div class="top"><h1>Bluff</h1><div id="st"></div></div>
 <div id="claim"></div><div id="cd" style="position:fixed;top:calc(30% + 70px);left:0;right:0;text-align:center;font:700 20px Outfit;color:#ffd166;text-shadow:0 2px 8px #000;z-index:5;pointer-events:none"></div><div id="reveal"></div>
-<div class="dock"><div class="acts"><label for="rank" class="hint" id="rl">Claim</label><select id="rank" aria-label="Rank to claim"></select><button id="play" type="button">Play 0 face down</button><button id="pass" type="button">Pass</button><button id="bluff" type="button">BLUFF!</button></div>
-<div class="hand" id="hand"></div><p class="hint">Tap 1–4 cards, claim a rank, play them face down. Anyone can shout BLUFF on the last play: a liar picks up the pile, otherwise the caller does. Empty your hand to win.</p></div>
+<div class="dock"><div class="acts"><label for="rank" class="hint" id="rl">Claim</label><select id="rank" aria-label="Rank to claim"></select><button id="play" type="button">Play 0 face down</button><button id="pass" type="button">Pass</button><button id="bluff" type="button">BLUFF!</button><span id="bls" style="display:contents"></span></div>
+<div class="hand" id="hand"></div><p class="hint">Tap 1–4 cards, claim a rank, play them face down. Anyone can shout BLUFF on the last play: a liar picks up the pile, otherwise the caller does. Empty your hand to win. 2–4 players on one device: hands stay hidden until you tap your turn screen, and each player gets their own BLUFF button.</p></div>
 <script src="../kit/net.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>/* F3D: shared three.js helpers — scene presets, jointed characters, pose engine. */
@@ -130,8 +130,9 @@ window.F3D=F;
 <script>{
 const RK=['A','2','3','4','5','6','7','8','9','10','J','Q','K'],SU=['S','H','D','C'],SY={S:'♠',H:'♥',D:'♦',C:'♣'};
 const rk=c=>c.slice(0,-1),su=c=>c.slice(-1);
-let G=null,sel=new Set();const WIN=4200;
-function start({players,solo}){let pl=players.slice(0,8);if(solo)while(pl.length<4)pl.push({n:['Chintu','Pappu','Dolly'][pl.length-1],bot:1});
+let G=null,sel=new Set(),shown=-1,cvUp=0,blK='';const WIN=4200;
+function vs(){return NET.local&&G?G.turn:NET.mySlot}
+function start({players,solo,local}){let pl=players.slice(0,8);shown=-1;cvUp=0;blK='';if(NET.uncover)NET.uncover();if(local){if(pl.length<3)pl.push({n:'Chintu',bot:1})}else if(solo)while(pl.length<4)pl.push({n:['Chintu','Pappu','Dolly'][pl.length-1],bot:1});
   const d=[];RK.forEach(r=>SU.forEach(s=>d.push(r+s)));for(let i=d.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[d[i],d[j]]=[d[j],d[i]]}
   const h=pl.map(()=>[]);d.forEach((c,i)=>h[i%pl.length].push(c));h.forEach(x=>x.sort((a,b)=>RK.indexOf(rk(a))-RK.indexOf(rk(b))));
   return{h,pile:[],last:null,rank:'',turn:0,lead:0,passes:0,wt:0,msg:'New round — '+pl[0].n+' leads',win:-1,rv:null,rvt:0,__pl:pl}}
@@ -164,20 +165,25 @@ const $=id=>document.getElementById(id);
 $('rank').innerHTML=RK.map(r=>`<option>${r}</option>`).join('');
 let wtSeen=0,wtLocal=0;
 setInterval(()=>{const g=G;const el=document.getElementById('cd');if(!g||!el)return;if(g.last&&g.ann!==g.wt&&!g.rv&&g.win<0){if(g.wt!==wtSeen){wtSeen=g.wt;wtLocal=Date.now()}const left=Math.max(0,Math.ceil((WIN-(Date.now()-wtLocal))/1000));el.textContent=left?'Bluff? '+left+'s to call — then '+NET.name(g.turn)+' plays':'';}else el.textContent=''},200);
-function onState(g){G=g;const me=NET.mySlot;const h=me>=0?g.h[me]:[];[...sel].forEach(c=>{if(!h.includes(c))sel.delete(c)});
-  $('st').textContent=g.win>=0?g.msg:(g.msg?g.msg+' · ':'')+(g.turn===me?'Your turn':NET.name(g.turn)+"'s turn");
+function localCover(g){if(!NET.local||g.win>=0||g.rv)return;if(shown!==-1&&shown!==g.turn)shown=-1;if((g.last&&g.ann!==g.wt)||NET.isBot(g.turn)||shown===g.turn||cvUp)return;cvUp=1;const t=g.turn,nm=NET.name(t);
+  NET.cover(nm+"'s turn",()=>{cvUp=0;shown=t;if(G)onState(G)},'Show my hand','Hand the device to '+nm+'. Everyone else look away!')}
+function onState(g){G=g;const lc=NET.local,me=vs();if(lc&&shown!==-1&&shown!==g.turn)shown=-1;const h=lc?(shown===g.turn?g.h[g.turn]:[]):me>=0?g.h[me]:[];[...sel].forEach(c=>{if(!h.includes(c))sel.delete(c)});
+  $('st').textContent=g.win>=0?g.msg:(g.msg?g.msg+' · ':'')+(g.turn===me&&!lc?'Your turn':NET.name(g.turn)+"'s turn");
   $('claim').innerHTML=g.rank?`Pile: ${g.pile.length} cards · claiming <b>${g.rank}s</b><small>${g.last?NET.esc(NET.name(g.last.by))+' says '+g.last.n+' × '+g.rank:''}</small>`:(g.win<0?'<small>New round — the leader picks any rank</small>':'');
   $('hand').innerHTML=h.map(c=>`<button type="button" data-c="${c}" class="${'HD'.includes(su(c))?'r':''}" aria-pressed="${sel.has(c)}" aria-label="${rk(c)} of ${su(c)}">${rk(c)}<span>${SY[su(c)]}</span></button>`).join('');
-  const waiting=g.last&&g.ann!==g.wt;const my=g.turn===me&&g.win<0&&!g.rv&&!waiting;$('rank').disabled=!my||!!g.rank;if(g.rank)$('rank').value=g.rank;$('rl').textContent=g.rank?'Must claim':'Claim';
+  const waiting=g.last&&g.ann!==g.wt;const my=g.turn===me&&g.win<0&&!g.rv&&!waiting&&(!lc||(shown===g.turn&&!NET.isBot(g.turn)));$('rank').disabled=!my||!!g.rank;if(g.rank)$('rank').value=g.rank;$('rl').textContent=g.rank?'Must claim':'Claim';
   $('play').disabled=!my||!sel.size||sel.size>4;$('play').textContent='Play '+sel.size+' face down';$('pass').disabled=!my||!g.rank;
-  $('bluff').disabled=!(g.last&&g.last.by!==me&&me>=0&&!g.rv&&g.win<0);
+  $('bluff').disabled=!(g.last&&g.last.by!==me&&me>=0&&!g.rv&&g.win<0);$('bluff').hidden=lc;
+  if(lc){const el=g.last&&waiting&&!g.rv&&g.win<0?g.h.map((_,i)=>i).filter(i=>i!==g.last.by&&NET.isLocal(i)):[];const k=el.map(i=>i+NET.name(i)).join('|');if(k!==blK){blK=k;$('bls').innerHTML=el.map(i=>`<button type="button" class="bl" data-s="${i}">BLUFF! ${NET.esc(NET.name(i))}</button>`).join('')}}else if(blK){blK='';$('bls').innerHTML=''}
+  if(lc&&!h.length&&g.win<0&&!NET.isBot(g.turn)&&shown!==g.turn)$('hand').innerHTML='<p class="hint">Hand hidden — waiting for the next player to tap their turn screen.</p>';
   if(g.win>=0&&(!NET.online||NET.isHost)){$('pass').disabled=false;$('pass').textContent='Play again'}else $('pass').textContent='Pass';
-  $('reveal').innerHTML=g.rv?`<span style="color:${g.rv.lie?'#ff4d6d':'#7cf29c'}">${g.rv.lie?'LIAR!':'TRUTH!'}</span>`:''}
+  $('reveal').innerHTML=g.rv?`<span style="color:${g.rv.lie?'#ff4d6d':'#7cf29c'}">${g.rv.lie?'LIAR!':'TRUTH!'}</span>`:'';localCover(g)}
 $('hand').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const c=b.dataset.c;sel.has(c)?sel.delete(c):sel.size<4&&sel.add(c);onState(G)});
-$('play').onclick=()=>{NET.send({a:'play',c:[...sel],r:$('rank').value});sel.clear()};
-$('pass').onclick=()=>{if(G&&G.win>=0){NET.send({a:'again'});return}NET.send({a:'pass'})};
+$('play').onclick=()=>{NET.send({a:'play',c:[...sel],r:$('rank').value},vs());sel.clear()};
+$('pass').onclick=()=>{if(G&&G.win>=0){NET.send({a:'again'},vs());return}NET.send({a:'pass'},vs())};
 $('bluff').onclick=()=>NET.send({a:'bluff'});
-addEventListener('keydown',e=>{if(e.key.toLowerCase()==='b'&&!$('bluff').disabled)NET.send({a:'bluff'})});
+$('bls').addEventListener('click',e=>{const b=e.target.closest('button');if(b)NET.send({a:'bluff'},+b.dataset.s)});
+addEventListener('keydown',e=>{if(!NET.local&&e.key.toLowerCase()==='b'&&!$('bluff').disabled)NET.send({a:'bluff'})});
 // ---- 3D table ----
 const F=F3D;let X=null,seats=[],pileM=[],flying=[],revealM=[],lastPile=0,lastRv=0;const texC={};
 function rr(x,a,b,w,h,r){x.beginPath();x.moveTo(a+r,b);x.arcTo(a+w,b,a+w,b+h,r);x.arcTo(a+w,b+h,a,b+h,r);x.arcTo(a,b+h,a,b,r);x.arcTo(a,b,a+w,b,r);x.closePath()}
@@ -192,7 +198,7 @@ function tbl(){requestAnimationFrame(tbl);if(!window.THREE)return;const T=THREE;
     const top=new T.Mesh(new T.CylinderGeometry(3.2,3.2,.16,64),[new T.MeshStandardMaterial({color:0x5a2e14,roughness:.5}),new T.MeshStandardMaterial({map:felt,roughness:.95}),new T.MeshStandardMaterial({color:0x3a1d0c})]);top.position.y=.92;top.receiveShadow=true;X.sc.add(top);
     const rim=new T.Mesh(new T.TorusGeometry(3.2,.12,12,64),new T.MeshStandardMaterial({color:0x6b3a1f,roughness:.4}));rim.rotation.x=Math.PI/2;rim.position.y=1.0;X.sc.add(rim);const leg=new T.Mesh(new T.CylinderGeometry(.4,.8,.9,24),new T.MeshStandardMaterial({color:0x3a1d0c}));leg.position.y=.45;X.sc.add(leg)}
   const now=performance.now();X.anim.forEach(a=>a(now));const g=G;
-  if(g&&g.h){const n=g.h.length,me=Math.max(0,NET.mySlot);
+  if(g&&g.h){const n=g.h.length,me=Math.max(0,vs());
     while(seats.length<n){const i=seats.length;const ch=F.build(X,{c:[0xe5383b,0x2667ff,0xf4b400,0x2a9d4a,0x9b5de5,0xff7b00,0x06d6a0,0xef476f][i%8],c2:0xffffff,sk:[0x8d5524,0xc68642,0xa8703f,0xe0ac69][i%4],hair:0x120a05,turban:i%3===1,band:i%3===2,mous:i%2===0});
       const stool=new T.Mesh(new T.CylinderGeometry(.28,.3,.5,16),new T.MeshStandardMaterial({color:0x4a2511}));X.sc.add(stool);const fan=new T.Group();X.sc.add(fan);const lab=new T.Sprite(new T.SpriteMaterial({map:X.tex(256,64,()=>{}),transparent:true,depthTest:false}));lab.scale.set(1.5,.375,1);X.sc.add(lab);seats.push({ch,stool,fan,lab,cnt:-1,nm:''})}
     seats.forEach((s,i)=>{const rel=(i-me+n)%n;const a=Math.PI/2+rel/n*Math.PI*2;const r=3.9;const x=Math.cos(a)*r,z=Math.sin(a)*r;s.pos=[x,z];const mine=rel===0;
@@ -215,6 +221,6 @@ function tbl(){requestAnimationFrame(tbl);if(!window.THREE)return;const T=THREE;
   X.rd.render(X.sc,X.cam)}
 let rvLocal=0,rvKey=0;function lastRvL(g){if(g.rvt!==rvKey){rvKey=g.rvt;rvLocal=performance.now()}return rvLocal}
 requestAnimationFrame(tbl);
-NET.cheats({parvsee:['Was the last play a lie?',()=>{if(!G||!G.last){NET.toast('No play to check');return}NET.toast(G.last.cards.some(c=>rk(c)!==G.rank)?'LIE: '+G.last.cards.join(' '):'TRUE: '+G.last.cards.join(' '))}],parvwin:['Empty my hand (win)',()=>{const m=NET.mySlot;G.h[m]=[];G.win=m;G.msg=NET.name(m)+' wins!';NET.publish(G,true)}]});
-NET.setup({id:'bluff',name:'Bluff',tag:'Play cards face down, lie with a straight face, and shout BLUFF when a friend is cheating.',min:2,max:8,start,onInput:act,onState,soloLabel:'Play vs 3 computers'});
+NET.cheats({parvsee:['Was the last play a lie?',()=>{if(!G||!G.last){NET.toast('No play to check');return}NET.toast(G.last.cards.some(c=>rk(c)!==G.rank)?'LIE: '+G.last.cards.join(' '):'TRUE: '+G.last.cards.join(' '))}],parvwin:['Empty my hand (win)',()=>{const m=vs();G.h[m]=[];G.win=m;G.msg=NET.name(m)+' wins!';NET.publish(G,true)}]});
+NET.setup({id:'bluff',name:'Bluff',tag:'Play cards face down, lie with a straight face, and shout BLUFF when a friend is cheating.',min:2,max:8,local:true,localMax:4,onMenu(){NET.uncover();cvUp=0;shown=-1},start,onInput:act,onState,soloLabel:'Play vs 3 computers'});
 }</script></body></html>

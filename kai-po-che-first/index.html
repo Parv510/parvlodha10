@@ -195,6 +195,7 @@ h3{margin:2px 0 0;font-size:11px;letter-spacing:.16em;text-transform:uppercase;c
         <li><span class="chip" style="background:#ffb347">GRAB</span><span><b>Fly into sky lanterns</b> for coins, til-gud laddoos to recharge your special, and spare firkis for an extra kite.</span></li>
         <li><span class="chip" style="background:#f15bb5;color:#fff6e8">LOOT</span><span><b>Fly into kites you've cut</b> as they drift down to loot them for coins. Cuts and loots fill the hype bar for Dhol mode.</span></li>
         <li><span class="chip w">AVOID</span><span>Pigeons, diving cheels, wires, rooftops and rival kites.</span></li>
+        <li><span class="chip" style="background:#9be7df">MULTI</span><span><b>Multiplayer:</b> take turns on one device, or make a room so 2–4 friends race at once. Everyone flies the endless Marathon; most kites cut wins.</span></li>
       </ul>
       <h3>Difficulty (each has its own career)</h3>
       <div class="seg two" id="diffSeg">
@@ -453,6 +454,7 @@ h3{margin:2px 0 0;font-size:11px;letter-spacing:.16em;text-transform:uppercase;c
   </div>
 </div>
 
+<script src="../kit/net.js"></script>
 <script>
 (()=>{
 const cv=document.getElementById('c'),ctx=cv.getContext('2d'),$=id=>document.getElementById(id);
@@ -810,7 +812,7 @@ function loseKite(msg){
 }
 function cutRival(r){
   r.state='cut';r.cutAt=S.t;r.vy=-30;r.vr=rnd(-4,4);vib(35);addHype(18);S.run=(S.run||0)+1;S.bestRun=Math.max(S.bestRun||0,S.run);{const A2=anchor();shout(A2.x+rnd(-30,30),myRoof.top-46,pick(save.opt.name?[...SHOUTS,`${save.opt.name} ne kaata!`,`Wah ${save.opt.name}!`]:SHOUTS))}S.combo++;S.comboT=7;S.maxCombo=Math.max(S.maxCombo,S.combo);if(r.ustad)S.ustadCuts++;
-  if(S.marathon){S.cuts++;S.L=Math.min(1,S.cuts/45);
+  if(S.marathon){S.cuts++;S.L=Math.min(1,S.cuts/45);if(RACE.active())RACE.live(S.cuts);
     if(S.cuts%8===0&&ci<7){ci++;buildCity();for(const q of S.rivals)q.ay=roofTop(q.ax)-16;S.wx=pick(['clear','windy','fog','drizzle','night']);
       pop(W/2,H*.3,`Now flying over ${C().n}!`,'#ffd23f',22);pop(W/2,H*.3+26,WEATHER[S.wx].n,'#9be7df',15)}}
   else if(r.boss){S.cuts=S.goal;S.bossBeaten=true;pop(W/2,H*.35,`${r.name} is cut!`,'#ffd23f',24)}else S.cuts=S.final?Math.min(S.cuts+1,S.goal-1):S.cuts+1;
@@ -1447,6 +1449,7 @@ function startMarathon(){
   if(document.activeElement)document.activeElement.blur();tone(440,.15);setTimeout(()=>tone(660,.2),90);
 }
 function finishMarathon(){
+  if(RACE.active()){running=false;bc.classList.remove('hot');input.fly=0;bf.classList.remove('on');RACE.done(S.cuts);return}
   const c=car(),st=save.stats,list=[],b=save.marBest;
   st.cuts+=S.cuts;st.specials+=S.spUsed;st.lanterns+=S.lanterns;st.ustads+=S.ustadCuts;st.maxCombo=Math.max(st.maxCombo,S.maxCombo);st.marMax=Math.max(st.marMax,S.cuts);st.loots+=S.loots;st.dhols+=S.dhols;st.golden+=S.goldCuts;
   const nb=S.cuts>b[save.diff];if(nb)b[save.diff]=S.cuts;
@@ -1460,13 +1463,13 @@ function finishMarathon(){
 }
 $('toMar').onclick=startMarathon;
 // ----- pause
-function pauseGame(){if(!running||!S)return;running=false;S.paused=1;input.fly=0;input.L=input.R=0;bf.classList.remove('on');
+function pauseGame(){if(!running||!S)return;$('pzRestart').hidden=RACE.active();running=false;S.paused=1;input.fly=0;input.L=input.R=0;bf.classList.remove('on');
   $('pzT').textContent=S.marathon?`Marathon · ${S.cuts} cut`:`${C().n} · ${MATCHES[mi]}`;show('pause')}
 function resume(){if(!S)return;show(null);S.paused=0;running=true;last=performance.now()}
 $('pauseBtn').onclick=()=>{if(running)pauseGame()};
 $('pzResume').onclick=resume;
-$('pzRestart').onclick=()=>{S.marathon?startMarathon():openBet()};
-$('pzQuit').onclick=()=>{S=null;bc.classList.remove('hot');mode='career';renderHub();show('hub')};
+$('pzRestart').onclick=()=>{if(RACE.active())return;S.marathon?startMarathon():openBet()};
+$('pzQuit').onclick=()=>{if(RACE.active()){show(null);running=false;RACE.done(S.cuts);return}S=null;bc.classList.remove('hot');mode='career';renderHub();show('hub')};
 $('pzSet').onclick=()=>openSet('pause');
 // ----- settings
 let setFrom='start';
@@ -1559,6 +1562,16 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden&&running)pa
 if(updNote){$('updTitle').textContent='✨ '+updNote;$('updTitle').hidden=false}
 $('verTitle').textContent=`Version ${GAME_VERSION} · your progress is saved on this device`;persist();
 ci=Math.min(car().c,7);applyOpt();updKeyHints();renderDiff();resize();requestAnimationFrame(loop);
+// ----- multiplayer (Marathon race; kit menu first, Solo reveals the game's own #start)
+let realDiff=null;
+function undiff(){if(realDiff){save.diff=realDiff;realDiff=null}}
+$('start').hidden=true;
+RACE.setup({id:'kaipoche',name:'Kai Po Che!',tag:'Cut the most kites in the endless Sankranti Marathon.',max:4,unit:'kites cut',
+  soloLabel:'Play career',localLabel:'Take turns · this device (2–4)',
+  solo(){undiff();$('pzRestart').hidden=false;renderDiff();show('start')},
+  begin(){undiff();realDiff=save.diff;save.diff='medium';$('pzRestart').hidden=true;startMarathon()},
+  stop(){running=false;undiff();$('pzRestart').hidden=false;bc.classList.remove('hot');input.fly=0;bf.classList.remove('on');S=null;show(null);$('start').hidden=true},
+  score:()=>S?S.cuts:0});
 })();
 </script>
 

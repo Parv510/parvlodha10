@@ -22,7 +22,7 @@ button.big:disabled{opacity:.4;cursor:default}
 <h1>Ludo</h1>
 <div class="wrap"><canvas id="cv" width="900" height="900" aria-label="Ludo board"></canvas>
 <div class="side"><div class="card"><div class="turn" id="turn">—</div><div id="dice">🎲</div><button class="big" id="roll" type="button">Roll dice</button><p class="log" id="log"></p></div>
-<div class="card" id="players"></div><div class="card log">Roll a 6 to bring a token out. A 6 or a capture gives another turn. Tap a glowing token to move it.</div></div></div>
+<div class="card" id="players"></div><div class="card log">Roll a 6 to bring a token out. A 6 or a capture gives another turn. Tap a glowing token to move it. 2–4 players on one device: pass the device.</div></div></div>
 <script src="../kit/net.js"></script>
 <script>{
 const SC=['#e63946','#2a9d8f','#f4b400','#3a86ff'],SN=['Red','Green','Yellow','Blue'];
@@ -34,8 +34,9 @@ function pos(seat,p,t){ if(p<0){return rotC([[1.5,1.5],[3.5,1.5],[1.5,3.5],[3.5,
 let G=null,anim={};
 const cv=document.getElementById('cv'),cx=cv.getContext('2d'),S=60;
 function seatsFor(n){return n===2?[0,2]:n===3?[0,1,2]:[0,1,2,3]}
-function start({players,solo}){
-  let pl=players.slice();if(solo){while(pl.length<4)pl.push({n:'CPU '+pl.length,bot:1})}
+function vs(){return NET.local&&G?G.turn:NET.mySlot}
+function start({players,solo,local}){
+  let pl=players.slice();if(solo&&!local){while(pl.length<4)pl.push({n:'CPU '+pl.length,bot:1})}
   const seats=seatsFor(pl.length);
   return {seats,tok:seats.map(()=>[-1,-1,-1,-1]),turn:0,dice:0,rolled:false,win:-1,log:'Roll to start!',six:0,__pl:pl};
 }
@@ -62,17 +63,17 @@ function botMove(){const g=G;if(!g||g.win>=0||!NET.isHost||!NET.isBot(g.turn))re
     if(s>bs){bs=s;best=t}});act(g.turn,{a:'move',t:best})}
 setInterval(botMove,800);
 function onState(g){G=g;ui()}
-function ui(){const g=G;if(!g)return;const me=NET.mySlot,my=g.turn===me&&g.win<0;
-  document.getElementById('turn').innerHTML=g.win>=0?`<span style="color:${SC[g.seats[g.win]]}">${NET.esc(NET.name(g.win))} wins!</span>`:`<span style="color:${SC[g.seats[g.turn]]}">${my?'Your turn':NET.esc(NET.name(g.turn))+"'s turn"}</span>`;
+function ui(){const g=G;if(!g)return;const me=vs(),my=g.turn===me&&g.win<0;
+  document.getElementById('turn').innerHTML=g.win>=0?`<span style="color:${SC[g.seats[g.win]]}">${NET.esc(NET.name(g.win))} wins!</span>`:`<span style="color:${SC[g.seats[g.turn]]}">${my&&!NET.local?'Your turn':NET.esc(NET.name(g.turn))+"'s turn"}</span>`;
   document.getElementById('dice').textContent=g.dice?'⚀⚁⚂⚃⚄⚅'[g.dice-1]:'🎲';
   const rb=document.getElementById('roll');rb.disabled=!(my&&!g.rolled);rb.textContent=g.win>=0?'Game over':my&&g.rolled?'Tap a token':'Roll dice';
   if(g.win>=0){rb.disabled=false;rb.textContent=NET.online&&!NET.isHost?'Waiting for host':'Play again';}
   document.getElementById('log').textContent=g.log||'';
-  document.getElementById('players').innerHTML=g.seats.map((s,i)=>`<div class="pl"><i style="background:${SC[s]}"></i>${NET.esc(NET.name(i))}${i===me?' (you)':''}<small>${g.tok[i].filter(q=>q===56).length}/4 home</small></div>`).join('');
+  document.getElementById('players').innerHTML=g.seats.map((s,i)=>`<div class="pl"><i style="background:${SC[s]}"></i>${NET.esc(NET.name(i))}${i===me&&!NET.local?' (you)':''}<small>${g.tok[i].filter(q=>q===56).length}/4 home</small></div>`).join('');
 }
-document.getElementById('roll').onclick=()=>{const g=G;if(!g)return;if(g.win>=0){if(!NET.online||NET.isHost)NET.backToRoom();return}NET.send({a:'roll'})};
-cv.addEventListener('click',e=>{const g=G;if(!g||g.turn!==NET.mySlot||!g.rolled)return;const r=cv.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*15,y=(e.clientY-r.top)/r.height*15;const i=g.turn,seat=g.seats[i];
-  let best=-1,bd=0.9;g.tok[i].forEach((p,t)=>{if(!canMove(g,i,t))return;const[cxp,cyp]=pos(seat,p,t);const dd=Math.hypot(cxp+0.5-x,cyp+0.5-y);if(dd<bd){bd=dd;best=t}});if(best>=0)NET.send({a:'move',t:best})});
+document.getElementById('roll').onclick=()=>{const g=G;if(!g)return;if(g.win>=0){if(!NET.online||NET.isHost)NET.backToRoom();return}NET.send({a:'roll'},vs())};
+cv.addEventListener('click',e=>{const g=G;if(!g||g.turn!==vs()||!g.rolled)return;const r=cv.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*15,y=(e.clientY-r.top)/r.height*15;const i=g.turn,seat=g.seats[i];
+  let best=-1,bd=0.9;g.tok[i].forEach((p,t)=>{if(!canMove(g,i,t))return;const[cxp,cyp]=pos(seat,p,t);const dd=Math.hypot(cxp+0.5-x,cyp+0.5-y);if(dd<bd){bd=dd;best=t}});if(best>=0)NET.send({a:'move',t:best},vs())});
 function board(){cx.fillStyle='#fffdf7';cx.fillRect(0,0,900,900);
   for(let s=0;s<4;s++){const[bx,by]=rotC([0,0],s);const x0=Math.min(bx,bx===14?9:bx)*S;
     const o=[[0,0],[9,0],[9,9],[0,9]][s];cx.fillStyle=SC[s];cx.fillRect(o[0]*S,o[1]*S,6*S,6*S);cx.fillStyle='#fff';rr(o[0]*S+S*.8,o[1]*S+S*.8,S*4.4,S*4.4,24);cx.fill();}
@@ -87,7 +88,7 @@ function star(x,y,c){cx.fillStyle=c;cx.beginPath();for(let i=0;i<10;i++){const a
 function frame(t){board();const g=G;if(g){const occ={};
   g.seats.forEach((seat,i)=>g.tok[i].forEach((p,k)=>{const[tx,ty]=pos(seat,p,k);const key=i+'-'+k;const a=anim[key]||(anim[key]={x:tx,y:ty});a.x+=(tx-a.x)*.25;a.y+=(ty-a.y)*.25;
     const ck=Math.round(tx)+','+Math.round(ty);const n=occ[ck]=(occ[ck]||0)+1;const off=p>=0&&p<56?(n-1)*8:0;
-    const X=a.x*S+S/2+off,Y=a.y*S+S/2-off;const glow=g.turn===i&&i===NET.mySlot&&g.rolled&&canMove(g,i,k);
+    const X=a.x*S+S/2+off,Y=a.y*S+S/2-off;const glow=g.turn===i&&i===vs()&&g.rolled&&canMove(g,i,k);
     if(glow){cx.fillStyle='rgba(255,255,255,'+(0.5+0.4*Math.sin(t/150))+')';cx.beginPath();cx.arc(X,Y,S*.48,0,7);cx.fill()}
     cx.fillStyle='rgba(0,0,0,.25)';cx.beginPath();cx.ellipse(X,Y+S*.22,S*.28,S*.1,0,0,7);cx.fill();
     cx.fillStyle=SC[seat];cx.beginPath();cx.arc(X,Y,S*.32,0,7);cx.fill();cx.lineWidth=4;cx.strokeStyle='#fff';cx.stroke();
@@ -95,5 +96,5 @@ function frame(t){board();const g=G;if(g){const occ={};
   requestAnimationFrame(frame)}
 requestAnimationFrame(frame);
 NET.cheats({parvsix:['Always roll 6 (toggle)',()=>{window.__six=!window.__six}],parvwin:['Win now',()=>{const m=NET.mySlot;G.tok[m]=[56,56,56,56];G.win=m;G.log='Cheat win!';NET.publish(G,true)}]});
-NET.setup({id:'ludo',name:'Ludo',tag:'Classic 4-colour Ludo. Race all four tokens home.',min:2,max:4,start,onInput:act,onState,soloLabel:'Play vs 3 computers'});
+NET.setup({id:'ludo',name:'Ludo',tag:'Classic 4-colour Ludo. Race all four tokens home.',min:2,max:4,local:true,localMax:4,start,onInput:act,onState,soloLabel:'Play vs 3 computers'});
 }</script></body></html>

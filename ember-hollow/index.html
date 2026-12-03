@@ -126,6 +126,7 @@ select,input[type=range]{font:inherit;color:var(--ink);background:#1b1513;border
       <kbd>Space · Drop</kbd><span>Release water. Fly low for a tight, strong drop. Fly high for a wide, weak one.</span>
       <kbd>Strategy</kbd><span>Fire runs fastest downwind and uphill. Wet ground ahead of the flames stops it, so a drop in front of the fire can be worth more than one on top of it.</span>
       <kbd>Esc</kbd><span>Pause.</span>
+      <kbd>Multiplayer</kbd><span>Multiplayer: take turns on one device, or make a room so 2–4 friends race at once.</span>
     </div>
     <div class="menu"><button class="mb" data-back type="button">Back</button></div>
   </div>
@@ -172,6 +173,7 @@ select,input[type=range]{font:inherit;color:var(--ink);background:#1b1513;border
   </div>
 </div>
 
+<script src="../kit/net.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/CopyShader.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/LuminosityHighPassShader.js"></script>
@@ -619,7 +621,7 @@ $('#pSetBtn').onclick=()=>{backTo='pauseP';show('setP');};
 document.querySelectorAll('[data-back]').forEach(b=>b.onclick=()=>show(backTo));
 $('#startBtn').onclick=start;$('#againBtn').onclick=start;
 $('#menuBtn').onclick=()=>{state='title';show('titleP');$('#hud').hidden=true;resetWorld();};
-$('#quitBtn').onclick=()=>{paused=false;state='title';show('titleP');$('#hud').hidden=true;resetWorld();};
+$('#quitBtn').onclick=()=>{paused=false;if(AC)AC.resume();if(RACE.active()){state='over';$('#hud').hidden=true;panels.forEach(p=>$('#'+p).hidden=true);RACE.done(Math.max(0,Math.round((HOUSES-lost)*500+drops*20-burnedCells*4)));return;}state='title';show('titleP');$('#hud').hidden=true;resetWorld();};
 $('#resumeBtn').onclick=togglePause;$('#pauseBtn').onclick=togglePause;
 function togglePause(){if(state!=='play')return;paused=!paused;if(paused){backTo='pauseP';show('pauseP');if(AC)AC.suspend();}else{panels.forEach(p=>$('#'+p).hidden=true);if(AC)AC.resume();}}
 const qSel=$('#qSel'),volR=$('#volR');qSel.value=settings.quality;volR.value=settings.vol;
@@ -631,6 +633,7 @@ function start(){initAudio();if(AC&&AC.state==='suspended')AC.resume();resetWorl
   toast('Air Attack 1, you are on station. Watch the ridge.');}
 function finish(won){state='over';$('#hud').hidden=true;
   const ha=(burnedCells*.39).toFixed(1),saved=HOUSES-lost;const score=Math.max(0,Math.round(saved*500+drops*20-burnedCells*4+(won?1000:0)));
+  if(RACE.active()){RACE.done(score);return;}
   $('#endTag').textContent=won?'Shift report · Rain arrived':'Shift report · Town lost';
   $('#endTitle').textContent=won?'Rain on Ember Hollow':'Hollow burned';
   $('#endLede').textContent=won?(saved===HOUSES?'Every home is standing. The crews on the ground are calling it a miracle shift.':saved+' of '+HOUSES+' homes made it through. The rain did the rest.'):'The fire reached the houses faster than the bucket could. Try wetting the ground ahead of the front.';
@@ -742,6 +745,7 @@ function frame(now){
     near=Math.min(1,near/8);crackG.gain.value=near*(Math.random()<.25?.25:.06);roarG.gain.value=near*.35;windG.gain.value=.03+windSp*.06;
     engG.gain.value=.012+spd*.0004;}
 
+  if(playing)RACE.live(Math.max(0,Math.round((HOUSES-lost)*500+drops*20-burnedCells*4)));
   if(state==='ending'){endT-=dt;if(endT<=0)finish(!!H.won&&lost<4);}
 
   // HUD
@@ -757,6 +761,10 @@ function frame(now){
     rays.uniforms.uSunUV.value.set(sp.x*.5+.5,sp.y*.5+.5);rays.uniforms.uAmt.value=smooth(.15,.6,facing)*(1-U.uSmoke.value*.5);
     composer.render(dt);}else renderer.render(scene,camera);
 }
+RACE.setup({id:'ember-hollow',name:'Ember Hollow',tag:'Save the most homes and highest score',max:4,unit:'points',
+  begin(info){start();toast(info.name+' - race: highest score wins');},
+  solo(){state='title';show('titleP');resetWorld();},
+  stop(){state='over';paused=false;$('#hud').hidden=true;panels.forEach(p=>$('#'+p).hidden=true);if(AC)AC.resume();}});
 requestAnimationFrame(frame);
 })();
 </script>

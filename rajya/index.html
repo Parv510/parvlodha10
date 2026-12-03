@@ -83,7 +83,7 @@ function renderC(){const i=S.fort,f=F[Math.min(i,F.length-1)];const el=document.
   document.getElementById('log').innerHTML=S.log.slice().reverse().map(l=>`<div>${NET.esc(l)}</div>`).join('')||'Battle reports appear here.'}
 function attack(){const f=F[S.fort];if(!f)return;const p=power();const ch=Math.max(.03,Math.min(.97,p/(p+f.pw)*(1+S.lv.walls*.01)*1.15-0.08));const win=Math.random()<ch;
   const lossRate=Math.max(.05,(win?f.pw/(p*2.2):.55)*(f.boss?1.4:1)*(1-S.lv.walls*.03));U.forEach(u=>{S.u[u.k]=Math.max(0,Math.floor(S.u[u.k]*(1-Math.min(.9,lossRate))))});
-  if(win){R.forEach(r=>S.r[r]=Math.min(cap()*1.5,S.r[r]+f.loot*(r==='gold'?.6:1)));S.xp+=10+S.fort*6;S.log.push(`Victory at ${f.n}! Loot ${fmt(f.loot)} each. Lost ${Math.round(lossRate*100)}% of troops.`);S.fort++;toast(f.n+' has fallen! +3% production forever');NET.board(S.fort*1e6+Math.round(power()),'Forts: '+S.fort).then(showBoard)}
+  if(win){R.forEach(r=>S.r[r]=Math.min(cap()*1.5,S.r[r]+f.loot*(r==='gold'?.6:1)));S.xp+=10+S.fort*6;S.log.push(`Victory at ${f.n}! Loot ${fmt(f.loot)} each. Lost ${Math.round(lossRate*100)}% of troops.`);S.fort++;toast(f.n+' has fallen! +3% production forever');if(!RACED)NET.board(S.fort*1e6+Math.round(power()),'Forts: '+S.fort).then(showBoard)}
   else{S.xp+=3;S.log.push(`Defeat at ${f.n}. Lost ${Math.round(Math.min(.9,lossRate)*100)}% of troops.`);toast('Retreat from '+f.n)}
   if(S.log.length>20)S.log.shift();save();render()}
 function drawMap(){const c=document.getElementById('map'),x=c.getContext('2d');x.fillStyle='#e9d5a8';x.fillRect(0,0,1200,700);
@@ -104,13 +104,17 @@ document.querySelector('main').addEventListener('click',e=>{const b=e.target.clo
 document.querySelector('nav').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;tab=b.dataset.t;document.querySelectorAll('nav button').forEach(x=>x.setAttribute('aria-selected',x===b));['k','a','c','l'].forEach(t=>document.getElementById('t'+t).hidden=t!==tab);if(tab==='l')NET.board(null).then(showBoard);render()});
 function showBoard(b){document.getElementById('lb').innerHTML=b&&b.length?b.map((r,i)=>`<div><span>${i+1}. ${NET.esc(r.n)}</span><span>${NET.esc(r.label)} · power ${fmt((+r.score||0)%1e6)}</span></div>`).join(''):'Open the game on claude.ai and share it with friends to see their kingdoms here.'}
 function toast(t){const e=document.getElementById('toast');e.textContent=t;e.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>e.hidden=true,3200)}
-function save(){S.t=Date.now();NET.save(S)}
+let RACED=false,HALT=false;
+function save(){if(RACED)return;S.t=Date.now();NET.save(S)}
 let lastT=Date.now(),fr=0;
-setInterval(()=>{if(!S)return;const now=Date.now();advance((now-lastT)/1000);lastT=now;renderRes();if(tab==='a'){if(armyDirty){armyDirty=false;renderA()}}else if(++fr%4===0)render();else if(tab==='c')drawMap()},250);
-setInterval(()=>{if(S)save()},20000);
-async function start(){S=fresh();const sv=await NET.load();if(sv&&sv.lv){S=Object.assign(fresh(),sv);S.lv=Object.assign(fresh().lv,sv.lv);S.u=Object.assign(fresh().u,sv.u);
+setInterval(()=>{if(!S||HALT)return;const now=Date.now();advance((now-lastT)/1000);lastT=now;renderRes();if(tab==='a'){if(armyDirty){armyDirty=false;renderA()}}else if(++fr%4===0)render();else if(tab==='c')drawMap()},250);
+setInterval(()=>{if(S&&!HALT)save()},20000);
+const score=()=>S?S.fort*1e8+Math.floor(power()):0;
+setInterval(()=>{if(S&&RACED&&!HALT)RACE.live(score())},1000);
+async function start(){RACED=false;HALT=false;S=fresh();const sv=await NET.load();if(sv&&sv.lv){S=Object.assign(fresh(),sv);S.lv=Object.assign(fresh().lv,sv.lv);S.u=Object.assign(fresh().u,sv.u);
     const away=Math.min(12*3600,(Date.now()-(sv.t||Date.now()))/1000);if(away>30){const before=Object.assign({},S.r);advance(away);setTimeout(()=>toast('Welcome back, Raja! Your kingdom kept working while you were away.'),400)}}
   lastT=Date.now();render()}
 NET.cheats({parvgold:['Bigger stores, full resources',()=>{S.lv.granary+=3;R.forEach(r=>S.r[r]=cap());render()}],parvarmy:['+100 war elephants',()=>{S.u.elephant+=100;render()}],parvfast:['Finish building and training now',()=>{if(S.q)S.q.end=Date.now();S.tq.forEach(q=>q.end=Date.now())}]});
-NET.setup({id:'rajya',name:'Rajya',tag:'Grow a village into an empire and take 30 legendary forts.',min:1,max:1,noRooms:true,soloLabel:'Enter my kingdom',roomNote:'Race friends up the rankings.',start:()=>{start();return{}},onState:()=>{}});
+function begin(){RACED=true;HALT=false;S=fresh();tab='k';armyDirty=false;lastT=Date.now();document.querySelectorAll('nav button').forEach(x=>x.setAttribute('aria-selected',x.dataset.t==='k'));['k','a','c','l'].forEach(t=>document.getElementById('t'+t).hidden=t!=='k');render()}
+RACE.setup({id:'rajya',name:'Rajya',tag:'Grow a village into an empire and take 30 legendary forts.',max:4,unit:'kingdom score',bare:true,timeLimit:300,soloLabel:'Enter my kingdom',localLabel:'Take turns · this device (2–4)',fmt:v=>Math.floor(v/1e8)+' forts · power '+fmt(v%1e8),begin,stop(){HALT=true},score,solo:start});
 }</script></body></html>

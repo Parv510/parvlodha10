@@ -13,7 +13,7 @@ canvas{width:min(94vw,82vh,640px);height:min(94vw,82vh,640px);border-radius:14px
 .help{font-size:14px;opacity:.8;max-width:620px;text-align:center;margin-top:8px}
 </style></head><body>
 <h1>Carrom</h1><div id="st"></div><canvas id="cv" width="1000" height="1000" aria-label="Carrom board"></canvas><div class="sc" id="sc"></div>
-<p class="help">Drag the striker sideways along your line, then pull back from it and let go to shoot. Pocket your colour; the red queen is worth 3.</p>
+<p class="help">Drag the striker sideways along your line, then pull back from it and let go to shoot. Pocket your colour; the red queen is worth 3. 2–4 players on one device: take turns on the same screen (3 players adds a computer partner).</p>
 <script src="../kit/net.js"></script>
 <script>{
 const cv=document.getElementById('cv'),cx=cv.getContext('2d');
@@ -21,7 +21,8 @@ const PK=[[52,52],[948,52],[52,948],[948,948]],PR=40,CR=21,SR=29,BY=[815,185],BX
 let G=null,disp=null,sim=null;
 function rack(){const c=[{x:500,y:500,k:2}];const ring=(n,r,o)=>{for(let i=0;i<n;i++){const a=i/n*Math.PI*2+o;c.push({x:500+Math.cos(a)*r,y:500+Math.sin(a)*r,k:i%2})}};ring(6,44,0);ring(12,86,Math.PI/12);return c.map(o=>({x:Math.round(o.x),y:Math.round(o.y),k:o.k,in:0}))}
 function team(slot,n){return n===4?slot%2:slot}
-function start({players,solo}){let pl=players.slice(0,4);if(solo)pl.push({n:'Computer',bot:1});if(pl.length===3)pl=pl.slice(0,2);
+const vs=()=>NET.local&&G?G.turn:NET.mySlot;
+function start({players,solo,local}){let pl=players.slice(0,4);if(local){if(pl.length===3)pl.push({n:'Computer',bot:1})}else{if(solo)pl.push({n:'Computer',bot:1});if(pl.length===3)pl=pl.slice(0,2)}
   return{c:rack(),s:{x:500,y:BY[0]},turn:0,mv:0,sc:[0,0],win:-1,msg:'',pot:[0,0],__pl:pl}}
 function base(g){const n=NET.pl.length;return (n===4?g.turn%2:g.turn)}
 function side(g){const n=NET.pl.length;return n===4?(g.turn>=2?1-g.turn%2:g.turn%2):g.turn}
@@ -56,15 +57,15 @@ let botT=0;setInterval(()=>{if(G&&NET.isHost&&!G.mv&&NET.isBot(G.turn)&&G.win<0)
 // input
 let drag=null,aim=null;
 function P(e){const r=cv.getBoundingClientRect();return[(e.clientX-r.left)/r.width*1000,(e.clientY-r.top)/r.height*1000]}
-const mine=()=>G&&G.turn===NET.mySlot&&!G.mv&&G.win<0;
+const mine=()=>G&&G.turn===vs()&&!G.mv&&G.win<0;
 cv.addEventListener('pointerdown',e=>{if(!mine())return;const[x,y]=P(e);cv.setPointerCapture(e.pointerId);const s=G.s;
   if(Math.hypot(x-s.x,y-s.y)<SR*1.6){drag={m:'aim',sx:s.x,sy:s.y};aim={x,y}}else if(Math.abs(y-s.y)<70){drag={m:'slide'};local=Math.max(BX[0],Math.min(BX[1],x))}});
 let local=null,lastPl=0;
-cv.addEventListener('pointermove',e=>{if(!drag)return;const[x,y]=P(e);if(drag.m==='slide'){local=Math.max(BX[0],Math.min(BX[1],x));if(performance.now()-lastPl>90){lastPl=performance.now();NET.send({a:'place',x:Math.round(local)})}}else aim={x,y}});
-cv.addEventListener('pointerup',()=>{if(!drag)return;if(drag.m==='slide'){NET.send({a:'place',x:Math.round(local)})}else if(aim){const dx=drag.sx-aim.x,dy=drag.sy-aim.y,d=Math.hypot(dx,dy);if(d>20){const pw=Math.min(34,d/7);NET.send({a:'shoot',x:Math.round(drag.sx),vx:dx/d*pw,vy:dy/d*pw})}}drag=null;aim=null;setTimeout(()=>local=null,400)});
+cv.addEventListener('pointermove',e=>{if(!drag)return;const[x,y]=P(e);if(drag.m==='slide'){local=Math.max(BX[0],Math.min(BX[1],x));if(performance.now()-lastPl>90){lastPl=performance.now();NET.send({a:'place',x:Math.round(local)},vs())}}else aim={x,y}});
+cv.addEventListener('pointerup',()=>{if(!drag)return;if(drag.m==='slide'){NET.send({a:'place',x:Math.round(local)},vs())}else if(aim){const dx=drag.sx-aim.x,dy=drag.sy-aim.y,d=Math.hypot(dx,dy);if(d>20){const pw=Math.min(34,d/7);NET.send({a:'shoot',x:Math.round(drag.sx),vx:dx/d*pw,vy:dy/d*pw},vs())}}drag=null;aim=null;setTimeout(()=>local=null,400)});
 function onState(g){G=g;if(!disp||!g.mv)disp={c:g.c.map(o=>Object.assign({},o)),s:Object.assign({},g.s)};
-  const me=NET.mySlot,n=NET.pl.length;const tn=['White','Black'];
-  document.getElementById('st').textContent=g.win>=0?(team(me,n)===g.win?'You win! 🎉':tn[g.win]+' wins'):(g.msg?g.msg+' · ':'')+(g.turn===me?'Your shot ('+tn[team(me,n)]+')':NET.name(g.turn)+"'s shot");
+  const me=vs(),n=NET.pl.length,lc=NET.local;const tn=['White','Black'];
+  document.getElementById('st').textContent=g.win>=0?(!lc&&team(me,n)===g.win?'You win! 🎉':tn[g.win]+' wins'):(g.msg?g.msg+' · ':'')+(g.turn===me&&!lc?'Your shot ('+tn[team(me,n)]+')':NET.name(g.turn)+"'s shot"+(lc?' ('+tn[team(g.turn,n)]+')':''));
   document.getElementById('sc').innerHTML=[0,1].map(t=>`<div>${tn[t]} (${NET.pl.map((p,i)=>team(i,n)===t?NET.esc(NET.name(i)):'').filter(Boolean).join(', ')}): ${g.sc[t]}</div>`).join('')+(g.win>=0&&(!NET.online||NET.isHost)?'<div><button id="ag" type="button" style="border:0;border-radius:8px;min-height:36px;padding:0 12px;font:600 15px Inter;cursor:pointer">Play again</button></div>':'');
   const ag=document.getElementById('ag');if(ag)ag.onclick=()=>NET.backToRoom()}
 function coin(x,y,r,k){cx.fillStyle='rgba(0,0,0,.35)';cx.beginPath();cx.arc(x+3,y+4,r,0,7);cx.fill();const gr=cx.createRadialGradient(x-r/3,y-r/3,2,x,y,r);
@@ -85,5 +86,5 @@ function draw(){cx.fillStyle='#5a2e12';cx.fillRect(0,0,1000,1000);const w=cx.cre
   requestAnimationFrame(draw)}
 requestAnimationFrame(draw);
 NET.cheats({parvwin:['Pocket all my coins',()=>{const t=team(NET.mySlot,NET.pl.length);G.c.forEach(o=>{if(o.k===t&&!o.in){o.in=1;G.sc[t]++}});G.win=t;NET.publish(G,true)}],parvqueen:['+3 points',()=>{G.sc[team(NET.mySlot,NET.pl.length)]+=3;NET.publish(G,true)}]});
-NET.setup({id:'carrom',name:'Carrom',tag:'Flick the striker, pocket your coins, grab the queen.',min:2,max:4,rate:15,start,onInput:act,onState});
+NET.setup({id:'carrom',name:'Carrom',tag:'Flick the striker, pocket your coins, grab the queen.',min:2,max:4,local:true,localMax:4,rate:15,start,onInput:act,onState});
 }</script></body></html>

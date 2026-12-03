@@ -113,6 +113,7 @@ select,input[type=range]{font:inherit;color:var(--ink);background:#fff;border:1p
 <div class="panel" id="howP" hidden><div class="card"><div class="tag">Controls</div><h2>Ride</h2>
   <div class="grid2"><kbd>W / ↑</kbd><span>Throttle</span><kbd>S / ↓</kbd><span>Brake</span><kbd>A D / ← →</kbd><span>Steer</span><kbd>H</kbd><span>Horn. Everyone else is using theirs.</span><kbd>Esc</kbd><span>Pause</span>
   <kbd>Orders</kbd><span>Follow the arrow to the shop, stop in the ring to collect, then ride to the customer's door before the timer runs out. Crashes damage the order and cut your tip.</span>
+  <kbd>Multiplayer</kbd><span>Take turns on one device, or make a room so 2–4 friends race at once.</span>
   <kbd>Unlocks</kbd><span>Every delivery counts toward the next app. Higher apps pay more but give tighter timers, heavier bags or fragile food.</span></div>
   <div class="menu"><button class="mb" data-back type="button">Back</button></div></div></div>
 
@@ -130,6 +131,7 @@ select,input[type=range]{font:inherit;color:var(--ink);background:#fff;border:1p
   <div><div class="lbl" id="nextTxt">Next app</div><div class="prog"><i id="nextBar"></i></div></div>
   <div class="menu"><button class="mb primary" id="againBtn" type="button">Choose app</button><button class="mb" id="menuBtn" type="button">Main menu</button></div></div></div>
 
+<script src="../kit/net.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/CopyShader.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/LuminosityHighPassShader.js"></script>
@@ -496,7 +498,7 @@ function jobTick(dt){if(!job)return;const tg=job.has?job.b:job.a;const d=Math.hy
     if(!job.has){job.has=true;chime(true);toast('Order collected. Deliver to '+job.b.name+'.','good');setMarker(job.b,false);
       $('#jobKind').textContent='DELIVER · '+app.name.toUpperCase();$('#jobWhere').textContent='to '+job.b.name;}
     else{const left=job.limit-job.t;const late=left<0;let pay=job.pay;let tip=late?0:Math.max(0,Math.round(left*.6)-job.dmg*5);if(job.dmg>3)pay=Math.round(pay*.7);
-      const total=Math.max(5,pay+tip-(late?Math.round(pay*.3):0));earned+=total;done++;prog.delivered++;prog.wallet+=total;saveProg();chime(false);
+      const total=Math.max(5,pay+tip-(late?Math.round(pay*.3):0));earned+=total;done++;if(!RACE.active()){prog.delivered++;prog.wallet+=total;saveProg();}RACE.live(earned);chime(false);
       toast('+₹'+total+(tip>0?' (tip ₹'+tip+')':''),'cash');toast(late?pick(SAY_LATE):pick(SAY),'say');
       if(late||job.dmg>3){stars=Math.max(1,stars-1);toast(late?'Late delivery. Rating down.':'Order arrived damaged. Rating down.','bad');}else if(stars<5&&left>job.limit*.35)stars++;
       updateStars();const nx=APPS.find(a=>a.unlock===prog.delivered);if(nx)toast('New app unlocked: '+nx.name+'!','good');newJob();}}}
@@ -537,6 +539,7 @@ function start(a){app=a;initAudio();if(AC&&AC.state==='suspended')AC.resume();bu
   Object.assign(P,{x:lines[4]-4,z:lines[4]+30,h:0,vx:0,vz:0,steer:0,vf:0});earned=0;done=0;stars=5;shiftLeft=180;updateStars();state='play';paused=false;
   panels.forEach(p=>$('#'+p).hidden=true);$('#hud').hidden=false;arrow.visible=true;newJob();toast('Online on '+a.name+(city==='india'?' · All-India food trail':' · Jaipur')+'. First order coming in.','good');}
 function endShift(){if(state!=='play')return;state='over';$('#hud').hidden=true;beam.visible=ring.visible=pin.visible=arrow.visible=false;
+  if(RACE.active()){RACE.done(earned);return;}
   $('#endTitle').textContent=done?'₹'+earned+' in one shift':'No orders this shift';
   $('#endLede').textContent=done?done+' orders on '+app.name+'. '+(stars>=4?'Customers loved you.':'Work on those timers and the rating will climb.'):'The lanes take practice. Try Dabba Dash for easier timers.';
   $('#eCash').textContent='₹'+earned;$('#eDel').textContent=done;$('#eWal').textContent='₹'+prog.wallet.toLocaleString('en-IN');
@@ -589,6 +592,11 @@ function frame(now){requestAnimationFrame(frame);const dt=Math.min(.05,(now-last
   hitFx=Math.max(0,hitFx-dt*3);
   if(composer){grade.uniforms.uTime.value=t;grade.uniforms.uHit.value=hitFx;composer.render(dt);}else renderer.render(scene,camera);}
 requestAnimationFrame(frame);
+/* ---------- multiplayer: score race (everyone rides the basic app) ---------- */
+RACE.setup({id:'galli-rush',name:'Galli Rush',tag:'Race a 3-minute delivery shift. Most ₹ earned wins.',max:4,unit:'₹ earned',
+  begin(){paused=false;if(AC)AC.resume();state='over';start(APPS[0]);},
+  solo(){refreshTitle();show('titleP');},
+  stop(){paused=false;if(AC)AC.resume();state='over';$('#hud').hidden=true;beam.visible=ring.visible=pin.visible=arrow.visible=false;refreshTitle();show('titleP');}});
 })();
 </script>
 

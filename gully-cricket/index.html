@@ -88,6 +88,7 @@ select,input[type=range]{font:inherit;color:var(--ink);background:#fff;border:1p
   <kbd>Loft</kbd><span>Hold Shift (or the Loft button) to hit in the air. Big reward, big risk.</span>
   <kbd>4 and 6</kbd><span>Along the ground past the far end is four. Over the far end in the air is six.</span>
   <kbd>Out</kbd><span>Bowled (the ball hits the crate), caught, one-tip-one-hand (caught one-handed after it bounces off a wall), a broken window, or the ball on a roof.</span>
+  <kbd>Multiplayer</kbd><span>Take turns on one device, or make a room so 2–4 friends race at once.</span>
   <kbd>Runs</kbd><span>Otherwise you run 1 to 3 depending on how far the ball goes before a kid fields it.</span></div>
   <div class="menu"><button class="btn ghost" data-back type="button">Back</button></div></div></div>
 
@@ -102,6 +103,7 @@ select,input[type=range]{font:inherit;color:var(--ink);background:#fff;border:1p
 <div class="panel" id="endP" hidden><div class="card"><div class="tag" id="endTag">Match over</div><h2 id="endTitle">You won!</h2><p class="lede" id="endLede"></p>
   <div class="menu"><button class="btn" id="nextBtn" type="button">Next match</button><button class="btn ghost" id="retryBtn" type="button">Play again</button><button class="btn ghost" id="endShopBtn" type="button">Bat shop</button><button class="btn ghost" id="menuBtn" type="button">Main menu</button></div></div></div>
 
+<script src="../kit/net.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/CopyShader.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/LuminosityHighPassShader.js"></script>
@@ -294,8 +296,9 @@ let state='title',paused=false,mode='league',matchI=0,runs=0,wk=0,ballsLeft=12,M
 const camTarget=new THREE.Vector3(),camLook=new THREE.Vector3(0,1,-10),camPos=new THREE.Vector3(.75,1.75,3.4);
 function call(big,small,color){const c=$('#call');c.innerHTML=big+(small?'<small>'+small+'</small>':'');c.style.color=color||'#fff';c.classList.add('on');callT=1.8;}
 function timingTxt(t,c){const e=$('#timing');e.textContent=t;e.style.color=c||'#fff';e.style.opacity=1;setTimeout(()=>e.style.opacity=0,700);}
-function updateBoard(){$('#score').textContent=runs+'/'+wk;$('#teamTxt').textContent=mode==='nets'?'Practice nets':'vs '+M.n;
+function updateBoard(){$('#score').textContent=runs+'/'+wk;$('#teamTxt').textContent=mode==='nets'?'Practice nets':mode==='race'?'Race innings':'vs '+M.n;
   if(mode==='nets'){$('#needTxt').textContent='Free hitting';$('#ballsTxt').textContent=netsBalls+' balls';}
+  else if(mode==='race'){$('#needTxt').textContent='Score big';$('#ballsTxt').textContent=ballsLeft+(ballsLeft===1?' ball':' balls');}
   else{const need=Math.max(0,M.target-runs);$('#needTxt').textContent=need?('Need '+need):'Target reached';$('#ballsTxt').textContent=ballsLeft+(ballsLeft===1?' ball':' balls');}
   $('#balls').innerHTML=ballLog.slice(-12).map(b=>'<i class="'+(b==='W'?'w':b===6?'r6':b===4?'r4':'d')+'">'+b+'</i>').join('');$('#coins').textContent=save.coins;}
 function startMatch(i,m){initAudio();if(AC&&AC.state==='suspended')AC.resume();mode=m;matchI=i;M=MATCHES[i]||MATCHES[0];runs=0;wk=0;ballLog=[];netsBalls=0;ballsLeft=M.balls;
@@ -311,11 +314,11 @@ function release(){const sk=mode==='nets'?.8:M.sk;const speed=clamp(13+sk*7+(Mat
 function trailReset(){for(let i=0;i<TRN;i++){trailPts[i*3]=B.p.x;trailPts[i*3+1]=B.p.y;trailPts[i*3+2]=B.p.z;}}
 function outcome(r,label,sub,color){if(B.phase==='done')return;B.phase='done';B.live=false;
   if(r==='W'){wk++;ballLog.push('W');sfx.groan();call('OUT!',label,'#ffd0c8');}
-  else{runs+=r;ballLog.push(r);const coinsGot=r===6?r+5:r===4?r+2:r;save.coins+=coinsGot;persist();
+  else{runs+=r;ballLog.push(r);const coinsGot=r===6?r+5:r===4?r+2:r;if(mode!=='race'){save.coins+=coinsGot;persist();}RACE.live(runs);
     if(r===6){call('SIX!',label||'Over the far end','#ffe066');sfx.cheer(true);punch=1;}else if(r===4){call('FOUR!',label||'Down the gully','#9cf0b4');sfx.cheer(true);}else if(r>0)call(r+(r===1?' run':' runs'),label,'#fff');else call('Dot ball',label,'#fff');}
   if(mode==='nets')netsBalls++;else ballsLeft--;updateBoard();
-  if(mode!=='nets'&&(runs>=M.target||wk>=M.wk||ballsLeft<=0)){setTimeout(endMatch,1900);B.phase='over';}else nextBall(2.4);}
-function endMatch(){if(state!=='play')return;state='over';$('#hud').hidden=true;const won=runs>=M.target;
+  if(mode!=='nets'&&((mode!=='race'&&runs>=M.target)||wk>=M.wk||ballsLeft<=0)){setTimeout(endMatch,1900);B.phase='over';}else nextBall(2.4);}
+function endMatch(){if(state!=='play')return;state='over';$('#hud').hidden=true;if(mode==='race'&&RACE.active()){RACE.done(runs);return;}const won=runs>=M.target;
   const stars=won?1+(wk===0?1:0)+(ballsLeft>=Math.floor(M.balls/3)?1:0):0;if(won){save.stars[matchI]=Math.max(save.stars[matchI]||0,stars);save.coins+=40+matchI*15;persist();}
   $('#endTag').textContent=won?'Match won · '+'★'.repeat(stars):'Match lost';$('#endTitle').textContent=won?'You beat '+M.n+'!':M.n+' win this one';
   $('#endLede').textContent=won?('Chased '+M.target+' with '+(M.wk-wk)+' wicket'+(M.wk-wk===1?'':'s')+' and '+ballsLeft+' ball'+(ballsLeft===1?'':'s')+' to spare. Bonus 🪙 '+(40+matchI*15)+'.'):('You made '+runs+' of '+M.target+'. Try lofting only the short balls, and aim away from the fielders.');
@@ -333,7 +336,7 @@ function step(dt){if(!B.live)return;const p=B.p,v=B.v;v.y-=G*dt;if(B.phase==='bo
     if(B.hit&&p.y>3.4*1.0+((houses.find(h=>h.s===s&&p.z>=h.z0&&p.z<=h.z1)||{h:7}).h-3.4)){outcome('W','Ball on the roof. Lost ball, you’re out.');return;}
     const w=windows.find(w=>w.s===s&&!w.broken&&Math.abs(p.z-w.z)<.5&&Math.abs(p.y-w.y)<.6);
     if(B.hit&&w&&v.length()>9){w.broken=true;sfx.glass();burst(new THREE.Vector3(w.x,w.y,w.z),40,0xcfe8ff,3);const cr=new THREE.Mesh(new THREE.PlaneGeometry(.95,1.15),new THREE.MeshBasicMaterial({map:crackTex,transparent:true}));cr.position.set(w.x-s*.04,w.y,w.z);cr.rotation.y=-s*Math.PI/2;scene.add(cr);w.crack=cr;
-      save.coins=Math.max(0,save.coins-20);persist();outcome('W','Window broken! Out, and 🪙 20 for the glass.');return;}
+      if(mode!=='race'){save.coins=Math.max(0,save.coins-20);persist();}outcome('W','Window broken! Out, and 🪙 20 for the glass.');return;}
     p.x=s*(LW-.04);v.x=-v.x*.5;v.z*=.85;if(B.hit&&B.air)B.wallTips++;sfx.tap();}
   if(B.phase==='bowled'){
     // hit window
@@ -370,7 +373,7 @@ $('#shopBtn').onclick=()=>{backTo='titleP';renderShop();show('shopP');};$('#endS
 $('#howBtn').onclick=()=>{backTo='titleP';show('howP');};$('#setBtn').onclick=()=>{backTo='titleP';show('setP');};$('#pSetBtn').onclick=()=>{backTo='pauseP';show('setP');};
 document.querySelectorAll('[data-back]').forEach(b=>b.onclick=()=>{refreshTitle();show(backTo);});
 $('#nextBtn').onclick=()=>startMatch(matchI+1,'league');$('#retryBtn').onclick=()=>startMatch(matchI,mode);$('#menuBtn').onclick=()=>{state='title';refreshTitle();show('titleP');};
-$('#quitBtn').onclick=()=>{paused=false;if(AC)AC.resume();state='title';$('#hud').hidden=true;refreshTitle();show('titleP');};$('#resumeBtn').onclick=togglePause;$('#pauseBtn').onclick=togglePause;
+$('#quitBtn').onclick=()=>{paused=false;if(AC)AC.resume();if(mode==='race'&&RACE.active()&&state==='play'){endMatch();return;}state='title';$('#hud').hidden=true;refreshTitle();show('titleP');};$('#resumeBtn').onclick=togglePause;$('#pauseBtn').onclick=togglePause;
 function togglePause(){if(state!=='play')return;paused=!paused;if(paused){backTo='pauseP';show('pauseP');if(AC)AC.suspend();}else{panels.forEach(p=>$('#'+p).hidden=true);if(AC)AC.resume();}}
 const qSel=$('#qSel'),volR=$('#volR');qSel.value=settings.quality;volR.value=settings.vol;qSel.onchange=()=>{settings.quality=qSel.value;saveSettings();resize();};volR.oninput=()=>{settings.vol=+volR.value;saveSettings();if(master)master.gain.value=settings.vol/100;};
 refreshTitle();
@@ -413,6 +416,11 @@ function frame(now){requestAnimationFrame(frame);const dt=Math.min(.033,(now-las
   if(callT>0){callT-=dt;if(callT<=0)$('#call').classList.remove('on');}punch=Math.max(0,punch-dt*2);
   if(composer){grade.uniforms.uTime.value=t;grade.uniforms.uPunch.value=punch;composer.render(dt);}else renderer.render(scene,camera);}
 requestAnimationFrame(frame);
+/* ---------- multiplayer: score race (fixed innings: Match 5 bowling, 18 balls, 3 wickets, no target; race never touches coins/stars) ---------- */
+function raceStop(){paused=false;if(AC)AC.resume();state='title';$('#hud').hidden=true;refreshTitle();show('titleP');}
+RACE.setup({id:'gully-cricket',name:'Gully Cricket',tag:'Race an 18-ball innings. Most runs wins.',max:4,unit:'runs',
+  begin(){paused=false;if(AC)AC.resume();startMatch(4,'race');},
+  solo(){raceStop();},stop(){raceStop();}});
 })();
 </script>
 

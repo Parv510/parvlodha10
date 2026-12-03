@@ -102,6 +102,7 @@ h2{font-family:var(--f-display);font-weight:400;font-size:clamp(34px,6vw,54px);l
       <li><b>Signal</b><span>Hold a ship in the light until she answers with her horn. Big freighters take longer and turn slowly.</span></li>
       <li><b>Focus</b><span>Hold the mouse button or Space to tighten the beam. It signals twice as fast, but the lamp overheats.</span></li>
       <li><b>Chart</b><span>The rocks only show when the light falls on them. Charted rocks appear on the compass.</span></li>
+      <li><b>Multiplayer</b><span>Multiplayer: take turns on one device, or make a room so 2–4 friends race at once.</span></li>
     </ul>
     <button class="cta" id="startBtn" type="button">Light the lamp</button>
   </div>
@@ -121,6 +122,7 @@ h2{font-family:var(--f-display);font-weight:400;font-size:clamp(34px,6vw,54px);l
   </div>
 </div>
 
+<script src="../kit/net.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/CopyShader.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/LuminosityHighPassShader.js"></script>
@@ -522,6 +524,7 @@ $('#againBtn').addEventListener('click',startGame);
 function updatePips(){[...document.querySelectorAll('.pip')].forEach((p,i)=>p.classList.toggle('lost',i<lost));}
 function endGame(){
   state='over';$('#hud').hidden=true;
+  if(RACE.active()){RACE.done(saved);return;}
   if(saved>best){best=saved;try{localStorage.setItem('lastlight-best',String(best));}catch(e){}}
   $('#overTitle').textContent='The reef took her third hull at '+clockStr();
   $('#overLede').textContent=saved===0?'No ship made harbour tonight. The lifeboat is out.':saved===1?'One crew is ashore and drinking tea because of you. The lifeboat is out for the rest.':saved+' crews are ashore because the light held. The lifeboat is out for the rest.';
@@ -681,6 +684,7 @@ function frame(now){
   // audio follows storm
   if(AC&&rainGain){rainGain.gain.value=.04+.025*level+flash*.02;windGain.gain.value=.06+.03*level+.04*Math.sin(simT*.37)*Math.sin(simT*.13);windFilt.frequency.value=300+120*Math.sin(simT*.21)+level*40;}
 
+  if(state==='play')RACE.live(saved);
   if(state==='ending'){endTimer-=dt;if(endTimer<=0)endGame();}
 
   // HUD
@@ -694,6 +698,10 @@ function frame(now){
   else renderer.render(scene,camera);
   requestAnimationFrame(frame);
 }
+RACE.setup({id:'last-light',name:'Last Light',tag:'Save the most ships before the reef takes three',max:4,unit:'ships saved',
+  begin(info){startGame();toast(info.name+' - race: most ships saved wins');},
+  solo(){state='title';$('#overP').hidden=true;$('#hud').hidden=true;$('#titleP').hidden=false;},
+  stop(){state='over';$('#hud').hidden=true;$('#titleP').hidden=true;$('#overP').hidden=true;}});
 requestAnimationFrame(frame);
 })();
 </script>

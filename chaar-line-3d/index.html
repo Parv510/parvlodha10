@@ -16,26 +16,31 @@ h1{font:800 30px/1 Outfit,sans-serif;margin:0 0 6px;text-shadow:0 3px 10px rgba(
 </style></head><body>
 <canvas id="gl" aria-label="Board — tap a column to drop a disc"></canvas>
 <div class="top"><h1>Chaar Line</h1><div id="st"></div></div>
-<div class="sc" id="scw"><div id="s0"></div><div id="s1"></div><button id="again" type="button" hidden>Play again</button></div>
+<div class="sc" id="scw"><div id="s0"></div><div id="s1"></div><div id="s2" hidden></div><div id="s3" hidden></div><button id="again" type="button" hidden>Play again</button></div>
 <script src="../kit/net.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>{
-const R=6,C=7;let G=null;
-function start({players,solo}){let pl=players.slice(0,2);if(solo)pl.push({n:'Computer',bot:1});return{b:Array(R*C).fill(-1),turn:0,win:-1,line:[],sc:[0,0],last:-1,rnd:0,__pl:pl}}
+let R=6,C=7,G=null;
+const vs=()=>NET.local&&G?G.turn:NET.mySlot;
+function dims(g){R=g.R||6;C=g.C||7}
+function nextTurn(g){for(let k=1;k<=g.np;k++){const t=(g.turn+k)%g.np;if(!(g.np>2&&NET.pl[t]&&NET.pl[t].off)){g.turn=t;return}}}
+function start({players,solo,local}){let pl=players.slice(0,4);if(solo&&!local)pl=pl.slice(0,1).concat([{n:'Computer',bot:1}]);const np=pl.length,rr=np<3?6:np===3?7:8,cc=np<3?7:np===3?9:10;R=rr;C=cc;
+  return{R:rr,C:cc,np,b:Array(R*C).fill(-1),turn:0,win:-1,line:[],sc:Array(np).fill(0),last:-1,rnd:0,__pl:pl}}
 function drop(b,c,p){for(let r=R-1;r>=0;r--)if(b[r*C+c]<0){b[r*C+c]=p;return r}return -1}
 function check(b){const D=[[0,1],[1,0],[1,1],[1,-1]];for(let r=0;r<R;r++)for(let c=0;c<C;c++){const p=b[r*C+c];if(p<0)continue;for(const[dr,dc]of D){const L=[];for(let k=0;k<4;k++){const rr=r+dr*k,cc=c+dc*k;if(rr<0||rr>=R||cc<0||cc>=C||b[rr*C+cc]!==p)break;L.push(rr*C+cc)}if(L.length===4)return{p,L}}}return b.includes(-1)?null:{p:-2,L:[]}}
-function act(slot,d){const g=G;if(!g)return;if(d&&d.a==='again'){if(g.win===-1)return;g.b.fill(-1);g.win=-1;g.line=[];g.last=-1;g.rnd++;g.turn=(g.sc[0]+g.sc[1])%2;NET.publish(g);return}
+function act(slot,d){const g=G;if(!g)return;dims(g);if(d&&d.a==='again'){if(g.win===-1)return;g.b.fill(-1);g.win=-1;g.line=[];g.last=-1;g.rnd++;g.turn=g.sc.reduce((a,b)=>a+b,0)%g.np;if(g.np>2&&NET.pl[g.turn]&&NET.pl[g.turn].off)nextTurn(g);NET.publish(g);return}
   if(g.win!==-1||slot!==g.turn||!d||d.a!=='drop')return;const c=d.c|0;if(c<0||c>=C)return;const r=drop(g.b,c,slot);if(r<0)return;g.last=r*C+c;
-  const w=check(g.b);if(w){g.win=w.p;g.line=w.L;if(w.p>=0)g.sc[w.p]++}else g.turn=1-g.turn;NET.publish(g)}
+  const w=check(g.b);if(w){g.win=w.p;g.line=w.L;if(w.p>=0)g.sc[w.p]++}else nextTurn(g);NET.publish(g)}
 function score(b,p){let s=0;const D=[[0,1],[1,0],[1,1],[1,-1]];for(let r=0;r<R;r++)for(let c=0;c<C;c++)for(const[dr,dc]of D){let m=0,o=0;for(let k=0;k<4;k++){const rr=r+dr*k,cc=c+dc*k;if(rr<0||rr>=R||cc<0||cc>=C){m=-9;break}const v=b[rr*C+cc];v===p?m++:v<0?0:o++}if(m<0)continue;if(o===0)s+=[0,1,8,40,1e5][m];if(m===0)s-=[0,1,9,60,1e5][o]}for(let r=0;r<R;r++)if(b[r*C+3]===p)s+=3;return s}
 function mm(b,d,a,be,me,p){const w=check(b);if(w)return w.p===p?1e6+d:w.p===-2?0:-1e6-d;if(!d)return score(b,p);const cols=[3,2,4,1,5,0,6];
   if(me){let v=-1e9;for(const c of cols){const r=drop(b,c,p);if(r<0)continue;v=Math.max(v,mm(b,d-1,a,be,false,p));b[r*C+c]=-1;a=Math.max(a,v);if(a>=be)break}return v}
   let v=1e9;for(const c of cols){const r=drop(b,c,1-p);if(r<0)continue;v=Math.min(v,mm(b,d-1,a,be,true,p));b[r*C+c]=-1;be=Math.min(be,v);if(a>=be)break}return v}
-function bot(){const g=G;if(!g||g.win!==-1||!NET.isHost||!NET.isBot(g.turn)||anim.some(a=>a.v!==0))return;const b=g.b.slice();let best=3,bv=-1e12;for(const c of[3,2,4,1,5,0,6]){const r=drop(b,c,g.turn);if(r<0)continue;const v=mm(b,5,-1e12,1e12,false,g.turn);b[r*C+c]=-1;if(v>bv){bv=v;best=c}}act(g.turn,{a:'drop',c:best})}
+function bot(){const g=G;if(!g||g.np>2||g.win!==-1||!NET.isHost||!NET.isBot(g.turn)||anim.some(a=>a.v!==0))return;const b=g.b.slice();let best=3,bv=-1e12;for(const c of[3,2,4,1,5,0,6]){const r=drop(b,c,g.turn);if(r<0)continue;const v=mm(b,5,-1e12,1e12,false,g.turn);b[r*C+c]=-1;if(v>bv){bv=v;best=c}}act(g.turn,{a:'drop',c:best})}
 setInterval(bot,900);
+setInterval(()=>{const g=G;if(g&&g.np>2&&g.win===-1&&NET.online&&NET.isHost&&NET.pl[g.turn]&&NET.pl[g.turn].off){dims(g);nextTurn(g);NET.publish(g,true)}},1200);
 // ---- 3D ----
-let X=null,anim=[],hover=-1,discs=[],ghost=null,lastRnd=-1;
-const cell=(r,c)=>({x:(c-3)*1.05,y:(R-1-r)*1.05+.62});
+let X=null,anim=[],hover=-1,discs=[],ghost=null,lastRnd=-1,bR=0,bC=0;
+const cell=(r,c)=>({x:(c-(C-1)/2)*1.05,y:(R-1-r)*1.05+.62});
 function init(){const T=THREE;const cv=document.getElementById('gl');const rd=new T.WebGLRenderer({canvas:cv,antialias:true});rd.setPixelRatio(Math.min(2,devicePixelRatio));rd.shadowMap.enabled=true;rd.shadowMap.type=T.PCFSoftShadowMap;rd.outputEncoding=T.sRGBEncoding;rd.toneMapping=T.ACESFilmicToneMapping;rd.toneMappingExposure=.8;
   const sc=new T.Scene();sc.background=new T.Color(0x1a0f2e);sc.fog=new T.Fog(0x1a0f2e,16,34);const cam=new T.PerspectiveCamera(42,1,.1,100);
   sc.add(new T.HemisphereLight(0xb8a8ff,0x2a1530,.4));const key=new T.SpotLight(0xffe2c0,1.15,40,.6,.5);key.position.set(4,12,9);key.castShadow=true;key.shadow.mapSize.set(2048,2048);sc.add(key);sc.add(key.target);
@@ -44,36 +49,38 @@ function init(){const T=THREE;const cv=document.getElementById('gl');const rd=ne
   const wt=new T.CanvasTexture(woodC);wt.wrapS=wt.wrapT=T.RepeatWrapping;wt.repeat.set(3,2);wt.encoding=T.sRGBEncoding;
   const table=new T.Mesh(new T.BoxGeometry(16,.5,9),new T.MeshStandardMaterial({map:wt,roughness:.55}));table.position.set(0,-.25,1);table.receiveShadow=true;sc.add(table);
   const floor=new T.Mesh(new T.PlaneGeometry(80,80),new T.MeshStandardMaterial({color:0x22143a,roughness:.9}));floor.rotation.x=-Math.PI/2;floor.position.y=-4;sc.add(floor);
-  // board with holes
-  const W=C*1.05+.5,H=R*1.05+.4;const sh=new T.Shape();sh.moveTo(-W/2,0);sh.lineTo(W/2,0);sh.lineTo(W/2,H);sh.lineTo(-W/2,H);sh.lineTo(-W/2,0);
+  X={T,rd,sc,cam,ray:new T.Raycaster(),plane:new T.Plane(new T.Vector3(0,0,1),0),dg:new T.CylinderGeometry(.4,.4,.16,40),mats:[mk(0xff5d73,0xc9184a),mk(0xffd23f,0xe09f00),mk(0x3ddc84,0x1b9e55),mk(0xb86bff,0x7b2fd6)]};buildBoard();
+  ghost=new T.Mesh(X.dg,new T.MeshStandardMaterial({color:0xffffff,transparent:true,opacity:.5,roughness:.3}));ghost.rotation.x=Math.PI/2;ghost.visible=false;sc.add(ghost);
+  const size=()=>{rd.setSize(innerWidth,innerHeight,false);cam.aspect=innerWidth/innerHeight;const port=innerWidth<innerHeight;cam.fov=port?62:40;const H=X.H,k=X.k;cam.position.set(0,H*.62+(port?1:0),(port?17:14.5)*k);cam.lookAt(0,H*.42,0);cam.updateProjectionMatrix()};X.size=size;addEventListener('resize',size);size()}
+function buildBoard(){const T=THREE;if(X.bd)X.sc.remove(X.bd);const bd=new T.Group();X.sc.add(bd);X.bd=bd;bR=R;bC=C;const W=C*1.05+.5,H=R*1.05+.4;X.W=W;X.H=H;
+const sh=new T.Shape();sh.moveTo(-W/2,0);sh.lineTo(W/2,0);sh.lineTo(W/2,H);sh.lineTo(-W/2,H);sh.lineTo(-W/2,0);
   for(let r=0;r<R;r++)for(let c=0;c<C;c++){const p=cell(r,c);const h=new T.Path();h.absarc(p.x,p.y,.42,0,Math.PI*2,true);sh.holes.push(h)}
   const bm=new T.MeshStandardMaterial({color:0x1440b8,roughness:.4,metalness:.1});const geo=new T.ExtrudeGeometry(sh,{depth:.16,bevelEnabled:true,bevelSize:.03,bevelThickness:.03,bevelSegments:2,curveSegments:24});
-  const f1=new T.Mesh(geo,bm);f1.position.z=.14;f1.castShadow=true;f1.receiveShadow=true;sc.add(f1);const f2=new T.Mesh(geo,bm);f2.position.z=-.3;f2.castShadow=true;sc.add(f2);
-  [-1,1].forEach(s=>{const leg=new T.Mesh(new T.BoxGeometry(.3,.5,1.6),bm);leg.position.set(s*(W/2-.1),.1,0);leg.castShadow=true;sc.add(leg);const side=new T.Mesh(new T.BoxGeometry(.18,H,.6),bm);side.position.set(s*(W/2+.02),H/2,-.08);sc.add(side)});
-  const bot2=new T.Mesh(new T.BoxGeometry(W,.12,.6),bm);bot2.position.set(0,.04,-.08);sc.add(bot2);
-  X={T,rd,sc,cam,ray:new T.Raycaster(),plane:new T.Plane(new T.Vector3(0,0,1),0),dg:new T.CylinderGeometry(.4,.4,.16,40),mats:[mk(0xff5d73,0xc9184a),mk(0xffd23f,0xe09f00)],H};
-  ghost=new T.Mesh(X.dg,new T.MeshStandardMaterial({color:0xffffff,transparent:true,opacity:.5,roughness:.3}));ghost.rotation.x=Math.PI/2;ghost.visible=false;sc.add(ghost);
-  const size=()=>{rd.setSize(innerWidth,innerHeight,false);cam.aspect=innerWidth/innerHeight;const port=innerWidth<innerHeight;cam.fov=port?62:40;cam.position.set(0,H*.62+(port?1:0),port?17:14.5);cam.lookAt(0,H*.42,0);cam.updateProjectionMatrix()};addEventListener('resize',size);size()}
+  const f1=new T.Mesh(geo,bm);f1.position.z=.14;f1.castShadow=true;f1.receiveShadow=true;bd.add(f1);const f2=new T.Mesh(geo,bm);f2.position.z=-.3;f2.castShadow=true;bd.add(f2);
+  [-1,1].forEach(s=>{const leg=new T.Mesh(new T.BoxGeometry(.3,.5,1.6),bm);leg.position.set(s*(W/2-.1),.1,0);leg.castShadow=true;bd.add(leg);const side=new T.Mesh(new T.BoxGeometry(.18,H,.6),bm);side.position.set(s*(W/2+.02),H/2,-.08);bd.add(side)});
+  const bot2=new T.Mesh(new T.BoxGeometry(W,.12,.6),bm);bot2.position.set(0,.04,-.08);bd.add(bot2);
+  X.k=Math.max(1,W/7.85,H/6.7);if(X.size)X.size()}
 function mk(c,e){return new THREE.MeshStandardMaterial({color:c,roughness:.28,metalness:.05,emissive:e,emissiveIntensity:0})}
-function sync(){const g=G;if(!X||!g)return;if(g.rnd!==lastRnd){lastRnd=g.rnd;discs.forEach(d=>d&&X.sc.remove(d.m));discs=[];anim=[]}
+function sync(){const g=G;if(!X||!g)return;dims(g);if(R!==bR||C!==bC){discs.forEach(d=>d&&X.sc.remove(d.m));discs=[];anim=[];buildBoard()}if(g.rnd!==lastRnd){lastRnd=g.rnd;discs.forEach(d=>d&&X.sc.remove(d.m));discs=[];anim=[]}
   g.b.forEach((v,i)=>{if(v<0){if(discs[i]){X.sc.remove(discs[i].m);discs[i]=null}return}if(discs[i])return;const r=Math.floor(i/C),c=i%C;const m=new X.T.Mesh(X.dg,X.mats[v].clone());m.rotation.x=Math.PI/2;m.castShadow=true;const p=cell(r,c);
     const fresh=i===g.last;m.position.set(p.x,fresh?X.H+1.2:p.y,-.08);X.sc.add(m);const d={m,ty:p.y,v:fresh?-.02:0,i};discs[i]=d;if(fresh)anim.push(d)})}
 const ndc=new (function(){this.x=0;this.y=0})();
-function pickCol(e){if(!X)return -1;const r=X.rd.domElement.getBoundingClientRect();const v=new X.T.Vector2((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);X.ray.setFromCamera(v,X.cam);const p=new X.T.Vector3();if(!X.ray.ray.intersectPlane(X.plane,p))return -1;const c=Math.round(p.x/1.05+3);return c>=0&&c<C&&p.y>-1&&p.y<X.H+2.5?c:-1}
+function pickCol(e){if(!X)return -1;const r=X.rd.domElement.getBoundingClientRect();const v=new X.T.Vector2((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);X.ray.setFromCamera(v,X.cam);const p=new X.T.Vector3();if(!X.ray.ray.intersectPlane(X.plane,p))return -1;const c=Math.round(p.x/1.05+(C-1)/2);return c>=0&&c<C&&p.y>-1&&p.y<X.H+2.5?c:-1}
 const cv=document.getElementById('gl');
 cv.addEventListener('pointermove',e=>{hover=pickCol(e)});cv.addEventListener('pointerleave',()=>hover=-1);
-cv.addEventListener('pointerup',e=>{const c=pickCol(e);if(c>=0&&G&&G.turn===NET.mySlot&&G.win===-1)NET.send({a:'drop',c})});
-addEventListener('keydown',e=>{const n=+e.key;if(n>=1&&n<=7)NET.send({a:'drop',c:n-1})});
+cv.addEventListener('pointerup',e=>{const c=pickCol(e);if(c>=0&&G&&G.turn===vs()&&G.win===-1)NET.send({a:'drop',c},vs())});
+addEventListener('keydown',e=>{if(!/^\d$/.test(e.key))return;const c=e.key==='0'?9:+e.key-1;if(c<C)NET.send({a:'drop',c},vs())});
 function frame(){requestAnimationFrame(frame);if(!window.THREE)return;if(!X)init();sync();const t=performance.now();
   const steps=Math.min(30,Math.max(1,Math.round((t-(frame.lt||t))/16.7)));frame.lt=t;for(let s=0;s<steps;s++)anim.forEach(d=>{if(d.v===0)return;d.v-=.022;d.m.position.y+=d.v;if(d.m.position.y<=d.ty){d.m.position.y=d.ty;if(Math.abs(d.v)>.08){d.v=-d.v*.32}else d.v=0}});anim=anim.filter(d=>d.v!==0||d.m.position.y>d.ty);
   const g=G;if(g){discs.forEach(d=>{if(!d)return;const w=g.line.includes(d.i);d.m.material.emissiveIntensity=w?.5+.5*Math.sin(t/120):0;d.m.scale.setScalar(w?1+.06*Math.sin(t/120):1)});
-    const my=g.turn===NET.mySlot&&g.win===-1;ghost.visible=my&&hover>=0;if(ghost.visible){ghost.material.color.setHex(NET.mySlot?0xffd23f:0xff5d73);ghost.position.set((hover-3)*1.05,X.H+.7+Math.sin(t/200)*.08,-.08)}}
+    const my=g.turn===vs()&&g.win===-1;ghost.visible=my&&hover>=0;if(ghost.visible){ghost.material.color.setHex([0xff5d73,0xffd23f,0x3ddc84,0xb86bff][vs()]);ghost.position.set((hover-(C-1)/2)*1.05,X.H+.7+Math.sin(t/200)*.08,-.08)}}
   X.rd.render(X.sc,X.cam)}
 requestAnimationFrame(frame);
-function onState(g){G=g;const me=NET.mySlot;document.getElementById('st').textContent=g.win===-2?'Draw!':g.win>=0?(g.win===me?'You win! 🎉':NET.name(g.win)+' wins'):(g.turn===me?'Your turn — tap a column (or press 1–7)':NET.name(g.turn)+' is thinking…');
-  document.getElementById('s0').innerHTML=`<span style="color:#ff8fa0">●</span> ${NET.esc(NET.name(0))}: ${g.sc[0]}`;document.getElementById('s1').innerHTML=`<span style="color:#ffd23f">●</span> ${NET.esc(NET.name(1))}: ${g.sc[1]}`;
+function onState(g){G=g;dims(g);const me=vs(),lc=NET.local,np=g.np||2;const nm=i=>NET.esc(NET.name(i));
+  document.getElementById('st').textContent=g.win===-2?'Draw!':g.win>=0?(!lc&&g.win===me?'You win! 🎉':NET.name(g.win)+' wins'):(g.turn===me&&!lc?'Your turn — tap a column (or press 1–'+(C>9?'0':C)+')':lc?NET.name(g.turn)+"'s turn — tap a column":NET.name(g.turn)+(np>2?"'s turn":' is thinking…'));
+  const CL=['#ff8fa0','#ffd23f','#3ddc84','#b86bff'];for(let i=0;i<4;i++){const e=document.getElementById('s'+i);e.hidden=i>=np;if(i<np)e.innerHTML=`<span style="color:${CL[i]}">●</span> ${nm(i)}: ${g.sc[i]}`}
   document.getElementById('again').hidden=g.win===-1}
-document.getElementById('again').onclick=()=>NET.send({a:'again'});
-NET.cheats({parvwin:['Win this round',()=>{const m=NET.mySlot;if(G.win!==-1)return;G.win=m;G.sc[m]++;NET.publish(G,true)}]});
-NET.setup({id:'chaar',name:'Chaar Line',tag:'Drop discs and line up four in a row before your friend does.',min:2,max:2,start,onInput:act,onState});
+document.getElementById('again').onclick=()=>NET.send({a:'again'},vs());
+NET.cheats({parvwin:['Win this round',()=>{const m=vs();if(G.win!==-1)return;G.win=m;G.sc[m]++;NET.publish(G,true)}]});
+NET.setup({id:'chaar',name:'Chaar Line',tag:'Drop discs and line up four in a row first. 2–4 players online (3–4 get a bigger board), 2 on one device.',min:2,max:4,local:true,localMax:2,start,onInput:act,onState});
 }</script></body></html>

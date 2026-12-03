@@ -108,7 +108,7 @@ select,input[type=range]{font:inherit;color:var(--ink);background:#140d26;border
   <div class="grid2"><kbd>Click</kbd><span>Lock the mouse and fire. Move the mouse to aim.</span><kbd>W A S D</kbd><span>Move. Hold Shift to run.</span>
   <kbd>Energy</kbd><span>Ten cells. Each shot uses one; they recharge when you stop firing.</span>
   <kbd>Tagged</kbd><span>Your vest goes dark for four seconds. You can move but not fire.</span>
-  <kbd>Phone</kbd><span>Left thumb moves, drag the right side to aim, red button fires.</span><kbd>Esc</kbd><span>Pause</span></div>
+  <kbd>Phone</kbd><span>Left thumb moves, drag the right side to aim, red button fires.</span><kbd>Esc</kbd><span>Pause</span><kbd>Multiplayer</kbd><span>Multiplayer: take turns on one device, or make a room so 2–4 friends race at once.</span></div>
   <div class="menu"><button class="mb" data-back type="button">Back</button></div></div></div>
 
 <div class="panel" id="setP" hidden><div class="card"><div class="tag">Settings</div><h2>Settings</h2>
@@ -127,6 +127,7 @@ select,input[type=range]{font:inherit;color:var(--ink);background:#140d26;border
   <div class="board" id="board"></div>
   <div class="menu"><button class="mb primary" id="againBtn" type="button">Rematch</button><button class="mb" id="menuBtn" type="button">Main menu</button></div></div></div>
 
+<script src="../kit/net.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/objects/Reflector.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/CopyShader.js"></script>
@@ -450,6 +451,7 @@ function botThink(e,dt){
   e.vx=lerp(e.vx,mx*spd,Math.min(1,dt*6));e.vz=lerp(e.vz,mz*spd,Math.min(1,dt*6));
   e.stuck+=dt;if(e.stuck>1.5){if(Math.hypot(e.x-e.lastX,e.z-e.lastZ)<.4&&!e.target){e.path=[];e.repath=0;}e.stuck=0;e.lastX=e.x;e.lastZ=e.z;}}
 function endMatch(){if(state!=='play')return;state='over';musicOn=false;if(document.exitPointerLock&&locked)document.exitPointerLock();$('#hud').hidden=true;
+  if(RACE.active()){RACE.done(me.tags);return;}
   const win=score[0]>score[1]?0:score[1]>score[0]?1:-1;$('#endTitle').textContent=win===0?'Blue wins '+score[0]+'–'+score[1]:win===1?'Red wins '+score[1]+'–'+score[0]:'Draw '+score[0]+'–'+score[1];
   $('#endTitle').classList.toggle('red',win===1);$('#endTag').textContent=win===0?'Match over · Victory':win===1?'Match over · Defeat':'Match over';
   const rows=ents.slice().sort((a,b)=>b.tags-a.tags);$('#board').innerHTML='<span class="h">Player</span><span class="h">Tags</span><span class="h">Tagged</span>'+rows.map(e=>`<span class="${e===me?'you':e.team?'rt':'bt'}">${e.name}</span><span>${e.tags}</span><span>${e.hits}</span>`).join('');
@@ -462,7 +464,7 @@ function show(id){panels.forEach(p=>$('#'+p).hidden=p!==id);}
 $('#howBtn').onclick=()=>{backTo='titleP';show('howP');};$('#setBtn').onclick=()=>{backTo='titleP';show('setP');};$('#pSetBtn').onclick=()=>{backTo='pauseP';show('setP');};
 document.querySelectorAll('[data-back]').forEach(b=>b.onclick=()=>show(backTo));
 $('#startBtn').onclick=start;$('#againBtn').onclick=start;$('#menuBtn').onclick=()=>{state='title';show('titleP');};
-$('#quitBtn').onclick=()=>{paused=false;if(AC)AC.resume();state='title';musicOn=false;$('#hud').hidden=true;show('titleP');};
+$('#quitBtn').onclick=()=>{paused=false;if(AC)AC.resume();if(RACE.active()){state='over';musicOn=false;if(document.exitPointerLock)document.exitPointerLock();$('#hud').hidden=true;panels.forEach(p=>$('#'+p).hidden=true);RACE.done(me.tags);return;}state='title';musicOn=false;$('#hud').hidden=true;show('titleP');};
 $('#resumeBtn').onclick=togglePause;$('#pauseBtn').onclick=togglePause;
 function togglePause(){if(state!=='play')return;paused=!paused;if(paused){if(document.exitPointerLock&&locked)document.exitPointerLock();backTo='pauseP';show('pauseP');if(AC)AC.suspend();firing=false;}
   else{panels.forEach(p=>$('#'+p).hidden=true);if(AC)AC.resume();}}
@@ -485,7 +487,7 @@ spawn();
 let last=performance.now(),uiT=0;
 function frame(now){requestAnimationFrame(frame);const dt=Math.min(.05,(now-last)/1000);last=now;if(paused)return;T.value+=dt;const t=T.value;
   const playing=state==='play';
-  if(playing){clock-=dt;if(clock<=0)endMatch();
+  if(playing){clock-=dt;RACE.live(me.tags);if(clock<=0)endMatch();
     // player move
     let ix=((keys.KeyD||keys.ArrowRight)?1:0)-((keys.KeyA||keys.ArrowLeft)?1:0)+stick.x,iz=((keys.KeyW||keys.ArrowUp)?1:0)-((keys.KeyS||keys.ArrowDown)?1:0)-stick.y;
     const L=Math.hypot(ix,iz);if(L>1){ix/=L;iz/=L;}const run=(keys.ShiftLeft||keys.ShiftRight)?7.2:5;const fx=Math.sin(me.yaw),fz=-Math.cos(me.yaw);
@@ -522,6 +524,10 @@ function frame(now){requestAnimationFrame(frame);const dt=Math.min(.05,(now-last
       const cr=$('#cross');cr.classList.toggle('hit',hitMark>0);cr.classList.toggle('down',me.down>0);}
     if(toastT>0){toastT-=dt;if(toastT<=0)$('#toast').style.opacity=0;}}
   if(composer){grade.uniforms.uTime.value=t;grade.uniforms.uHit.value=hitFx;grade.uniforms.uDown.value=playing&&me.down>0?Math.min(1,me.down):0;composer.render(dt);}else renderer.render(scene,camera);}
+RACE.setup({id:'blacklight',name:'Blacklight',tag:'Most tags in one match',max:4,unit:'tags',
+  begin(info){start();toast(info.name+' · race: most tags wins');},
+  solo(){state='title';show('titleP');},
+  stop(){state='over';paused=false;musicOn=false;try{if(document.exitPointerLock)document.exitPointerLock();}catch(e){}$('#hud').hidden=true;panels.forEach(p=>$('#'+p).hidden=true);if(AC)AC.resume();}});
 requestAnimationFrame(frame);
 })();
 </script>

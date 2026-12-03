@@ -98,6 +98,7 @@ select,input[type=range]{font:inherit;color:var(--ink);background:#fff;border:1p
     <kbd>Pench</kbd><span>Cross your string with another kite's string. Keep pulling or letting out to saw through it before they cut you.</span>
     <kbd>Rooftops</kbd><span>If your kite drops onto the roofs, you lose it.</span>
     <kbd>Esc</kbd><span>Pause</span>
+    <kbd>Multiplayer</kbd><span>Multiplayer: take turns on one device, or make a room so 2–4 friends race at once.</span>
   </div>
   <div class="menu"><button class="btn ghost" data-back type="button">Back</button></div></div></div>
 
@@ -114,6 +115,7 @@ select,input[type=range]{font:inherit;color:var(--ink);background:#fff;border:1p
   <div class="stats"><div><span class="lbl">Kites cut</span><b id="eCut">0</b></div><div><span class="lbl">Kites lost</span><b id="eLost">0</b></div><div><span class="lbl">Best pench streak</span><b id="eStreak">0</b></div></div>
   <div class="menu"><button class="btn" id="againBtn" type="button">One more round</button><button class="btn ghost" id="menuBtn" type="button">Main menu</button></div></div></div>
 
+<script src="../kit/net.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/CopyShader.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/LuminosityHighPassShader.js"></script>
@@ -413,6 +415,7 @@ function start(){initAudio();if(AC&&AC.state==='suspended')AC.resume();dholOn=tr
   clock=180;cut=0;lost=0;stock=5;streak=0;bestStreak=0;pench=null;updateStock();flyers.forEach(f=>{launch(f);});
   state='play';paused=false;panels.forEach(p=>$('#'+p).hidden=true);$('#hud').hidden=false;$('#tip').style.opacity=1;tipT=9;}
 function endGame(){if(state!=='play')return;state='over';dholOn=false;$('#hud').hidden=true;
+  if(RACE.active()){RACE.done(cut);return;}
   $('#eCut').textContent=cut;$('#eLost').textContent=lost;$('#eStreak').textContent=bestStreak;
   $('#endTag').textContent=stock>0?'Sunset · Round over':'Out of kites';$('#endTitle').textContent=cut>=8?'Pol champion!':cut>=4?'Kai po che!':cut>0?'Not bad, beta':'Better luck tomorrow';
   $('#endLede').textContent=cut?'You cut '+cut+(cut===1?' kite':' kites')+' today. '+(cut>=5?'The whole pol heard about it.':'The neighbours will remember this.'):'The neighbours had the sky today. Try pulling only when the nose points at their string.';
@@ -441,7 +444,7 @@ flyers.forEach(f=>launch(f));me.el=.35;
 const look=new THREE.Vector3(0,ROOF+20,-60),lookT=new THREE.Vector3(),tmp=new THREE.Vector3();let last=performance.now(),uiT=0,tugT=0;
 function frame(now){requestAnimationFrame(frame);const dt=Math.min(.05,(now-last)/1000);last=now;if(paused)return;T.value+=dt;const t=T.value;
   const playing=state==='play';const diff=+settings.diff;
-  if(playing){clock-=dt;if(clock<=0){clock=0;endGame();}}
+  if(playing){clock-=dt;RACE.live(cut);if(clock<=0){clock=0;endGame();}}
   // player
   let pull=false,dheel=false;
   if(playing&&me.alive&&!me.free){pull=mouseL||keys.Space||keys.KeyW||touchP;dheel=mouseR||keys.ShiftLeft||keys.ShiftRight||keys.KeyS||touchD;}
@@ -488,6 +491,10 @@ function frame(now){requestAnimationFrame(frame);const dt=Math.min(.05,(now-last
   if(composer){grade.uniforms.uTime.value=t;grade.uniforms.uHit.value=hitT;
     camera.getWorldDirection(tmp);const fac=tmp.dot(SUN);const sp=camera.position.clone().addScaledVector(SUN,2000).project(camera);grade.uniforms.uSunUV.value.set(sp.x*.5+.5,sp.y*.5+.5);grade.uniforms.uSunAmt.value=smooth(.55,.9,fac);
     composer.render(dt);}else renderer.render(scene,camera);}
+RACE.setup({id:'kai-po-che',name:'Kai Po Che',tag:'Cut the most kites in one round',max:4,unit:'kites cut',
+  begin(info){start();shout(info.name+' - fly!');},
+  solo(){state='title';show('titleP');},
+  stop(){state='over';paused=false;dholOn=false;$('#hud').hidden=true;panels.forEach(p=>$('#'+p).hidden=true);if(AC)AC.resume();}});
 requestAnimationFrame(frame);
 })();
 </script>

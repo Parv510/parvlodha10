@@ -1,6 +1,9 @@
-/* NET kit: room-code lobby + host-authoritative state over room presence.
+/* NET kit v2 (shared): room-code lobby + host-authoritative state over room presence.
    Game supplies: id,name,tag,min,max,start({players,solo})->g,onInput(slot,d),onState(g),rate?
-   Host keeps all authoritative state in g and calls NET.publish(g). Players call NET.send(d). */
+   Host keeps all authoritative state in g and calls NET.publish(g). Players call NET.send(d).
+   v2 adds: cfg.local (button '2 players · this device'; start gets {local:true}, players all on this device;
+   send input for a given seat with NET.send(d,slot)), cfg.localMax (2-4), cfg.onMenu(), NET.isLocal(i),
+   NET.local, NET.again(), NET.cover(title,cb,btn) pass-the-device screen. RACE (below) = score race helper. */
 (function(){
 const LS=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
 const SS=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
@@ -35,17 +38,19 @@ function ui(){
 function confirmBox(){return true}
 function name(){return ($('nx-name')&&$('nx-name').value.trim().slice(0,14))||LS('nx-name')||'Player'}
 function menu(){
-  ph='menu';N.started=false;$('nxh').hidden=true;const d=$('nx');d.hidden=false;
+  ph='menu';N.started=false;N.local=false;if(cfg.onMenu){try{cfg.onMenu()}catch(e){console.warn(e)}}$('nxh').hidden=true;const d=$('nx');d.hidden=false;
   const can=!!lobby;
   d.innerHTML=`<div class="nx-card"><h2>${esc(cfg.name)}</h2><p class="nx-sub">${esc(cfg.tag)}</p>
   <label>Your name<input id="nx-name" maxlength="14" autocomplete="off"></label>
   <div class="nx-col">${cfg.solo!==false?`<button id="nx-solo" type="button">${esc(cfg.soloLabel||'Play vs computer')}</button>`:''}
+  ${cfg.local?`<button id="nx-local" type="button">${esc(cfg.localLabel||'2 players · this device')}</button>`:''}
   ${cfg.noRooms?`<p class="nx-off" id="nx-cloud">${esc(cfg.roomNote||'')}</p>`:`<div class="nx-or">play online with friends · ${cfg.min}–${cfg.max} players</div>`}
   ${cfg.noRooms?'':`<button id="nx-new" class="p" type="button" ${can?'':'disabled'}>Create a room</button>
   <div class="nx-row"><input id="nx-code" maxlength="4" placeholder="CODE" aria-label="Room code" ${can?'':'disabled'}><button id="nx-join" type="button" ${can?'':'disabled'}>Join</button></div>
-  ${can?'':'<p class="nx-off">Online play connects once the game is open on claude.ai. Friends need the game shared with them.</p>'}`}
+  ${can?'':'<p class="nx-off">Online play needs the game opened from a website (not a saved file).</p>'}`}
   </div><p class="nx-msg" id="nx-msg"></p></div>`;
   $('nx-name').value=LS('nx-name')||'';
+  if($('nx-local'))$('nx-local').onclick=()=>{save();if((cfg.localMax||2)>2)pickLocal();else local(2)};
   if(cfg.noRooms){if($('nx-solo'))$('nx-solo').onclick=()=>{save();solo()};N.cloud().then(c=>{const e=$('nx-cloud');if(e)e.textContent=(c?'✓ Progress saves to your Claude account, so you can continue on any device. ':'Progress saves in this browser. Open the game on claude.ai to save to your account. ')+(cfg.roomNote||'')});return}
   const m=(location.hash||'').match(/^#r-([a-z]{4})$/);if(m)$('nx-code').value=m[1].toUpperCase();
   if($('nx-solo'))$('nx-solo').onclick=()=>{save();solo()};
@@ -55,16 +60,27 @@ function menu(){
 }
 function save(){const n=name();SS('nx-name',n)}
 function msg(t){const m=$('nx-msg');if(m)m.textContent=t}
-function hud(){const h=$('nxh');h.hidden=false;$('nxh-t').textContent=N.online?`Room ${code.toUpperCase()} · ${N.pl.filter(p=>!p.bot&&!p.off).length} online${N.mySlot<0?' · watching':''}`:'Solo';}
+function hud(){const h=$('nxh');h.hidden=false;$('nxh-t').textContent=N.local?'Same device':N.online?`Room ${code.toUpperCase()} · ${N.pl.filter(p=>!p.bot&&!p.off).length} online${N.mySlot<0?' · watching':''}`:'Solo';}
+function pickLocal(){const d=$('nx');const mx=Math.min(cfg.localMax||2,4);let bs='';for(let k=2;k<=mx;k++)bs+=`<button type="button" class="${k===2?'p':''}" data-k="${k}">${k} players</button>`;
+  d.innerHTML=`<div class="nx-card"><h2>${esc(cfg.name)}</h2><p class="nx-sub">How many players on this device?</p><div class="nx-col">${bs}<button type="button" id="nx-lb">Back</button></div></div>`;
+  d.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>local(+b.dataset.k));$('nx-lb').onclick=menu}
+let lastK=2;
+function local(k){
+  N.online=false;N.isHost=true;N.local=true;N.mySlot=0;
+  k=Math.max(2,Math.min(k||lastK,cfg.localMax||2,4));lastK=k;
+  N.pl=[];for(let i=0;i<k;i++)N.pl.push({n:i?('Player '+(i+1)):name(),me:1,loc:1});
+  $('nx').hidden=true;N.started=true;hud();
+  const g=cfg.start({players:N.pl.slice(),solo:true,local:true});N.pl=g.__pl||N.pl;delete g.__pl;N.publish(g);
+}
 function solo(){
-  N.online=false;N.isHost=true;N.mySlot=0;N.pl=[{n:name(),me:1}];
+  N.local=false;N.online=false;N.isHost=true;N.mySlot=0;N.pl=[{n:name(),me:1}];
   $('nx').hidden=true;N.started=true;hud();
   const g=cfg.start({players:N.pl.slice(),solo:true});N.pl=g.__pl||N.pl;delete g.__pl;N.publish(g);
 }
 async function go(c){
   msg('Connecting…');
   try{ rm=await lobby.join(cfg.id+'-'+c); }catch(e){ msg('Could not reach the room. Try again in a moment.'); return; }
-  code=c;N.online=true;ph='room';rvKey='';joinT=Date.now();lastIn={};lastSt=-1;stSeq=0;N.started=false;N.state=null;
+  code=c;N.online=true;N.local=false;ph='room';rvKey='';joinT=Date.now();lastIn={};lastSt=-1;stSeq=0;N.started=false;N.state=null;
   try{location.hash='r-'+c}catch(e){}
   rm.presence({n:name(),j:joinT,in:null,st:null,s:null}).catch(()=>{});
   unsub.push(rm.onPeers(onPeers,()=>{msg('Lost the room connection.')}));
@@ -125,14 +141,21 @@ N.publish=function(g,now){
   if(now||t-lastNet>=gap){lastNet=t;clearTimeout(netT);netT=null;sendSt();}
   else if(!netT)netT=setTimeout(()=>{netT=null;lastNet=performance.now();sendSt()},gap-(t-lastNet));
 };
-N.send=function(d){
-  if(N.mySlot<0)return;
-  if(!N.online||N.isHost){cfg.onInput&&cfg.onInput(N.mySlot,d);return}
+N.send=function(d,slot){
+  const me=(N.local&&slot!=null)?slot:N.mySlot;
+  if(me<0)return;
+  if(!N.online||N.isHost){cfg.onInput&&cfg.onInput(me,d);return}
   rm&&rm.presence({in:{k:++inSeq,d}}).catch(()=>{});
 };
 N.side=function(d){if(N.online&&rm)rm.presence({x:d}).catch(e=>console.warn('side',e&&e.message))};
+N.isLocal=i=>!!(N.local&&N.pl[i]&&N.pl[i].loc);
 N.isBot=i=>{const s=N.pl[i];return !!(s&&(s.bot||s.off))};
 N.name=i=>(N.pl[i]&&N.pl[i].n)||('Player '+(i+1));
+N.again=function(){ if(N.local)local(); else if(!N.online)solo(); else N.backToRoom(); };
+N.cover=function(title,cb,btn,sub){let w=$('nx-cv');if(w)w.remove();w=document.createElement('div');w.id='nx-cv';w.className='nx';w.style.zIndex=60;
+  w.innerHTML=`<div class="nx-card" style="text-align:center"><h2>${esc(title)}</h2><p class="nx-sub">${esc(sub==null?'Hand the device over. No peeking!':sub)}</p><button class="p" type="button" style="width:100%">${esc(btn||"I'm ready")}</button></div>`;
+  document.body.appendChild(w);const b=w.querySelector('button');b.onclick=()=>{w.remove();cb&&cb()};setTimeout(()=>b.focus(),30)};
+N.uncover=()=>{const w=$('nx-cv');if(w)w.remove()};
 N.backToRoom=function(){ if(N.online&&N.isHost){N.started=false;sendSt();roomView(true)} else if(!N.online) menu(); };
 N.menu=()=>{leave();menu()};
 /* Saved progress: tied to the viewer's Claude account, so it follows them to any device. */
@@ -175,9 +198,97 @@ addEventListener('keydown',e=>{if(!allowed()||e.key.length!==1)return;const tg=e
 let tapN=0,tapT=0;addEventListener('pointerdown',e=>{if(!allowed())return;if(e.clientX>innerWidth-60&&e.clientY>innerHeight-60){const t=Date.now();tapN=t-tapT<500?tapN+1:1;tapT=t;if(tapN>=5){tapN=0;gate(cmenu)}}});
 function cmenu(){let m=$('nx-cm');if(m){m.remove();return}m=document.createElement('div');m.id='nx-cm';m.style.cssText='position:fixed;right:10px;bottom:70px;z-index:99;background:#111;border:2px solid #ffd60a;border-radius:14px;padding:10px;display:grid;gap:6px';
   Object.keys(CH).forEach(k=>{const b=document.createElement('button');b.textContent=CH[k][0];b.style.cssText='min-height:40px;border:0;border-radius:10px;background:#ffd60a;color:#111;font:700 14px Inter;padding:0 12px';b.onclick=()=>runCheat(k);m.appendChild(b)});document.body.appendChild(m)}
+
+/* Off claude.ai (e.g. GitHub Pages): rooms over WebRTC with PeerJS. The room creator relays everyone's presence. */
+function peerLobby(){return new Promise(res=>{if(window.Peer)return res(mkLobby());const sc=document.createElement('script');sc.src='https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js';sc.onload=()=>res(mkLobby());sc.onerror=()=>res(null);document.head.appendChild(sc)})}
+function mkLobby(){return{join:name=>new Promise((ok,bad)=>{const hid='parvarcade-'+name;let me=null,hostConn=null,conns=new Map(),pres={},subs=[],snap=[],myId='',isHost=false,dead=false;
+  const fire=()=>{snap=Object.keys(pres).map(id=>Object.freeze({peer:id,by:null,isMe:id===myId,sameTab:id===myId,kind:'viewer',guest:false,presence:pres[id],updatedAt:Date.now()}));const ch={peers:snap,joined:[],left:[],updated:[]};subs.forEach(f=>setTimeout(()=>f(ch),0))};
+  let bt=null;const bcast=()=>{if(bt)return;bt=setTimeout(()=>{bt=null;const m=JSON.stringify({t:'all',p:pres});conns.forEach(c=>{try{c.send(m)}catch(e){}})},33)};
+  const R={name,peers:()=>snap,onPeers(f){subs.push(f);setTimeout(fire,0);return()=>{subs=subs.filter(x=>x!==f)}},emit:()=>Promise.resolve(),on:()=>()=>{},connected:()=>!dead,onConnection(f){setTimeout(()=>f(!dead));return()=>{}},
+    presence(patch){const p=Object.assign({},pres[myId]||{});for(const k in patch){if(patch[k]===null)delete p[k];else p[k]=patch[k]}pres[myId]=p;fire();
+      if(isHost)bcast();else if(hostConn&&hostConn.open){try{hostConn.send(JSON.stringify({t:'me',p}))}catch(e){}}return Promise.resolve()},
+    leave(){dead=true;try{me&&me.destroy()}catch(e){}return Promise.resolve()}};
+  const asHost=()=>{me=new Peer(hid,window.__peerOpts||{});me.on('open',id=>{myId=id;isHost=true;pres[myId]=pres[myId]||{};fire();ok(R)});
+    me.on('connection',c=>{c.on('data',d=>{let m;try{m=JSON.parse(d)}catch(e){return}if(m.t==='me'&&m.p&&typeof m.p==='object'){pres[c.peer]=m.p;fire();bcast()}});c.on('open',()=>{conns.set(c.peer,c);bcast()});c.on('close',()=>{conns.delete(c.peer);delete pres[c.peer];fire();bcast()})});
+    me.on('error',e=>{if(e.type==='unavailable-id'){try{me.destroy()}catch(x){}asGuest()}else if(!myId)bad({code:'upstream_error'})})};
+  const asGuest=()=>{me=new Peer(window.__peerOpts||{});me.on('open',id=>{myId=id;pres[myId]=pres[myId]||{};hostConn=me.connect(hid,{reliable:true});
+      hostConn.on('open',()=>{fire();try{hostConn.send(JSON.stringify({t:'me',p:pres[myId]}))}catch(e){}ok(R)});
+      hostConn.on('data',d=>{let m;try{m=JSON.parse(d)}catch(e){return}if(m.t==='all'&&m.p){const mine=pres[myId];pres=m.p;pres[myId]=mine;fire()}});
+      hostConn.on('close',()=>{pres={[myId]:pres[myId]};fire();if(!dead)setTimeout(()=>{try{me.destroy()}catch(e){}asHost()},800+Math.random()*1500)})});
+    me.on('error',e=>{if(e.type==='peer-unavailable'){try{me.destroy()}catch(x){}asHost()}else if(!myId)bad({code:'upstream_error'})})};
+  asHost();setTimeout(()=>{if(!myId)bad({code:'upstream_error'})},12000)})}}
+/* Room service for games with their own online code: resolves to an object with join(name) (claude.ai room or PeerJS). */
+N.getLobby=function(){return (window.claude&&typeof claude.use==='function')?claude.use('room'):(location.protocol.startsWith('http')&&!window.__noPeer?peerLobby():Promise.resolve(null))};
 N.setup=function(c){cfg=c;ui();menu();
   if(window.claude&&typeof claude.use==='function')claude.use('user').then(u=>u&&u.isOwner()).then(v=>{owner=!!v},()=>{});
-  const p=(window.claude&&typeof claude.use==='function')?claude.use('room'):Promise.resolve(null);
+  const p=(window.claude&&typeof claude.use==='function')?claude.use('room'):(location.protocol.startsWith('http')&&!window.__noPeer?peerLobby():Promise.resolve(null));
   p.then(r=>{lobby=r;if(ph==='menu')menu()},()=>{});
+};
+})();
+
+/* RACE: turn any single-player game into a score race on top of NET.
+   RACE.setup({id,name,tag,max:4,unit:'points',low:false,timeLimit:0,
+     begin(info){...}   // start a fresh run now. info={mode:'solo'|'local'|'online',slot,name}
+     stop(){...}        // optional: abort the current run (menu / race over)
+     score(){...}       // needed when timeLimit>0: current score when time runs out
+     solo(){...}        // optional: what the Solo button does (default begin({mode:'solo'}))
+     soloLabel, localLabel })
+   The game calls RACE.done(score) when a run ends, and may call RACE.live(score) any time (online live board).
+   RACE.active() is true during a local or online race; RACE.mode() gives 'solo'|'local'|'online'. */
+(function(){
+const N=window.NET,esc=N.esc;let C=null,G=null,began=-1,liveT=0,liveV=null,timer=null,endAt=0,doneSent=-1;
+const $=id=>document.getElementById(id);
+function css(){const s=document.createElement('style');s.textContent=`.rc-hud{position:fixed;left:10px;top:10px;z-index:45;background:rgba(10,10,16,.78);color:#fff;border-radius:14px;padding:8px 12px;font:600 13px/1.5 Inter,system-ui,sans-serif;min-width:150px;pointer-events:none}
+.rc-hud b{font:700 14px Outfit,Inter,sans-serif;display:block;margin-bottom:2px}.rc-hud div{display:flex;gap:10px;justify-content:space-between}.rc-hud i{font-style:normal;opacity:.7}
+.rc-hud .t{font:700 18px Outfit,Inter,sans-serif;color:#ffd166}.rc-res{list-style:none;padding:0;margin:14px 0;display:grid;gap:6px}.rc-res li{display:flex;gap:10px;align-items:center;background:#f3f0e8;border-radius:10px;padding:9px 12px;font-weight:600}
+.rc-res li:first-child{background:#ffe08a}.rc-res small{margin-left:auto}`;document.head.appendChild(s)}
+const unit=()=>C.unit||'points';
+const fmt=v=>v==null?'…':(C.fmt?C.fmt(v):String(Math.round(v*100)/100));
+function rank(g){const r=g.pl.map((n,i)=>({n,i,s:g.sc[i]}));r.sort((a,b)=>a.s==null?1:b.s==null?-1:C.low?a.s-b.s:b.s-a.s);return r}
+function hud(g){let h=$('rc-hud');if(!h){h=document.createElement('div');h.id='rc-hud';h.className='rc-hud';document.body.appendChild(h)}
+  if(!g||g.mode==='solo'||g.ph==='done'){h.hidden=true;return}h.hidden=false;
+  const left=endAt?Math.max(0,Math.ceil((endAt-Date.now())/1000)):0;
+  const rows=g.pl.map((n,i)=>{if(g.mode==='online'&&N.isBot(i)&&g.sc[i]==null)return `<div><span>${esc(n)}</span><i>left</i></div>`;
+    const v=g.sc[i]!=null?fmt(g.sc[i])+' ✓':g.mode==='local'?(i===g.turn?'playing':i<g.turn?'':'waiting'):fmt(g.live[i]);return `<div><span>${esc(n)}${(g.mode==='online'?i===N.mySlot:i===g.turn)?' ◀':''}</span><i>${v}</i></div>`}).join('');
+  h.innerHTML=`<b>${g.mode==='local'?esc(g.pl[g.turn])+"'s turn":'Race · '+esc(unit())}</b>${left?`<div class="t">${Math.floor(left/60)}:${String(left%60).padStart(2,'0')}</div>`:''}${rows}`}
+function startTimer(){clearInterval(timer);endAt=0;if(!C.timeLimit)return;endAt=Date.now()+C.timeLimit*1000;timer=setInterval(()=>{hud(G);if(Date.now()>=endAt){clearInterval(timer);endAt=0;let v=0;try{v=+C.score()||0}catch(e){}RACE.done(v)}},500)}
+function run(info){N.uncover&&N.uncover();doneSent=-1;try{C.begin(info)}catch(e){console.error(e)}startTimer();hud(G)}
+function stop(){clearInterval(timer);endAt=0;if(C.stop){try{C.stop()}catch(e){}}}
+function results(g){stop();hud(null);let w=$('rc-done');if(w)w.remove();w=document.createElement('div');w.id='rc-done';w.className='nx';w.style.zIndex=61;
+  const r=rank(g);const canAgain=g.mode==='local'||N.isHost;
+  w.innerHTML=`<div class="nx-card"><h2>${esc(r[0]&&r[0].s!=null?r[0].n+' wins!':'Race over')}</h2><p class="nx-sub">${esc(C.name)} · ${C.low?'lowest':'highest'} ${esc(unit())} wins</p>
+  <ol class="rc-res">${r.map((x,k)=>`<li>${k+1}. ${esc(x.n)}<small>${x.s==null?'did not finish':fmt(x.s)+' '+esc(unit())}</small></li>`).join('')}</ol>
+  <div class="nx-col">${canAgain?'<button class="p" id="rc-again" type="button">Race again</button>':'<button disabled type="button">Waiting for the host…</button>'}<button id="rc-menu" type="button">Menu</button></div></div>`;
+  document.body.appendChild(w);if($('rc-again'))$('rc-again').onclick=()=>{w.remove();if(g.mode==='local')N.again();else{const ng=fresh(g.pl.length,g.pl);N.publish(ng,true)}};
+  $('rc-menu').onclick=()=>{w.remove();N.menu()}}
+function fresh(n,names){return{mode:'online',pl:names.slice(0,n),sc:Array(n).fill(null),live:Array(n).fill(0),ph:'play',t:Date.now()}}
+function onState(g){G=g;if(!g)return;
+  if(g.mode==='online'&&g.ph==='play'&&began!==g.t&&N.mySlot>=0){began=g.t;const w=$('rc-done');if(w)w.remove();run({mode:'online',slot:N.mySlot,name:N.name(N.mySlot)})}
+  if(g.ph==='done'){if(!$('rc-done'))results(g)}else hud(g)}
+function finish(g){if(g.mode==='online'){g.ph=g.pl.every((_,i)=>g.sc[i]!=null||N.isBot(i))?'done':'play'}}
+window.RACE={
+  setup(c){C=c;css();
+    N.setup({id:c.id,name:c.name,tag:c.tag,min:2,max:c.max||4,rate:4,local:true,localMax:c.localMax||4,
+      soloLabel:c.soloLabel||'Play solo',localLabel:c.localLabel||'Take turns · this device (2–4)',
+      onMenu(){G=null;began=-1;stop();hud(null);const w=$('rc-done');if(w)w.remove()},
+      start({players,solo,local}){const names=players.map(p=>p.n);
+        if(solo&&!local){G={mode:'solo',pl:names,sc:[null]};setTimeout(()=>{N.uncover();hud(null);if(C.solo)C.solo();else run({mode:'solo',slot:0,name:names[0]})},0);return G}
+        if(local){const g={mode:'local',pl:names,sc:Array(names.length).fill(null),live:[],turn:0,ph:'play'};setTimeout(()=>N.cover(names[0]+' goes first',()=>run({mode:'local',slot:0,name:names[0]}),'Start'),0);return g}
+        began=-1;return fresh(names.length,names)},
+      onInput(slot,d){const g=G;if(!g||g.mode!=='online'||!d)return;
+        if(d.a==='live'&&g.ph==='play'){g.live[slot]=+d.s||0;N.publish(g)}
+        if(d.a==='done'&&g.ph==='play'&&g.sc[slot]==null){g.sc[slot]=+d.s||0;finish(g);N.publish(g,true)}},
+      onState,
+      onBecomeHost(){if(G){finish(G);N.publish(G,true)}}});
+    setInterval(()=>{const g=G;if(g&&g.mode==='online'&&N.isHost&&g.ph==='play'){const was=g.ph;finish(g);if(g.ph!==was)N.publish(g,true)}},1500)},
+  done(score){const g=G;if(!g||g.mode==='solo')return;clearInterval(timer);endAt=0;
+    if(g.mode==='local'){if(g.ph!=='play'||g.sc[g.turn]!=null)return;g.sc[g.turn]=+score||0;const who=g.pl[g.turn];g.turn++;
+      if(g.turn>=g.pl.length){g.ph='done';stop();setTimeout(()=>results(g),900);return}
+      stop();const nx=g.pl[g.turn];setTimeout(()=>N.cover(nx+"'s turn",()=>run({mode:'local',slot:g.turn,name:nx}),'Start',`${who} scored ${fmt(score)} ${unit()}. Hand the device to ${nx}.`),900);hud(g);return}
+    if(doneSent===g.t)return;doneSent=g.t;N.send({a:'done',s:+score||0});stop()},
+  live(score){const g=G;if(!g||g.mode!=='online'||g.ph!=='play')return;liveV=+score||0;const t=Date.now();if(t-liveT<700)return;liveT=t;N.send({a:'live',s:liveV})},
+  active(){return !!(G&&G.mode!=='solo'&&G.ph==='play')},
+  mode(){return G?G.mode:'solo'},
+  info(){return G}
 };
 })();

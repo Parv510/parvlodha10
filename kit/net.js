@@ -5,6 +5,7 @@
    send input for a given seat with NET.send(d,slot)), cfg.localMax (2-4), cfg.onMenu(), NET.isLocal(i),
    NET.local, NET.again(), NET.cover(title,cb,btn) pass-the-device screen. RACE (below) = score race helper. */
 (function(){
+const HOME=/claude\.ai|claudeusercontent/.test(location.host)?'':'../';
 const LS=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
 const SS=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
@@ -12,7 +13,7 @@ const N=window.NET={isHost:true,online:false,mySlot:0,pl:[],state:null,esc,start
 let lastX={},cfg,lobby=null,rm=null,myPeer=null,joinT=0,lastIn={},inSeq=0,stSeq=0,lastSt=-1,hostPeer=null,ph='menu',lastNet=0,netT=null,code='',unsub=[];
 const css=`.nx *,.nx{box-sizing:border-box}.nx input{max-width:100%;letter-spacing:normal}.nx button{text-transform:none;letter-spacing:normal}
 .nx{position:fixed;inset:0;z-index:50;display:grid;place-items:center;background:rgba(8,8,14,.72);backdrop-filter:blur(6px);padding:16px;font:16px/1.5 Inter,system-ui,sans-serif;color:#15161b}
-.nx[hidden]{display:none}.nx-card{background:#fffdf8;border-radius:22px;padding:26px;width:min(440px,100%);box-shadow:0 30px 70px rgba(0,0,0,.45);max-height:92vh;overflow:auto}
+.nx[hidden]{display:none}.nx-home{display:inline-flex;align-items:center;gap:6px;font:600 14px system-ui,sans-serif;color:#5b5470;text-decoration:none;margin:-6px 0 10px;padding:6px 0}.nx-home::before{content:"";width:8px;height:8px;border-left:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg)}.nx-home:hover{color:#1e1a3c}.nx-card{background:#fffdf8;border-radius:22px;padding:26px;width:min(440px,100%);box-shadow:0 30px 70px rgba(0,0,0,.45);max-height:92vh;overflow:auto}
 .nx h2{font:700 32px/1.05 Outfit,system-ui,sans-serif;margin:0 0 4px}.nx-sub{margin:0 0 18px;color:#5b5d66;font-size:15px}
 .nx label{display:block;font-size:14px;font-weight:500;margin-bottom:12px}.nx input{display:block;width:100%;margin-top:4px;font:16px Inter,sans-serif;padding:11px 13px;border:1.5px solid #d9d5ca;border-radius:12px;background:#fff;color:#15161b;min-height:44px}
 .nx button{font:600 16px Inter,sans-serif;min-height:46px;border:0;border-radius:12px;padding:0 18px;cursor:pointer;background:#ece8de;color:#15161b}
@@ -33,7 +34,7 @@ function ui(){
   const st=document.createElement('style');st.textContent=css;document.head.appendChild(st);
   const d=document.createElement('div');d.className='nx';d.id='nx';document.body.appendChild(d);
   const h=document.createElement('div');h.className='nx-hud';h.id='nxh';h.hidden=true;
-  h.innerHTML='<span id="nxh-t"></span><button id="nxh-m" type="button">Menu</button>';document.body.appendChild(h);
+  h.innerHTML='<span id="nxh-t"></span><button id="nxh-m" type="button">Menu</button>';document.body.appendChild(h);if(cfg.hudStyle)Object.assign(h.style,cfg.hudStyle);
   $('nxh-m').onclick=()=>{ if(N.online&&N.started){ if(!confirmBox())return; } leave(); menu(); };
 }
 function confirmBox(){return true}
@@ -41,7 +42,7 @@ function name(){return ($('nx-name')&&$('nx-name').value.trim().slice(0,14))||LS
 function menu(){
   ph='menu';N.started=false;N.local=false;if(cfg.onMenu){try{cfg.onMenu()}catch(e){console.warn(e)}}$('nxh').hidden=true;const d=$('nx');d.hidden=false;
   const can=!!lobby;
-  d.innerHTML=`<div class="nx-card"><h2>${esc(cfg.name)}</h2><p class="nx-sub">${esc(cfg.tag)}</p>
+  d.innerHTML=`<div class="nx-card">${HOME?`<a class="nx-home" href="${HOME}">All games</a>`:''}<h2>${esc(cfg.name)}</h2><p class="nx-sub">${esc(cfg.tag)}</p>
   <label>Your name<input id="nx-name" maxlength="14" autocomplete="off"></label>
   <div class="nx-col">${cfg.solo!==false?`<button id="nx-solo" type="button">${esc(cfg.soloLabel||'Play vs computer')}</button>`:''}
   ${cfg.local?`<button id="nx-local" type="button">${esc(cfg.localLabel||'2 players · this device')}</button>`:''}
@@ -114,7 +115,6 @@ function onPeers(ch){
       else if(N.started&&st.ph==='lobby'){N.started=false;}
     }
   }
-  if(cfg.onSide&&N.started)ps.forEach(p=>{if(p.sameTab)return;const x=p.presence.x;if(x&&x!==lastX[p.peer]){lastX[p.peer]=x;const sl=N.pl.findIndex(s=>s.p===p.peer);cfg.onSide(sl,x)}});
   if(cfg.onSide&&N.started)ps.forEach(p=>{if(p.sameTab)return;const x=p.presence.x;if(x&&x!==lastX[p.peer]){lastX[p.peer]=x;const sl=N.pl.findIndex(s=>s.p===p.peer);cfg.onSide(sl,x)}});
   if(!N.started&&ph==='room')roomView();
   if(N.started)hud();
@@ -196,7 +196,7 @@ function runCheat(k){if(N.online&&!N.isHost){ctoast('Cheats work when you host t
 addEventListener('keydown',e=>{if(!allowed()||e.key.length!==1)return;const tg=e.target&&e.target.tagName;if(tg==='INPUT'||tg==='TEXTAREA')return;kb=(kb+e.key.toLowerCase()).slice(-16);
   if(kb.endsWith('parvcheat')){kb='';gate(()=>ctoast('Cheat codes:\n'+Object.keys(CH).map(k=>k+' — '+CH[k][0]).join('\n')));return}
   for(const k in CH){if(kb.endsWith(k)){kb='';gate(()=>runCheat(k));return}}},true);
-let tapN=0,tapT=0;addEventListener('pointerdown',e=>{if(!allowed())return;if(e.clientX>innerWidth-60&&e.clientY>innerHeight-60){const t=Date.now();tapN=t-tapT<500?tapN+1:1;tapT=t;if(tapN>=5){tapN=0;gate(cmenu)}}});
+let tapN=0,tapT=0;addEventListener('pointerdown',e=>{if(!allowed())return;if(e.target&&e.target.closest&&e.target.closest('button,a,input,select,textarea,[role=button]'))return;if(e.clientX>innerWidth-60&&e.clientY>innerHeight-60){const t=Date.now();tapN=t-tapT<500?tapN+1:1;tapT=t;if(tapN>=5){tapN=0;gate(cmenu)}}});
 function cmenu(){let m=$('nx-cm');if(m){m.remove();return}m=document.createElement('div');m.id='nx-cm';m.style.cssText='position:fixed;right:10px;bottom:70px;z-index:99;background:#111;border:2px solid #ffd60a;border-radius:14px;padding:10px;display:grid;gap:6px';
   Object.keys(CH).forEach(k=>{const b=document.createElement('button');b.textContent=CH[k][0];b.style.cssText='min-height:40px;border:0;border-radius:10px;background:#ffd60a;color:#111;font:700 14px Inter;padding:0 12px';b.onclick=()=>runCheat(k);m.appendChild(b)});document.body.appendChild(m)}
 
@@ -209,10 +209,10 @@ function mkLobby(){return{join:name=>new Promise((ok,bad)=>{const hid='parvarcad
     presence(patch){const p=Object.assign({},pres[myId]||{});for(const k in patch){if(patch[k]===null)delete p[k];else p[k]=patch[k]}pres[myId]=p;fire();
       if(isHost)bcast();else if(hostConn&&hostConn.open){try{hostConn.send(JSON.stringify({t:'me',p}))}catch(e){}}return Promise.resolve()},
     leave(){dead=true;try{me&&me.destroy()}catch(e){}return Promise.resolve()}};
-  const asHost=()=>{me=new Peer(hid,window.__peerOpts||{});me.on('open',id=>{myId=id;isHost=true;pres[myId]=pres[myId]||{};fire();ok(R)});
+  const asHost=()=>{me=new Peer(hid,window.__peerOpts||{});me.on('open',id=>{const mine=pres[myId];myId=id;isHost=true;pres={};pres[myId]=mine||{};fire();ok(R)});
     me.on('connection',c=>{c.on('data',d=>{let m;try{m=JSON.parse(d)}catch(e){return}if(m.t==='me'&&m.p&&typeof m.p==='object'){pres[c.peer]=m.p;fire();bcast()}});c.on('open',()=>{conns.set(c.peer,c);bcast()});c.on('close',()=>{conns.delete(c.peer);delete pres[c.peer];fire();bcast()})});
     me.on('error',e=>{if(e.type==='unavailable-id'){try{me.destroy()}catch(x){}asGuest()}else if(!myId)bad({code:'upstream_error'})})};
-  const asGuest=()=>{me=new Peer(window.__peerOpts||{});me.on('open',id=>{myId=id;pres[myId]=pres[myId]||{};hostConn=me.connect(hid,{reliable:true});
+  const asGuest=()=>{me=new Peer(window.__peerOpts||{});me.on('open',id=>{const mine=pres[myId];myId=id;pres={};pres[myId]=mine||{};hostConn=me.connect(hid,{reliable:true});
       hostConn.on('open',()=>{fire();try{hostConn.send(JSON.stringify({t:'me',p:pres[myId]}))}catch(e){}ok(R)});
       hostConn.on('data',d=>{let m;try{m=JSON.parse(d)}catch(e){return}if(m.t==='all'&&m.p){const mine=pres[myId];pres=m.p;pres[myId]=mine;fire()}});
       hostConn.on('close',()=>{pres={[myId]:pres[myId]};fire();if(!dead)setTimeout(()=>{try{me.destroy()}catch(e){}asHost()},800+Math.random()*1500)})});
@@ -221,6 +221,7 @@ function mkLobby(){return{join:name=>new Promise((ok,bad)=>{const hid='parvarcad
 /* Room service for games with their own online code: resolves to an object with join(name) (claude.ai room or PeerJS). */
 N.getLobby=function(){return (window.claude&&typeof claude.use==='function')?claude.use('room'):(location.protocol.startsWith('http')&&!window.__noPeer?peerLobby():Promise.resolve(null))};
 N.setup=function(c){cfg=c;ui();menu();
+  if(/[?&]preview\b/.test(location.search)){const st=document.createElement('style');st.textContent='#nx,#nxh,.nx-hud{display:none!important}';document.head.appendChild(st);if(cfg.solo!==false)setTimeout(solo,60)}
   if(window.claude&&typeof claude.use==='function')claude.use('user').then(u=>u&&u.isOwner()).then(v=>{owner=!!v},()=>{});
   const p=(window.claude&&typeof claude.use==='function')?claude.use('room'):(location.protocol.startsWith('http')&&!window.__noPeer?peerLobby():Promise.resolve(null));
   p.then(r=>{lobby=r;if(ph==='menu')menu()},()=>{});

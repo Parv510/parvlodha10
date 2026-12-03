@@ -42,16 +42,24 @@ html,body{margin:0;height:100%;background:#0a0503;color:#fff;font:16px/1.4 Inter
 .pad button{border-radius:14px;border:0;background:rgba(255,255,255,.16);color:#fff;font:700 18px Teko;touch-action:none;min-height:56px}
 .pad .bt button{border-radius:50%;height:64px}.pad button:active{background:rgba(255,183,3,.5)}
 @media(pointer:coarse){.pad{display:flex}.hud{padding-right:120px}}
+.pad.p2{display:none!important}
+@media(pointer:coarse){body.loc .pad{right:50%;padding:0 6px}body.loc .pad.p2{display:flex!important;left:50%;right:0;flex-direction:row-reverse}body.loc .dp{grid-template-columns:repeat(3,42px);grid-template-rows:repeat(3,42px);gap:3px}body.loc .bt{grid-template-columns:repeat(2,48px);gap:5px}body.loc .pad .bt button{height:48px}body.loc .pad button{min-height:42px;font-size:15px}}
+#nxt{position:fixed;top:74px;left:0;right:0;text-align:center;font:600 20px Teko,sans-serif;letter-spacing:.06em;color:#ffd166;text-shadow:0 2px 0 #000;pointer-events:none;z-index:6}
+.lcard{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:6px 0 10px;text-align:left;font-size:14px;color:#f3e3d3}.lcard[hidden],.lch[hidden]{display:none}
+.lcard>div{background:rgba(0,0,0,.45);border:1px solid #5a2a14;border-radius:12px;padding:10px 12px}.lcard b{display:block;font:700 22px/1.1 Teko,sans-serif;color:#ffb703;letter-spacing:.05em}.lcard small{color:#c9b29d}
+.lch{position:fixed;left:10px;right:10px;bottom:62px;display:flex;justify-content:space-between;gap:10px;pointer-events:none;z-index:7;font:600 14px Inter}.lch span{background:rgba(0,0,0,.65);border-radius:10px;padding:6px 10px}
 </style></head><body>
 <canvas id="gl"></canvas>
 <div class="hud"><div class="pl"><div class="nm"><span id="n0">P1</span><span class="wins" id="w0"></span></div><div class="hp" id="h0"><b></b><i></i></div><div class="rage" id="r0"></div></div>
 <div id="tm">60</div>
 <div class="pl r"><div class="nm"><span class="wins" id="w1"></span><span id="n1">P2</span></div><div class="hp" id="h1"><b></b><i></i></div><div class="rage" id="r1"></div></div></div>
-<div class="big" id="big"></div><div class="sub" id="sub"></div>
+<div id="nxt"></div><div class="big" id="big"></div><div class="sub" id="sub"></div>
+<div class="lch" id="lch" hidden><span>P1: A D move · S crouch · W/E sidestep · R T F G attack · V throw · B rage</span><span>P2: ← → move · ↓ crouch · ↑ / sidestep · U I J K attack · O throw · L rage</span></div>
 <div class="combo" id="c0"></div><div class="combo" id="c1"></div><div class="ch" id="ch"></div>
 <div class="bot"><button type="button" id="mlb">Move list</button></div>
-<div class="ml" id="ml" hidden><div class="mlc"><h2>MOVE LIST</h2><p>Keys: move <span class="k">A</span><span class="k">D</span> · crouch <span class="k">S</span> · sidestep <span class="k">W</span>/<span class="k">Q</span> in, <span class="k">E</span> out · buttons <span class="k">U</span>=1 left punch, <span class="k">I</span>=2 right punch, <span class="k">J</span>=3 left kick, <span class="k">K</span>=4 right kick · <span class="k">L</span> rage art. Hold back to block high and mid; crouch to block lows and duck highs. "f" means toward your opponent, "b" away, "d" down.</p><table id="mlt"></table><button type="button" id="mlx">Back to the fight</button></div></div>
-<div class="pickw" id="pickw" hidden><div class="pk"><h2>CHOOSE YOUR FIGHTER</h2><div class="chars" id="chars"></div><p id="pkst"></p></div></div>
+<div class="ml" id="ml" hidden><div class="mlc"><h2>MOVE LIST</h2><p>Keys: move <span class="k">A</span><span class="k">D</span> · crouch <span class="k">S</span> · sidestep <span class="k">W</span>/<span class="k">Q</span> in, <span class="k">E</span> out · buttons <span class="k">U</span>=1 left punch, <span class="k">I</span>=2 right punch, <span class="k">J</span>=3 left kick, <span class="k">K</span>=4 right kick · <span class="k">L</span> rage art. Hold back to block high and mid; crouch to block lows and duck highs. "f" means toward your opponent, "b" away, "d" down.</p><p><b>Same device:</b> Player 1 (left side) <span class="k">A</span><span class="k">D</span> move · <span class="k">S</span> crouch · <span class="k">W</span>/<span class="k">Q</span> in, <span class="k">E</span> out · <span class="k">R</span>=1 <span class="k">T</span>=2 <span class="k">F</span>=3 <span class="k">G</span>=4 · <span class="k">V</span> throw · <span class="k">B</span> rage. Player 2 (right side) <span class="k">←</span><span class="k">→</span> move · <span class="k">↓</span> crouch · <span class="k">↑</span> in, <span class="k">/</span> or Right Shift out · <span class="k">U</span>=1 <span class="k">I</span>=2 <span class="k">J</span>=3 <span class="k">K</span>=4 · <span class="k">O</span> throw · <span class="k">L</span> rage (numpad 4 5 1 2 = 1 2 3 4, 6 throw, 3 rage, 0 out). On touch screens each player gets their own pad. <b>3–4 players online:</b> winner stays on, everyone else watches and queues.</p><table id="mlt"></table><button type="button" id="mlx">Back to the fight</button></div></div>
+<div class="pickw" id="pickw" hidden><div class="pk"><h2>CHOOSE YOUR FIGHTER</h2><div class="chars" id="chars"></div><p id="pkst"></p>
+<div class="lcard" id="lcard" hidden><div><b>PLAYER 1 · LEFT</b>A / D move · S crouch · W sidestep in · E out<br>R T F G = buttons 1 2 3 4<br>V throw · B rage art</div><div><b>PLAYER 2 · RIGHT</b>← / → move · ↓ crouch · ↑ sidestep in · / out<br>U I J K = buttons 1 2 3 4<br>O throw · L rage art<br><small>Numpad: 4 5 1 2 = 1 2 3 4 · 6 throw · 3 rage</small></div></div><p id="lnote" hidden>Player 1 picks first, then Player 2. On a phone or tablet, Player 1 uses the left pad and Player 2 the right pad.</p></div></div>
 <div class="pad"><div class="dp"><span></span><button data-k="q">SS</button><span></span><button data-k="l">◀</button><button data-k="d">▼</button><button data-k="r">▶</button><span></span><button data-k="e">SS</button><span></span></div>
 <div class="bt"><button data-k="1">1</button><button data-k="2">2</button><button data-k="3">3</button><button data-k="4">4</button><button data-k="t" style="border-radius:14px;height:44px">THROW</button><button data-k="x" style="border-radius:14px;height:44px;background:rgba(224,30,55,.5)">RAGE</button></div></div>
 <script src="../kit/net.js"></script>
@@ -122,13 +130,33 @@ const M={
  rage:{s:12,a:6,r:30,d:42,lv:'m',rg:1.4,hs:40,bs:20,kb:.9,kd:1,hm:1,k:[[0,{root:[-.2,-.05,.3,0],sp:[.5,-.8,0],uaR:[-.5,0,-.6],faR:[-1.8,0,0],uaL:[-.5,0,.6],faL:[-1.8,0,0]}],[10,{root:[-.15,0,.2,0],sp:[.3,.5,0]}],[13,rage1],[19,rage1],[48,{}]],n:'Rage Art (when health is low, once per round)',cmd:'L  /  1+2+3+4'}};
 const MLIST=['jab','jab2','onetwo','hook','combo3','cross','upper','elbow','fk','kcombo','rh','rh2','knee','bk','bjab','lowk','sweep','throw','rage'];
 // ---------- game state (host) ----------
-let G=null,inp=[{h:''},{h:''}],cnt=[{},{}],buf=[[],[]],frame=0;
-function start({players,solo}){const pl=players.slice(0,2);if(solo)pl.push({n:'CPU',bot:1});return{ph:'pick',ch:[-1,-1],f:[],rd:1,wins:[0,0],t:60*60,msg:'',fx:[],cb:[0,0],cht:0,__pl:pl}}
-function fresh(g){g.f=[0,1].map(i=>{const c=CH[g.ch[i]];return{x:i?1.6:-1.6,z:0,y:0,vy:0,ry:i?-Math.PI/2:Math.PI/2,hp:c.hp,mx:c.hp,st:'idle',m:'',mf:0,hs:0,nx:'',walk:0,rage:0,hit:0,cmb:0,pose:''}});g.ph='ready';g.pt=0;g.t=60*60;g.cb=[0,0];g.fx=[];g.slow=0;cnt=[{},{}];buf=[[],[]]}
-function act(slot,d){const g=G;if(!g||!d||slot>1)return;
-  if(d.a==='pick'&&g.ph==='pick'){const c=d.c|0;if(c>=0&&c<CH.length){g.ch[slot]=c;if(g.ch.every(x=>x>=0))fresh(g);NET.publish(g,true)}return}
-  if(d.a==='again'){if(g.ph==='over')NET.backToRoom();return}
-  if(d.h!=null){inp[slot].h=String(d.h).slice(0,6);const c=cnt[slot];['1','2','3','4','q','e','x','t'].forEach(k=>{const v=+d['b'+k]||0;if(v>(c[k]||0)){c[k]=v;buf[slot].push({k,f:frame,h:inp[slot].h})}})}}
+// seats vs fighters: g.q = queue of seats (winner stays on), g.fs = [seat of fighter 0, seat of fighter 1], g.cs = character per seat.
+// cnt (button counters) is per seat and only reset when a new game starts (clients reset theirs when g.gid changes).
+let G=null,inp=[{h:''},{h:''}],cnt={},buf=[[],[]],frame=0;
+const BK=['1','2','3','4','q','e','x','t'];
+function start({players,solo,local}){const pl=players.slice(0,4);if(solo&&!local)pl.push({n:'CPU',bot:1});cnt={};const q=pl.map((_,i)=>i);
+  return{ph:'pick',ch:[-1,-1],cs:pl.map(()=>-1),q,fs:[q[0],q[1]],mq:pl.length>2?1:0,gid:Math.random()*1e9|0,f:[],rd:1,wins:[0,0],t:60*60,msg:'',fx:[],cb:[0,0],cht:0,__pl:pl}}
+function fresh(g){g.f=[0,1].map(i=>{const c=CH[g.ch[i]];return{x:i?1.6:-1.6,z:0,y:0,vy:0,ry:i?-Math.PI/2:Math.PI/2,hp:c.hp,mx:c.hp,st:'idle',m:'',mf:0,hs:0,nx:'',walk:0,rage:0,hit:0,cmb:0,pose:''}});g.ph='ready';g.pt=0;g.t=60*60;g.cb=[0,0];g.fx=[];g.slow=0;buf=[[],[]]}
+const nm=i=>NET.name(G&&G.fs?G.fs[i]:i);
+function pickDone(g){const a=g.cs[g.fs[0]],b=g.cs[g.fs[1]];if(a>=0&&b>=0){g.ch=[a,b];fresh(g)}}
+// winner w stays (becomes fighter 0), loser l goes to the back; disconnected seats drop out while 2+ remain
+function rotate(g,w,l){const on=s=>!NET.isBot(s);let q=[w,...g.q.filter(x=>x!==w&&x!==l),l];const k=q.filter(on);if(k.length>=2)q=k;g.q=q;g.fs=[q[0],q[1]];
+  if(g.ph==='pick'){pickDone(g);return}
+  g.fs.forEach(s=>{if(!(g.cs[s]>=0))g.cs[s]=Math.random()*CH.length|0});g.ch=[g.cs[g.fs[0]],g.cs[g.fs[1]]];g.wins=[0,0];g.rd=1;inp=[{h:''},{h:''}];bt=[{t:0,plan:null},{t:0,plan:null}];fresh(g)}
+function nextMatch(g){const w=g.wins[1]>=2?1:0;rotate(g,g.fs[w],g.fs[1-w])}
+function act(slot,d){const g=G;if(!g||!d||slot<0||slot>=g.cs.length)return;
+  if(d.a==='pick'){const c=d.c|0;if(c>=0&&c<CH.length&&(g.ph==='pick'||!g.fs.includes(slot))){g.cs[slot]=c;if(g.ph==='pick')pickDone(g);NET.publish(g,true)}return}
+  if(d.a==='again'){if(g.ph==='over'){if(g.mq)nextMatch(g);else if(NET.local)NET.again();else NET.backToRoom()}return}
+  if(d.h!=null){const c=cnt[slot]||(cnt[slot]={}),fi=g.fs.indexOf(slot);
+    if(fi<0){BK.forEach(k=>{c[k]=Math.max(c[k]||0,+d['b'+k]||0)});return} // watching: just track counters
+    inp[fi].h=String(d.h).slice(0,6);BK.forEach(k=>{const v=+d['b'+k]||0;if(v>(c[k]||0)){c[k]=v;buf[fi].push({k,f:frame,h:inp[fi].h})}})}}
+// host: keep the winner-stays-on queue in sync with who is still connected
+setInterval(()=>{const g=G;if(!g||!g.mq||!g.q||!NET.isHost||!NET.online)return;const on=s=>!NET.isBot(s);let ch=false;
+  for(let s=0;s<g.cs.length;s++)if(on(s)&&!g.q.includes(s)){g.q.push(s);ch=true}
+  if(g.q.filter(on).length>=2){const gone=g.fs.find(s=>!on(s));
+    if(gone!=null){rotate(g,g.fs[0]===gone?g.fs[1]:g.fs[0],gone);ch=true}
+    else if(g.q.some(s=>!on(s))){g.q=g.q.filter(on);ch=true}}
+  if(ch)NET.publish(g,true)},500);
 const held=(i,k)=>(inp[i].h||'').includes(k);
 function fwdKey(i){return i===0?'r':'l'}function backKey(i){return i===0?'l':'r'}
 function dirOf(i,h){if(h.includes('d'))return'd';if(h.includes(fwdKey(i)))return'f';if(h.includes(backKey(i)))return'b';return''}
@@ -140,7 +168,7 @@ function resolveInput(g,i){const f=g.f[i];const b=buf[i];if(!b.length)return;
   const keys=b.filter(e=>frame-e.f<=5).map(e=>e.k);const e0=ready[0];const dir=dirOf(i,e0.h);
   let mv=null,used=[e0];
   const has=k=>keys.includes(k);
-  if(e0.k==='x'||(has('1')&&has('2')&&has('3')&&has('4'))){if((f.hp/f.mx<.3||(window.__rage&&i===NET.mySlot))&&!f.rage){mv='rage';f.rage=1}used=b.slice()}
+  if(e0.k==='x'||(has('1')&&has('2')&&has('3')&&has('4'))){if((f.hp/f.mx<.3||(window.__rage&&g.fs[i]===NET.mySlot))&&!f.rage){mv='rage';f.rage=1}used=b.slice()}
   else if(e0.k==='t'||((e0.k==='1'||e0.k==='2')&&has('1')&&has('2'))){mv='throw';used=b.filter(e=>e.k==='1'||e.k==='2'||e.k==='t')}
   else if(e0.k==='q'||e0.k==='e'){if(free(f)){f.st='ss';f.ssd=e0.k==='q'?1:-1;f.mf=0}buf[i]=b.filter(x=>x!==e0);return}
   else{const k=e0.k;
@@ -153,11 +181,12 @@ function resolveInput(g,i){const f=g.f[i];const b=buf[i];if(!b.length)return;
   if(buf[i].length>6)buf[i]=buf[i].slice(-6)}
 // ---------- simulation ----------
 function step(g){frame++;
+  if(g.ph==='over'){if(g.mq&&++g.pt>240)nextMatch(g);return}
   if(g.ph==='ready'){g.pt++;if(g.pt>110){g.ph='fight';g.pt=0}g.f.forEach((f,i)=>{f.ry=face(g,i)});return}
-  if(g.ph==='ko'){g.pt++;g.f.forEach(phys);if(g.pt>200){if(g.wins[0]>=2||g.wins[1]>=2)g.ph='over';else{g.rd++;fresh(g)}}return}
+  if(g.ph==='ko'){g.pt++;g.f.forEach(phys);if(g.pt>200){if(g.wins[0]>=2||g.wins[1]>=2){g.ph='over';g.pt=0}else{g.rd++;fresh(g)}}return}
   if(g.ph!=='fight')return;
   if(g.slow>0){g.slow--;if(g.slow%3)return}
-  g.t--;[0,1].forEach(i=>{if(NET.isBot(i))bot(g,i)});
+  g.t--;[0,1].forEach(i=>{if(NET.isBot(g.fs[i]))bot(g,i)});
   [0,1].forEach(i=>resolveInput(g,i));
   g.f.forEach((f,i)=>{const o=g.f[1-i],c=CH[g.ch[i]];f.hit>0&&f.hit--;
     if(f.st==='idle'||f.st==='walk'||f.st==='crouch'||f.st==='block'||f.st==='cblock'){
@@ -186,12 +215,12 @@ function step(g){frame++;
   if(a.hp<=0||b.hp<=0||g.t<=0){let w=a.hp/a.mx===b.hp/b.mx?-1:(a.hp/a.mx>b.hp/b.mx?0:1);if(w>=0){g.wins[w]++;const l=g.f[1-w];if(l.hp<=0&&l.st!=='air'){l.st='ko';l.mf=0}g.f[w].st='win';g.msg=g.t<=0?'TIME':'K.O.'}else g.msg='DRAW';g.ph='ko';g.pt=0;g.slow=0}}
 function lerpAng(a,b,t){let d=b-a;while(d>Math.PI)d-=Math.PI*2;while(d<-Math.PI)d+=Math.PI*2;return a+d*t}
 function phys(f){if(f.st==='air'){f.y+=f.vy;f.vy-=.0105;f.x+=f.kx;f.z+=f.kz;if(f.y<=0){f.y=0;f.st=f.hp<=0?'ko':'down';f.mf=0}}if(f.st==='ko'||f.st==='win')f.mf++}
-function tryHit(g,i){const f=g.f[i],o=g.f[1-i],m=M[f.m],c=CH[g.ch[i]];if(window.__god&&(1-i)===NET.mySlot)return;const dx=o.x-f.x,dz=o.z-f.z,d=Math.hypot(dx,dz);
+function tryHit(g,i){const f=g.f[i],o=g.f[1-i],m=M[f.m],c=CH[g.ch[i]];if(window.__god&&g.fs[1-i]===NET.mySlot)return;const dx=o.x-f.x,dz=o.z-f.z,d=Math.hypot(dx,dz);
   const rg=m.rg*(c.kick&&'fk rh rh2 kcombo combo3 sweep lowk bk'.includes(f.m)?c.kick:1)*(c.sc);
   if(d>rg+.3)return;let ang=Math.abs(lerpAng(0,Math.atan2(dx,dz)-f.ry,1));if(ang>(m.hm?1.6:.55))return;
   if(o.st==='down'||o.st==='getup'||o.st==='thrown'||o.st==='ko')return;
   const crouching=o.st==='crouch'||o.st==='cblock'||(o.st==='move'&&'sweep lowk bjab'.includes(o.m));
-  if(m.lv==='t'){if(crouching||o.st==='air'||o.st==='hit')return;f.hitDone=1;f.st='throwing';f.mf=0;o.st='thrown';o.mf=0;o.hp=Math.max(0,o.hp-m.d*c.pw);o.ry=f.ry+Math.PI;g.fx.push({x:o.x,y:1.2,z:o.z,l:20,t:'h'});g.cht=60;g.chs=NET.name(i)+' — THROW!';g.shake=4;return}
+  if(m.lv==='t'){if(crouching||o.st==='air'||o.st==='hit')return;f.hitDone=1;f.st='throwing';f.mf=0;o.st='thrown';o.mf=0;o.hp=Math.max(0,o.hp-m.d*c.pw);o.ry=f.ry+Math.PI;g.fx.push({x:o.x,y:1.2,z:o.z,l:20,t:'h'});g.cht=60;g.chs=NET.name(g.fs[i])+' — THROW!';g.shake=4;return}
   if(m.lv==='h'&&crouching&&o.st!=='air')return;
   const blocking=(o.st==='block'&&m.lv!=='l')||(o.st==='cblock'&&m.lv==='l');
   f.hitDone=1;const nx=dx/(d||1),nz=dz/(d||1);
@@ -232,7 +261,7 @@ function bot(g,i){const f=g.f[i],o=g.f[1-i],B=bt[i];const d=Math.hypot(o.x-f.x,o
   if(B.next&&--B.nt<=0){press(i,B.next);B.next=null}
   inp[i].h=h}
 window.__dbg=()=>JSON.stringify({buf,cnt,frame,inp});
-let acc=0,lastS=performance.now();setInterval(()=>{const now=performance.now();acc+=now-lastS;lastS=now;if(acc>250)acc=250;if(!(G&&NET.isHost&&G.ph!=='pick'&&G.ph!=='over')){acc=0;return}let n=0;while(acc>=16.667&&n<15){step(G);acc-=16.667;n++}if(n)NET.publish(G)},8);
+let acc=0,lastS=performance.now();setInterval(()=>{const now=performance.now();acc+=now-lastS;lastS=now;if(acc>250)acc=250;if(!(G&&NET.isHost&&G.ph!=='pick'&&(G.ph!=='over'||G.mq))){acc=0;return}let n=0;while(acc>=16.667&&n<15){step(G);acc-=16.667;n++}if(n)NET.publish(G)},8);
 // ---------- three.js scene ----------
 const cvs=document.getElementById('gl');let R3=null;
 function init3(){if(!window.THREE){return}
@@ -355,30 +384,51 @@ requestAnimationFrame(render);
 // ---------- HUD ----------
 const $=id=>document.getElementById(id);let lastCh='';
 function hud(g){[0,1].forEach(i=>{const f=g.f[i];const v=Math.max(0,f.hp/f.mx)*100;const h=$('h'+i);h.querySelector('i').style.width=v+'%';h.querySelector('b').style.width=v+'%';h.classList.toggle('low',v<30);
-    $('n'+i).textContent=NET.name(i)+' · '+CH[g.ch[i]].n;$('w'+i).innerHTML='<span'+(g.wins[i]>0?' class="on"':'')+'></span><span'+(g.wins[i]>1?' class="on"':'')+'></span>';
-    $('r'+i).textContent=v<30&&!f.rage&&g.ph==='fight'?'RAGE — press L':'';
+    $('n'+i).textContent=nm(i)+' · '+CH[g.ch[i]].n;$('w'+i).innerHTML='<span'+(g.wins[i]>0?' class="on"':'')+'></span><span'+(g.wins[i]>1?' class="on"':'')+'></span>';
+    $('r'+i).textContent=v<30&&!f.rage&&g.ph==='fight'?'RAGE — press '+(NET.local&&!i?'B':'L'):'';
     const cs=g.cbShow&&g.cbShow[i]&&g.cbT>0;$('c'+i).innerHTML=cs?g.cbShow[i]+' HITS<small>COMBO!</small>':'';});
   $('tm').textContent=Math.max(0,Math.ceil(g.t/60));
-  let big='',sub='';if(g.ph==='ready')big=g.pt<70?'ROUND '+g.rd:'FIGHT!';if(g.ph==='ko')big=g.msg;if(g.ph==='over'){const w=g.wins[0]>=2?0:1;big=NET.name(w)+' WINS';sub=!NET.online||NET.isHost?'Press Enter or tap to play again':'Waiting for the host'}
-  $('big').textContent=big;$('sub').textContent=sub;const ch=g.cht>0?g.chs:'';if(ch!==lastCh){lastCh=ch;$('ch').textContent=ch;$('ch').style.left=ch?'50%':'';$('ch').style.transform='translateX(-50%)'}}
+  let big='',sub='';if(g.ph==='ready')big=g.pt<70?'ROUND '+g.rd:'FIGHT!';if(g.ph==='ko')big=g.msg;if(g.ph==='over'){const w=g.wins[0]>=2?0:1;big=nm(w)+' WINS';if(g.mq){const nx=g.q.find(s=>!g.fs.includes(s));sub='Winner stays on · next: '+nm(w)+' vs '+(nx!=null?NET.name(nx):nm(1-w))+' in '+Math.max(0,Math.ceil((240-g.pt)/60))+'s · Enter to start now'}else sub=!NET.online||NET.isHost?'Press Enter or tap to play again':'Waiting for the host'}
+  $('big').textContent=big;$('sub').textContent=sub;nextUp(g);$('lch').hidden=!(NET.local&&g.rd===1&&(g.ph==='ready'||(g.ph==='fight'&&g.t>55*60)));const ch=g.cht>0?g.chs:'';if(ch!==lastCh){lastCh=ch;$('ch').textContent=ch;$('ch').style.left=ch?'50%':'';$('ch').style.transform='translateX(-50%)'}}
+function nextUp(g){let t='';if(g.mq&&g.q&&g.q.length>2){const w=g.q.filter(s=>!g.fs.includes(s)),me=NET.mySlot,k=w.indexOf(me);t='Next up: '+NET.name(w[0])+(k===0?' (you)':k>0?' · you are #'+(k+1)+' in line':'')}const e=$('nxt');if(e.textContent!==t)e.textContent=t}
 // ---------- input ----------
-const H=new Set(),C={};let last='';
+// one input record per local player: [0] = you (or Player 1 on a shared device), [1] = Player 2 on a shared device
+const IN=[0,1].map(()=>({H:new Set(),C:{},last:''}));let lastGid=null;
 const KM={a:'l',arrowleft:'l',d:'r',arrowright:'r',s:'d',arrowdown:'d',w:'q',arrowup:'q',q:'q',e:'e',u:'1',i:'2',j:'3',k:'4',l:'x',t:'t'};
-function snd(){const h=[...H].filter(k=>'lrd'.includes(k)).sort().join('');const o={h};for(const k of['1','2','3','4','q','e','x','t'])o['b'+k]=C[k]||0;const m=JSON.stringify(o);if(m!==last){last=m;NET.send(o)}}
-function down(k){if('1234qext'.includes(k)&&!H.has(k))C[k]=(C[k]||0)+1;H.add(k);snd()}
-function up(k){H.delete(k);snd()}
-addEventListener('keydown',e=>{if(!$('ml').hidden)return;if(e.key==='Enter'&&G&&G.ph==='over'){NET.send({a:'again'});return}const k=KM[e.key.toLowerCase()];if(k){e.preventDefault();if(!e.repeat)down(k)}});
-addEventListener('keyup',e=>{const k=KM[e.key.toLowerCase()];if(k)up(k)});
-addEventListener('blur',()=>{H.clear();snd()});
-document.querySelectorAll('.pad button').forEach(b=>{b.addEventListener('pointerdown',e=>{e.preventDefault();down(b.dataset.k)});['pointerup','pointercancel','pointerleave'].forEach(t=>b.addEventListener(t,()=>up(b.dataset.k)))});
+// same-device keys by physical key code: value = player digit + action
+const LK={KeyA:'0l',KeyD:'0r',KeyS:'0d',KeyW:'0q',KeyQ:'0q',KeyE:'0e',KeyR:'01',KeyT:'02',KeyF:'03',KeyG:'04',KeyV:'0t',KeyB:'0x',
+  ArrowLeft:'1l',ArrowRight:'1r',ArrowDown:'1d',ArrowUp:'1q',Slash:'1e',ShiftRight:'1e',Numpad0:'1e',KeyU:'11',KeyI:'12',KeyJ:'13',KeyK:'14',KeyO:'1t',KeyL:'1x',
+  Numpad4:'11',Numpad5:'12',Numpad1:'13',Numpad2:'14',Numpad6:'1t',Numpad3:'1x'};
+function snd(p){if(p&&!NET.local)return;const s=IN[p];const h=[...s.H].filter(k=>'lrd'.includes(k)).sort().join('');const o={h};for(const k of BK)o['b'+k]=s.C[k]||0;const m=JSON.stringify(o);if(m!==s.last){s.last=m;NET.send(o,p)}}
+function down(k,p=0){const s=IN[p];if('1234qext'.includes(k)&&!s.H.has(k))s.C[k]=(s.C[k]||0)+1;s.H.add(k);snd(p)}
+function up(k,p=0){IN[p].H.delete(k);snd(p)}
+const typing=e=>{const t=e.target&&e.target.tagName;return t==='INPUT'||t==='TEXTAREA'||t==='SELECT'};
+addEventListener('keydown',e=>{if(!$('ml').hidden||typing(e))return;if(e.key==='Enter'&&G&&G.ph==='over'){NET.send({a:'again'});return}
+  if(NET.local){const l=LK[e.code];if(l){e.preventDefault();if(!e.repeat)down(l[1],+l[0])}return}
+  const k=KM[e.key.toLowerCase()];if(k){e.preventDefault();if(!e.repeat)down(k)}});
+addEventListener('keyup',e=>{if(NET.local){const l=LK[e.code];if(l)up(l[1],+l[0]);return}const k=KM[e.key.toLowerCase()];if(k)up(k)});
+addEventListener('blur',()=>{IN.forEach((s,p)=>{s.H.clear();snd(p)})});
+// touch: pad 0 = you / Player 1; a mirrored copy (pad 1) for Player 2 shows on the right half in same-device mode
+const pad1=document.querySelector('.pad'),pad2=pad1.cloneNode(true);pad2.classList.add('p2');document.body.appendChild(pad2);
+[pad1,pad2].forEach((pd,p)=>pd.querySelectorAll('button').forEach(b=>{b.addEventListener('pointerdown',e=>{e.preventDefault();down(b.dataset.k,p)});['pointerup','pointercancel','pointerleave'].forEach(t=>b.addEventListener(t,()=>up(b.dataset.k,p)))}));
 cvs.addEventListener('click',()=>{if(G&&G.ph==='over')NET.send({a:'again'})});
 $('mlb').onclick=()=>{$('ml').hidden=false};$('mlx').onclick=()=>{$('ml').hidden=true};
 $('mlt').innerHTML=MLIST.map(k=>{const m=M[k];return`<tr><td>${m.cmd}</td><td>${m.n}</td><td>${{h:'High',m:'Mid',l:'Low',t:'Throw'}[m.lv]} · ${m.d} dmg</td></tr>`}).join('');
 const chars=$('chars');chars.innerHTML=CH.map((c,i)=>`<button type="button" data-c="${i}" aria-pressed="false"><b>${c.n.toUpperCase()}</b><small>${c.d}</small><i style="background:#${c.c.toString(16).padStart(6,'0')};width:${Math.round(c.sp*1500)}%"></i><small>Speed ${'●'.repeat(Math.round(c.sp*90-2))} · Power ${'●'.repeat(Math.round(c.pw*4))}</small><small>Rage Art: ${c.rage}</small></button>`).join('');
-chars.addEventListener('click',e=>{const b=e.target.closest('button');if(b)NET.send({a:'pick',c:+b.dataset.c})});
-function onState(g){G=g;const pw=$('pickw');pw.hidden=g.ph!=='pick'||NET.mySlot<0;const me=NET.mySlot;
-  if(g.ph==='pick'&&NET.isHost)[0,1].forEach(i=>{if(NET.isBot(i)&&g.ch[i]<0)setTimeout(()=>{if(G.ch[i]<0)act(i,{a:'pick',c:Math.random()*CH.length|0})},400)});
-  if(!pw.hidden){chars.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.c===g.ch[me]));$('pkst').textContent=g.ch[me]>=0?'Waiting for '+NET.name(1-me)+' to choose…':'Pick a fighter. Open the move list in the fight to learn combos.'}}
-NET.cheats({parvgod:['God mode (toggle)',()=>{window.__god=!window.__god}],parvko:['Opponent to 1 HP',()=>{const o=G.f[1-NET.mySlot];if(o)o.hp=1}],parvrage:['Rage Art anytime',()=>{window.__rage=1;const f=G.f[NET.mySlot];if(f)f.rage=0}]});
-NET.setup({id:'akhada',name:'Akhada Fighters 3D',tag:'Tekken-style 3D fighting: strings, launchers, juggles, sidesteps, throws and Rage Arts.',min:2,max:2,rate:20,start,onInput:act,onState});
+const pickSeat=()=>NET.local?(G&&G.cs&&G.cs[0]<0?0:1):NET.mySlot;
+chars.addEventListener('click',e=>{const b=e.target.closest('button');if(b)NET.send({a:'pick',c:+b.dataset.c},pickSeat())});
+function onState(g){if(!g)return;G=g;if(g.gid!==lastGid){lastGid=g.gid;IN.forEach(s=>{s.C={};s.last=''})}
+  document.body.classList.toggle('loc',!!NET.local);
+  const me=NET.mySlot,cs=g.cs||g.ch,fs=g.fs||[0,1],fighting=fs.includes(me);
+  const pw=$('pickw');pw.hidden=me<0||!(g.ph==='pick'||(!fighting&&!(cs[me]>=0)));$('lcard').hidden=$('lnote').hidden=!NET.local;
+  if(g.ph==='pick'&&NET.isHost)fs.forEach(s=>{if(NET.isBot(s)&&cs[s]<0)setTimeout(()=>{if(G.cs[s]<0)act(s,{a:'pick',c:Math.random()*CH.length|0})},400)});
+  if(!pw.hidden){const ps=pickSeat();chars.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',NET.local?cs.includes(+b.dataset.c):+b.dataset.c===cs[ps]));
+    let t;if(NET.local)t=NET.name(ps)+(ps?' (right side)':' (left side)')+': pick your fighter.';
+    else if(fighting){const op=fs[0]===me?fs[1]:fs[0];t=cs[me]>=0?'Waiting for '+NET.name(op)+' to choose…':'Pick a fighter. Open the move list in the fight to learn combos.'}
+    else t=cs[me]>=0?'Winner stays on. You are in the queue; '+NET.name(fs[0])+' and '+NET.name(fs[1])+' fight first.':'Winner stays on: pick the fighter you will use when it is your turn. '+NET.name(fs[0])+' and '+NET.name(fs[1])+' fight first.';
+    $('pkst').textContent=t}}
+const myF=()=>G&&G.fs?G.fs.indexOf(NET.mySlot):-1;
+NET.cheats({parvgod:['God mode (toggle)',()=>{window.__god=!window.__god}],parvko:['Opponent to 1 HP',()=>{const m=myF();const o=m>=0&&G.f[1-m];if(o)o.hp=1}],parvrage:['Rage Art anytime',()=>{window.__rage=1;const m=myF();const f=m>=0&&G.f[m];if(f)f.rage=0}]});
+NET.setup({hudStyle:{top:'58px'},id:'akhada',name:'Akhada Fighters 3D',tag:'3D fighting with strings, launchers, juggles, sidesteps, throws and Rage Arts. Online 2–4: winner stays on.',min:2,max:4,rate:20,local:true,localMax:2,localLabel:'2 players · this device',start,onInput:act,onState,
+  onMenu(){document.body.classList.remove('loc');$('lch').hidden=true;$('nxt').textContent=''}});
 }</script></body></html>

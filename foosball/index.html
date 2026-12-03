@@ -66,6 +66,7 @@ input[type=range]{width:100%;accent-color:var(--yellow)}
       <span class="n" id="sY">0</span><span class="tag y" id="nY">YELLOW</span>
     </div>
     <div class="row">
+      <span class="turn" id="mine" hidden></span>
       <span class="turn" id="turn">Choose a mode</span>
       <button id="view" type="button">Top view</button>
       <button id="menu" type="button">New game</button>
@@ -80,7 +81,7 @@ input[type=range]{width:100%;accent-color:var(--yellow)}
       <h2 id="ovT">Foosball</h2>
       <p id="ovP">Take turns. On your turn, slide your rod to line up, pick where to aim and how hard to turn the handle, then shoot. Whoever's man the ball stops nearest gets the next turn.</p>
       <div class="row">
-        <label for="diff">CPU level</label>
+        <label for="diff" id="diffL">CPU level</label>
         <select id="diff"><option value="0">Easy</option><option value="1" selected>Normal</option><option value="2">Hard</option></select>
         <label for="target">First to</label>
         <select id="target"><option>3</option><option selected>5</option><option>7</option><option value="custom">Custom…</option></select>
@@ -116,7 +117,7 @@ input[type=range]{width:100%;accent-color:var(--yellow)}
     </div>
     <button id="shoot" type="button">SHOOT</button>
   </div>
-  <div class="help"><b>Shooter:</b> ↑/↓ slide rod · ←/→ aim · Z/X power · Space shoot. <b>Blocker:</b> hold W/S or the Block buttons, or drag up/down on the table, to move all your men into the shot's path, before the shot and while the ball is rolling.</div>
+  <div class="help"><b>Shooter:</b> ↑/↓ slide rod · ←/→ aim · Z/X power · Space shoot. <b>Blocker:</b> hold W/S or the Block buttons, or drag up/down on the table, to move all your men into the shot's path, before the shot and while the ball is rolling. <b>Same device:</b> both players share the keyboard; whoever has the ball uses the shooter keys, the other blocks with W/S. <b>Online 3–4 players:</b> red is the 1st and 3rd player, yellow the 2nd and 4th; teammates split the rods (keeper + defence / midfield + attack) and each shoots and blocks with their own rods.</div>
 </div>
 
 <script src="../kit/net.js"></script>
@@ -260,7 +261,7 @@ $('view').onclick=()=>{topView=!topView;$('view').textContent=topView?'Angled vi
 
 // ---------- game state
 let mode='cpu',state='menu',score={red:0,yellow:0},poss=null,timer=0,acc=0,liveT=0,shot=null,cpuPlan=null;
-const isCPU=t=>mode==='cpu'&&t==='yellow';
+const isCPU=t=>mode==='cpu'?t==='yellow':mode==='net'&&!teamOn(t);
 const held={up:0,dn:0,kU:0,kD:0};
 const defTeam=()=>poss&&rods[poss.rod]?other(rods[poss.rod].team):null;
 const humanDef=()=>{const d=defTeam();return !!d&&!isCPU(d)&&mineTeam(d)&&['aim','cpuwait','cpuaim','windup','live'].includes(state)};
@@ -275,16 +276,16 @@ function cpuTrack(dt){
 }
 function goalsToWin(){const v=$('target').value;return v==='custom'?clamp(Math.round(+$('custom').value)||1,1,99):+v}
 $('target').onchange=()=>{const c=$('target').value==='custom';$('custom').hidden=!c;if(c)$('custom').focus()};
-const name=t=>mode==='net'?NET.name(t==='red'?0:1):mode==='cpu'?(t==='red'?'You':'CPU'):(t==='red'?'Red':'Yellow');
+const name=t=>mode==='net'?mates(t).map(s=>NET.name(s)).join(' & '):mode==='cpu'?(t==='red'?'You':'CPU'):(t==='red'?'Red':'Yellow');
 
 function setMsg(t){const m=$('msg');m.textContent=t;m.hidden=!t}
 function setBanner(t){const b=$('banner');b.textContent=t;b.hidden=!t}
 function updScore(){$('sR').textContent=score.red;$('sY').textContent=score.yellow}
 function updUI(){
-  const team=poss?rods[poss.rod].team:null, human=state==='aim'&&team&&!isCPU(team)&&mineTeam(team);
+  const team=poss?rods[poss.rod].team:null, human=state==='aim'&&team&&!isCPU(team)&&mineRod(poss.rod);
   for(const id of['far','near','aim','pow','shoot'])$(id).disabled=!human;
   const tEl=$('turn');tEl.className='turn'+(team?' '+team:'');
-  tEl.textContent=state==='menu'?'Choose a mode':team?(isCPU(team)?'CPU is aiming — block!':(mode==='cpu'?'Your turn':name(team)+"'s turn")):'';
+  tEl.textContent=state==='menu'?'Choose a mode':team?(isCPU(team)?'CPU is aiming — block!':(mode==='cpu'?'Your turn':nameR(poss.rod)+"'s turn")):'';
   $('shoot').className=team==='yellow'?'yellow':'';
   $('aimO').textContent=$('aim').value+'°';$('powO').textContent=$('pow').value+'%';
   const dT=defTeam(),hd=humanDef();
@@ -316,7 +317,7 @@ function startTurn(rodI,man){
 function kickoff(team){
   for(const r of rods){r.tc=0}
   const ri=team==='red'?3:4, r=rods[ri];r.tc=r.c=-offs(r)[1];
-  startTurn(ri,1);setMsg(name(team)+(mode==='cpu'&&team==='red'?' kick off.':' kicks off.'));
+  startTurn(ri,1);setMsg(nameR(ri)+(mode==='cpu'&&team==='red'?' kick off.':' kicks off.'));
 }
 function newGame(m){
   mode=m;score={red:0,yellow:0};updScore();
@@ -324,7 +325,7 @@ function newGame(m){
   $('ov').hidden=true;setBanner('');kickoff('red');
 }
 $('vsCpu').onclick=()=>newGame('cpu');$('vs2').onclick=()=>newGame('2p');
-$('menu').onclick=()=>{state='menu';$('ovT').textContent='Foosball';$('ov').hidden=false;arrow.visible=false;updUI()};
+$('menu').onclick=()=>{state='menu';$('ovT').textContent='Foosball';$('ov').hidden=false;ovBtns();arrow.visible=false;updUI()};
 
 function slide(d){if(state!=='aim')return;const r=rods[poss.rod];r.tc=clamp(r.tc+d,r.minC,r.maxC)}
 function shoot(){
@@ -341,7 +342,7 @@ let dragY=null;
 canvas.addEventListener('pointerdown',e=>{if(!humanDef())return;dragY=e.clientY;canvas.setPointerCapture?.(e.pointerId)});
 canvas.addEventListener('pointermove',e=>{if(dragY===null)return;if(!humanDef()){dragY=null;return}
   const rc=canvas.getBoundingClientRect(),d=(e.clientY-dragY)/rc.height*(topView?75:110),t=defTeam();dragY=e.clientY;
-  for(const q of rods)if(q.team===t)q.tc=clamp(q.tc+d,q.minC,q.maxC)});
+  for(const q of rods)if(q.team===t&&mineRod(q.i))q.tc=clamp(q.tc+d,q.minC,q.maxC)});
 for(const ev of['pointerup','pointercancel'])canvas.addEventListener(ev,()=>dragY=null);
 $('far').onclick=()=>slide(-2);$('near').onclick=()=>slide(2);$('shoot').onclick=shoot;
 $('aim').oninput=updUI;$('pow').oninput=updUI;
@@ -350,9 +351,9 @@ addEventListener('keydown',e=>{
   const k=e.key;let used=true;
   if(k==='w'||k==='W'||k==='s'||k==='S'){if(humanDef())held[k.toLowerCase()==='w'?'kU':'kD']=1;else slide(k.toLowerCase()==='w'?-1.5:1.5)}
   else if(k==='ArrowUp'||k==='ArrowDown'){if(state==='aim')slide(k==='ArrowUp'?-1.5:1.5);else held[k==='ArrowUp'?'kU':'kD']=1}
-  else if((k==='ArrowLeft'||k==='ArrowRight')&&state==='aim'){$('aim').value=+$('aim').value+(k==='ArrowLeft'?-2:2);updUI()}
-  else if((k==='z'||k==='Z'||k==='x'||k==='X')&&state==='aim'){$('pow').value=+$('pow').value+(k==='z'||k==='Z'?-5:5);updUI()}
-  else if(k===' '){if(state==='aim')shoot();else if(state==='menu'&&!$('ov').hidden)newGame('cpu')}
+  else if((k==='ArrowLeft'||k==='ArrowRight')&&myAim()){$('aim').value=+$('aim').value+(k==='ArrowLeft'?-2:2);updUI()}
+  else if((k==='z'||k==='Z'||k==='x'||k==='X')&&myAim()){$('pow').value=+$('pow').value+(k==='z'||k==='Z'?-5:5);updUI()}
+  else if(k===' '){if(state==='aim')shoot();else if(state==='menu'&&!$('ov').hidden)newGame(ovMode==='2p'?'2p':'cpu')}
   else used=false;
   if(used&&document.activeElement?.type!=='range')e.preventDefault();
 });
@@ -382,7 +383,7 @@ function planCPU(){
 // ---------- per-frame
 function stop(){
   const nm=nearest(ball.x,ball.z),r=rods[nm.rod];
-  const who=name(r.team);
+  const who=nameR(nm.rod);
   setMsg(`${who==='You'?'Your':who+"'s"} ${ROLE[r.n]} has the ball.`);
   state='settle';timer=.8;cpuPlan=nm;updUI();
 }
@@ -396,7 +397,7 @@ function frame(now){
   if(ON&&!ON.host){puppet(dt);renderer.render(scene,camera);requestAnimationFrame(frame);return}
   // rods slide
   if(humanDef()){const bd=(held.dn||held.kD?1:0)-(held.up||held.kU?1:0),dT=defTeam();
-    if(bd)for(const r of rods)if(r.team===dT)r.tc=clamp(r.tc+bd*45*dt,r.minC,r.maxC)}
+    if(bd)for(const r of rods)if(r.team===dT&&mineRod(r.i))r.tc=clamp(r.tc+bd*45*dt,r.minC,r.maxC)}
   if(ON&&ON.host)remoteBlock(dt);
   if(state==='live'&&defTeam()&&isCPU(defTeam()))cpuTrack(dt);
   for(const r of rods){
@@ -455,38 +456,60 @@ function frame(now){
   netTick();renderer.render(scene,camera);requestAnimationFrame(frame);
 }
 // ---- online play (NET kit) ----
-let ON=null,OG=null,lastAP='',remBd=0,sentBd=0,dragAcc=0;
-const mineTeam=t=>!ON||t===ON.team;
+// Seats: red = seats 0,2  yellow = seats 1,3. One human on a team runs all 4 rods; two humans split them:
+// first teammate = keeper + defence, second = midfield + attack. If a teammate drops, the other takes over; if a whole team drops, the CPU plays it.
+let ON=null,OG=null,lastAP='',remBd={},sentBd=0,dragAcc=0,ovMode=null;
+const mates=t=>{const a=[];for(let s=t==='red'?0:1;s<NET.pl.length;s+=2)a.push(s);return a};
+const teamOn=t=>mates(t).some(s=>!NET.isBot(s));
+function owner(i){const r=rods[i],m=mates(r.team),on=m.filter(s=>!NET.isBot(s)),L=on.length?on:m;return L.length<2?(L.length?L[0]:-1):(r.n<=2?L[0]:L[1])}
+const mineRod=i=>!ON||owner(i)===NET.mySlot;
+const mineTeam=t=>!ON||rods.some(r=>r.team===t&&mineRod(r.i));
+const nameR=i=>mode==='net'?NET.name(owner(i)):name(rods[i].team);
+const myAim=()=>state==='aim'&&!!poss&&mineRod(poss.rod);
 const L_slide=slide,L_shoot=shoot,L_updUI=updUI;
-slide=d=>{if(ON&&!ON.host){NET.send({a:'slide',d});return}L_slide(d)};
-shoot=()=>{if(ON&&!ON.host){NET.send({a:'shoot',aim:+$('aim').value,pow:+$('pow').value});return}L_shoot()};
-updUI=()=>{L_updUI();if(ON&&!ON.host&&state==='aim'&&poss&&rods[poss.rod].team===ON.team){const k=$('aim').value+','+$('pow').value;if(k!==lastAP){lastAP=k;NET.send({a:'ap',aim:+$('aim').value,pow:+$('pow').value})}}};
+slide=d=>{if(ON&&!ON.host){NET.send({a:'slide',d});return}if(ON&&!myAim())return;L_slide(d)};
+shoot=()=>{if(ON&&!ON.host){NET.send({a:'shoot',aim:+$('aim').value,pow:+$('pow').value});return}if(ON&&state==='aim'&&!myAim())return;L_shoot()};
+function mineTxt(){if(mode!=='net'||NET.pl.length<3||NET.mySlot<0)return '';const t=NET.mySlot%2?'yellow':'red',my=rods.filter(r=>r.team===t&&mineRod(r.i)).map(r=>r.n);
+  return 'You: '+t+' '+(my.length>=4?'all rods':[...new Set(my.map(n=>n<=2?'keeper + defence':'midfield + attack'))].join(', '))}
+updUI=()=>{L_updUI();const mt=mineTxt(),me=$('mine');me.hidden=!mt;me.textContent=mt;me.className='turn'+(mt?(NET.mySlot%2?' yellow':' red'):'');
+  if(ON&&!ON.host&&myAim()){const k=$('aim').value+','+$('pow').value;if(k!==lastAP){lastAP=k;NET.send({a:'ap',aim:+$('aim').value,pow:+$('pow').value})}}};
 $('shoot').onclick=()=>shoot();$('aim').oninput=()=>updUI();$('pow').oninput=()=>updUI();
 const r2=v=>Math.round(v*100)/100;
 function snap(){return{r:rods.map(r=>[r2(r.c),r2(r.ang)]),b:[r2(ball.x),r2(ball.z)],s:[score.red,score.yellow],st:state,pr:poss?poss.rod:-1,pm:poss?poss.man:0,aim:+$('aim').value,pow:+$('pow').value,ban:$('banner').hidden?'':$('banner').textContent,msg:$('msg').hidden?'':$('msg').textContent,ovt:state==='over'?$('ovT').textContent:''}}
-function remoteBlock(dt){if(defTeam()!=='yellow'||!['aim','cpuwait','cpuaim','windup','live'].includes(state))return;if(remBd)for(const r of rods)if(r.team==='yellow')r.tc=clamp(r.tc+remBd*45*dt,r.minC,r.maxC)}
+const blkSt=()=>['aim','cpuwait','cpuaim','windup','live'].includes(state);
+function remoteBlock(dt){const t=defTeam();if(!t||!blkSt())return;for(const s in remBd){const v=remBd[s];if(v)for(const r of rods)if(r.team===t&&owner(r.i)===+s)r.tc=clamp(r.tc+v*45*dt,r.minC,r.maxC)}}
 function puppet(dt){const g=OG;if(!g)return;rods.forEach((r,i)=>{const s=g.r[i];if(!s)return;r.c+=(s[0]-r.c)*Math.min(1,dt*14);r.ang+=(s[1]-r.ang)*Math.min(1,dt*18);r.group.position.z=r.c;r.spin.rotation.z=r.ang});
   ball.x+=(g.b[0]-ball.x)*Math.min(1,dt*16);ball.z+=(g.b[1]-ball.z)*Math.min(1,dt*16);ballMesh.position.set(ball.x,BR,ball.z);
-  const aiming=(g.st==='aim'||g.st==='cpuaim')&&g.pr>=0;arrow.visible=aiming;if(aiming){const team=rods[g.pr].team,my=team===ON.team&&g.st==='aim';const a=(my?+$('aim').value:g.aim)*Math.PI/180;const pw=my?+$('pow').value:g.pow;
+  const aiming=(g.st==='aim'||g.st==='cpuaim')&&g.pr>=0;arrow.visible=aiming;if(aiming){const team=rods[g.pr].team,my=mineRod(g.pr)&&g.st==='aim';const a=(my?+$('aim').value:g.aim)*Math.PI/180;const pw=my?+$('pow').value:g.pow;
     arrow.position.set(ball.x,.6,ball.z);arrow.setDirection(new THREE.Vector3(dirOf(team)*Math.cos(a),0,Math.sin(a)));arrow.setLength(8+pw*.32,4,2.6);arrow.setColor(new THREE.Color(team==='red'?'#ff5a4a':'#ffd84a'))}
   const bd=humanDef()?((held.dn||held.kD?1:0)-(held.up||held.kU?1:0)):0;if(bd!==sentBd){sentBd=bd;NET.send({a:'blk',bd})}
   if(dragAcc&&humanDef()){NET.send({a:'drag',d:r2(dragAcc)});dragAcc=0}}
 canvas.addEventListener('pointermove',e=>{if(!ON||ON.host||dragY===null)return;const rc=canvas.getBoundingClientRect();dragAcc+=e.movementY/rc.height*(topView?75:110)});
-function onInput(slot,d){if(!d||slot!==1||!ON||!ON.host)return;const myShot=state==='aim'&&poss&&rods[poss.rod].team==='yellow';
+function onInput(slot,d){if(!d||slot<1||!ON||!ON.host)return;const myShot=state==='aim'&&poss&&owner(poss.rod)===slot;
   if(d.a==='slide'&&myShot)L_slide(+d.d||0);
   else if(d.a==='ap'&&myShot){$('aim').value=clamp(+d.aim||0,-50,50);$('pow').value=clamp(+d.pow||60,10,100);L_updUI()}
   else if(d.a==='shoot'&&myShot){$('aim').value=clamp(+d.aim||0,-50,50);$('pow').value=clamp(+d.pow||60,10,100);L_shoot()}
-  else if(d.a==='blk')remBd=clamp(+d.bd||0,-1,1);
-  else if(d.a==='drag'&&defTeam()==='yellow'&&['aim','cpuwait','cpuaim','windup','live'].includes(state)){for(const q of rods)if(q.team==='yellow')q.tc=clamp(q.tc+clamp(+d.d||0,-40,40),q.minC,q.maxC)}}
-function onState(g){if(NET.isHost||!g||!g.r)return;if(!ON){ON={host:false,team:'yellow'};mode='net';$('ov').hidden=true;$('nR').textContent=NET.name(0).toUpperCase();$('nY').textContent=NET.name(1).toUpperCase()}
+  else if(d.a==='blk')remBd[slot]=clamp(+d.bd||0,-1,1);
+  else if(d.a==='drag'&&defTeam()&&blkSt()){const t=defTeam(),v=clamp(+d.d||0,-40,40);for(const q of rods)if(q.team===t&&owner(q.i)===slot)q.tc=clamp(q.tc+v,q.minC,q.maxC)}}
+function labels(){$('nR').textContent=name('red').toUpperCase();$('nY').textContent=name('yellow').toUpperCase()}
+function onState(g){if(NET.isHost||!g||!g.r)return;if(!ON){ON={host:false};mode='net';$('ov').hidden=true}labels();
   OG=g;score={red:g.s[0],yellow:g.s[1]};updScore();state=g.st;poss=g.pr>=0?{rod:g.pr,man:g.pm}:null;
-  const my=state==='aim'&&poss&&rods[poss.rod].team===ON.team;if(!my){$('aim').value=g.aim;$('pow').value=g.pow}
-  setBanner(g.ban||(g.ovt||''));setMsg(g.msg);L_updUI()}
+  if(!myAim()){$('aim').value=g.aim;$('pow').value=g.pow}
+  setBanner(g.ban||(g.ovt||''));setMsg(g.msg);updUI()}
 let ended=false;
-function netTick(){if(!ON||!ON.host)return;NET.publish(snap());if(state==='over'&&!ended){ended=true;setTimeout(()=>{ON=null;mode='cpu';NET.backToRoom()},4500)}}
+function netTick(){if(!ON||!ON.host)return;
+  // a team whose humans all left is handed to the CPU mid-turn
+  if(state==='aim'&&poss&&isCPU(rods[poss.rod].team)){state='cpuwait';timer=.6;updUI()}
+  NET.publish(snap());if(state==='over'&&!ended){ended=true;setTimeout(()=>{ON=null;mode='cpu';NET.backToRoom()},4500)}}
+// the game's own start screen: vs computer (kit Solo button) or 2 players on this device (kit local button)
+function ovBtns(){const two=ovMode==='2p',cpu=ovMode==='cpu';$('vsCpu').hidden=two;$('vs2').hidden=cpu;$('diff').hidden=$('diffL').hidden=two}
 NET.cheats({parvgoal:['+1 goal for red (you)',()=>{score.red++;updScore()}],parvwall:['Wall of keepers (toggle)',()=>{window.__wall=!window.__wall;for(const r of rods)if(r.team==='red'&&r.n===1){r.minC=window.__wall?-ZW:-(GW+1);r.maxC=window.__wall?ZW:GW+1}}]});
-NET.setup({id:'foosball',name:'Foosball',tag:'Turn-based 3D foosball. Online: host plays red, friend plays yellow.',min:2,max:2,rate:20,soloLabel:'Play vs computer / same device',
-  start:({solo})=>{if(solo){ON=null;$('ov').hidden=false;return{}}ON={host:true,team:'red'};ended=false;newGame('net');$('nR').textContent=NET.name(0).toUpperCase();$('nY').textContent=NET.name(1).toUpperCase();return snap()},
+NET.setup({id:'foosball',name:'Foosball',tag:'Turn-based 3D foosball. Online 2–4: red vs yellow; with 3–4 players teammates split the rods.',min:2,max:4,rate:20,
+  soloLabel:'Play vs computer',local:true,localMax:2,localLabel:'2 players · this device',
+  start:({solo,local})=>{if(solo){ON=null;mode=local?'2p':'cpu';ovMode=local?'2p':'cpu';state='menu';poss=null;$('ovT').textContent=local?'Foosball · 2 players':'Foosball';
+      $('ovP').textContent=local?"Two players, one device. Take turns: whoever's team has the ball slides with ↑/↓, aims with ←/→, sets power with Z/X and shoots with Space (or the console below). The other player blocks with W/S, the Block buttons, or by dragging on the table.":"Take turns. On your turn, slide your rod to line up, pick where to aim and how hard to turn the handle, then shoot. Whoever's man the ball stops nearest gets the next turn.";
+      $('vs2').textContent=local?'Start 2-player game':'2 Players';ovBtns();$('ov').hidden=false;updUI();return{}}
+    ON={host:true};remBd={};ended=false;newGame('net');labels();return snap()},
   onInput,onState});
 updUI();requestAnimationFrame(frame);
 })();

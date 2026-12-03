@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dhaba Tycoon</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;700;800&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--nx-acc:#e85d04}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;min-height:100vh;background:#fff4e6;color:#2b1608;font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+.top{background:#e85d04;color:#fff;padding:14px max(4vw,14px) 10px;padding-right:150px}
+.top h1{font:800 26px/1 Outfit,sans-serif;margin:0 0 8px}
+.stats{display:flex;flex-wrap:wrap;gap:18px;align-items:baseline}.stats b{font:800 30px Outfit;white-space:nowrap}.stats span{opacity:.9;white-space:nowrap}
+#scene{display:block;width:100%;height:150px;background:#ffd8a8}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px max(4vw,14px);background:#ffe8cc;position:sticky;top:0;z-index:5}
+.bar button{min-height:40px;border:0;border-radius:10px;padding:0 14px;font:600 14px Inter;background:#fff;cursor:pointer;color:#2b1608}
+.bar button[aria-pressed=true]{background:#2b1608;color:#fff}.bar button:disabled{opacity:.5;cursor:default}.bar .sp{flex:1}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,310px),1fr));gap:12px;padding:14px max(4vw,14px) 40px}
+.d{background:#fff;border-radius:16px;padding:12px;box-shadow:0 3px 0 #f1c48f;display:grid;grid-template-columns:64px 1fr;gap:4px 12px;align-items:center}
+.d.lock{opacity:.6}
+.plate{grid-row:span 3;width:64px;height:64px;border-radius:50%;border:5px solid #f8f0e3;box-shadow:0 0 0 2px #e9d8c0;display:grid;place-items:center;font:800 15px Outfit;color:#fff;cursor:pointer;position:relative;overflow:hidden}
+.plate:disabled{cursor:default}
+.d h3{margin:0;font:700 18px Outfit;display:flex;justify-content:space-between;gap:6px}.d h3 small{font:600 13px Inter;color:#9a6b3e}
+.prog{height:10px;border-radius:5px;background:#f3e3cf;overflow:hidden}.prog i{display:block;height:100%;background:#2f9e44;width:0}
+.row{display:flex;gap:6px;font-size:13px;color:#7a5230;justify-content:space-between;flex-wrap:wrap}
+.btns{grid-column:1/-1;display:flex;gap:6px;margin-top:6px}.btns button{flex:1;min-height:42px;border:0;border-radius:10px;font:600 14px Inter;cursor:pointer;background:#e85d04;color:#fff}
+.btns button.c{background:#2b1608}.btns button:disabled{background:#d9c7b3;color:#8a7360;cursor:default}
+.panel{margin:0 max(4vw,14px) 20px;background:#fff;border-radius:16px;padding:14px}.panel h2{font:700 20px Outfit;margin:0 0 8px}
+.ach{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:6px;font-size:14px}.ach div{padding:6px 10px;border-radius:8px;background:#f8efe4}.ach .y{background:#d3f9d8}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#2b1608;color:#fff;padding:12px 18px;border-radius:12px;z-index:60;max-width:90vw}.toast[hidden]{display:none}
+.lb div{display:flex;justify-content:space-between;padding:3px 0}
+</style></head><body>
+<div class="top"><h1>Dhaba Tycoon</h1><div class="stats"><b id="money">₹0</b><span id="ips">₹0/s</span><span id="city"></span><span id="stars"></span></div></div>
+<canvas id="scene" width="1200" height="150" aria-label="Your dhaba"></canvas>
+<div class="bar"><span>Buy</span><button data-m="1" aria-pressed="true" type="button">×1</button><button data-m="10" type="button">×10</button><button data-m="0" type="button">Max</button><span class="sp"></span><button id="fr" type="button">Open new branch…</button></div>
+<div class="grid" id="grid"></div>
+<div class="panel"><h2>Milestones</h2><div class="ach" id="ach"></div></div>
+<div class="panel lb"><h2>Richest dhaba owners</h2><div id="lb">Loading…</div></div>
+<div class="toast" id="toast" hidden></div>
+<script>/* NET kit: room-code lobby + host-authoritative state over room presence.
+   Game supplies: id,name,tag,min,max,start({players,solo})->g,onInput(slot,d),onState(g),rate?
+   Host keeps all authoritative state in g and calls NET.publish(g). Players call NET.send(d). */
+(function(){
+const LS=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
+const SS=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const N=window.NET={isHost:true,online:false,mySlot:0,pl:[],state:null,esc,started:false};
+let lastX={},cfg,lobby=null,rm=null,myPeer=null,joinT=0,lastIn={},inSeq=0,stSeq=0,lastSt=-1,hostPeer=null,ph='menu',lastNet=0,netT=null,code='',unsub=[];
+const css=`.nx{position:fixed;inset:0;z-index:50;display:grid;place-items:center;background:rgba(8,8,14,.72);backdrop-filter:blur(6px);padding:16px;font:16px/1.5 Inter,system-ui,sans-serif;color:#15161b}
+.nx[hidden]{display:none}.nx-card{background:#fffdf8;border-radius:22px;padding:26px;width:min(440px,100%);box-shadow:0 30px 70px rgba(0,0,0,.45);max-height:92vh;overflow:auto}
+.nx h2{font:700 32px/1.05 Outfit,system-ui,sans-serif;margin:0 0 4px}.nx-sub{margin:0 0 18px;color:#5b5d66;font-size:15px}
+.nx label{display:block;font-size:14px;font-weight:500;margin-bottom:12px}.nx input{display:block;width:100%;margin-top:4px;font:16px Inter,sans-serif;padding:11px 13px;border:1.5px solid #d9d5ca;border-radius:12px;background:#fff;color:#15161b;min-height:44px}
+.nx button{font:600 16px Inter,sans-serif;min-height:46px;border:0;border-radius:12px;padding:0 18px;cursor:pointer;background:#ece8de;color:#15161b}
+.nx button.p{background:var(--nx-acc,#ff6b2c);color:#fff}.nx button:disabled{opacity:.45;cursor:default}
+.nx button:focus-visible,.nx input:focus{outline:3px solid var(--nx-acc,#ff6b2c);outline-offset:2px}
+.nx-col{display:grid;gap:10px}.nx-row{display:flex;gap:8px}.nx-row input{margin:0;flex:1;text-transform:uppercase;letter-spacing:.2em;font-weight:600}
+.nx-or{text-align:center;color:#8a8c94;font-size:13px;margin:6px 0}.nx-msg{min-height:20px;font-size:14px;color:#b3261e;margin:10px 0 0}
+.nx-code{font:700 46px/1 Outfit,sans-serif;letter-spacing:.18em;text-align:center;background:#15161b;color:#fff;border-radius:16px;padding:16px 0 14px;margin:6px 0 4px}
+.nx-pl{list-style:none;padding:0;margin:14px 0;display:grid;gap:6px}.nx-pl li{display:flex;align-items:center;gap:10px;background:#f3f0e8;border-radius:10px;padding:8px 12px}
+.nx-dot{width:12px;height:12px;border-radius:50%;flex:none}.nx-pl small{margin-left:auto;color:#6b6d75}
+.nx-hud{position:fixed;top:10px;right:10px;z-index:40;display:flex;gap:6px;font:600 13px Inter,sans-serif}
+.nx-hud span,.nx-hud button{background:rgba(10,10,16,.72);color:#fff;border:0;border-radius:999px;padding:8px 12px;min-height:36px;cursor:pointer;font:inherit}
+.nx-off{font-size:13px;color:#6b6d75;margin:4px 0 0}`;
+const COL=['#e63946','#2a9d8f','#f4a261','#457b9d','#9b5de5','#ffb703','#06d6a0','#ef476f'];
+N.color=i=>COL[i%COL.length];
+const $=id=>document.getElementById(id);
+function ui(){
+  const st=document.createElement('style');st.textContent=css;document.head.appendChild(st);
+  const d=document.createElement('div');d.className='nx';d.id='nx';document.body.appendChild(d);
+  const h=document.createElement('div');h.className='nx-hud';h.id='nxh';h.hidden=true;
+  h.innerHTML='<span id="nxh-t"></span><button id="nxh-m" type="button">Menu</button>';document.body.appendChild(h);
+  $('nxh-m').onclick=()=>{ if(N.online&&N.started){ if(!confirmBox())return; } leave(); menu(); };
+}
+function confirmBox(){return true}
+function name(){return ($('nx-name')&&$('nx-name').value.trim().slice(0,14))||LS('nx-name')||'Player'}
+function menu(){
+  ph='menu';N.started=false;$('nxh').hidden=true;const d=$('nx');d.hidden=false;
+  const can=!!lobby;
+  d.innerHTML=`<div class="nx-card"><h2>${esc(cfg.name)}</h2><p class="nx-sub">${esc(cfg.tag)}</p>
+  <label>Your name<input id="nx-name" maxlength="14" autocomplete="off"></label>
+  <div class="nx-col">${cfg.solo!==false?`<button id="nx-solo" type="button">${esc(cfg.soloLabel||'Play vs computer')}</button>`:''}
+  ${cfg.noRooms?`<p class="nx-off" id="nx-cloud">${esc(cfg.roomNote||'')}</p>`:`<div class="nx-or">play online with friends · ${cfg.min}–${cfg.max} players</div>`}
+  ${cfg.noRooms?'':`<button id="nx-new" class="p" type="button" ${can?'':'disabled'}>Create a room</button>
+  <div class="nx-row"><input id="nx-code" maxlength="4" placeholder="CODE" aria-label="Room code" ${can?'':'disabled'}><button id="nx-join" type="button" ${can?'':'disabled'}>Join</button></div>
+  ${can?'':'<p class="nx-off">Online play connects once the game is open on claude.ai. Friends need the game shared with them.</p>'}`}
+  </div><p class="nx-msg" id="nx-msg"></p></div>`;
+  $('nx-name').value=LS('nx-name')||'';
+  if(cfg.noRooms){if($('nx-solo'))$('nx-solo').onclick=()=>{save();solo()};N.cloud().then(c=>{const e=$('nx-cloud');if(e)e.textContent=(c?'✓ Progress saves to your Claude account, so you can continue on any device. ':'Progress saves in this browser. Open the game on claude.ai to save to your account. ')+(cfg.roomNote||'')});return}
+  const m=(location.hash||'').match(/^#r-([a-z]{4})$/);if(m)$('nx-code').value=m[1].toUpperCase();
+  if($('nx-solo'))$('nx-solo').onclick=()=>{save();solo()};
+  $('nx-new').onclick=()=>{save();const a='abcdefghjkmnpqrstuvwxyz';let c='';for(let i=0;i<4;i++)c+=a[Math.random()*a.length|0];go(c)};
+  $('nx-join').onclick=()=>{save();const c=$('nx-code').value.trim().toLowerCase();if(!/^[a-z]{4}$/.test(c)){msg('Type the 4-letter code your friend sees.');return}go(c)};
+  $('nx-code').onkeydown=e=>{if(e.key==='Enter')$('nx-join').click()};
+}
+function save(){const n=name();SS('nx-name',n)}
+function msg(t){const m=$('nx-msg');if(m)m.textContent=t}
+function hud(){const h=$('nxh');h.hidden=false;$('nxh-t').textContent=N.online?`Room ${code.toUpperCase()} · ${N.pl.filter(p=>!p.bot&&!p.off).length} online${N.mySlot<0?' · watching':''}`:'Solo';}
+function solo(){
+  N.online=false;N.isHost=true;N.mySlot=0;N.pl=[{n:name(),me:1}];
+  $('nx').hidden=true;N.started=true;hud();
+  const g=cfg.start({players:N.pl.slice(),solo:true});N.pl=g.__pl||N.pl;delete g.__pl;N.publish(g);
+}
+async function go(c){
+  msg('Connecting…');
+  try{ rm=await lobby.join(cfg.id+'-'+c); }catch(e){ msg('Could not reach the room. Try again in a moment.'); return; }
+  code=c;N.online=true;ph='room';rvKey='';joinT=Date.now();lastIn={};lastSt=-1;stSeq=0;N.started=false;N.state=null;
+  try{location.hash='r-'+c}catch(e){}
+  rm.presence({n:name(),j:joinT,in:null,st:null,s:null}).catch(()=>{});
+  unsub.push(rm.onPeers(onPeers,()=>{msg('Lost the room connection.')}));
+  roomView();
+}
+function leave(){unsub.forEach(u=>{try{u()}catch(e){}});unsub=[];if(rm){rm.leave().catch(()=>{});rm=null}N.online=false;N.isHost=true;try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}}
+function present(){return rm?rm.peers().filter(p=>p.kind==='viewer'&&p.presence&&p.presence.j):[]}
+function elect(ps){const s=ps.slice().sort((a,b)=>(a.presence.j-b.presence.j)||(a.peer<b.peer?-1:1));return s[0]}
+function onPeers(ch){
+  const ps=present();const mine=ps.find(p=>p.sameTab);if(mine)myPeer=mine.peer;
+  const h=elect(ps);const wasHost=N.isHost;hostPeer=h?h.peer:myPeer;N.isHost=!h||h.sameTab;
+  if(N.isHost){
+    if(!N.started){ // lobby: seats = present peers by join order
+      const np=ps.slice().sort((a,b)=>a.presence.j-b.presence.j).slice(0,cfg.max).map(p=>({p:p.peer,n:String(p.presence.n||'Player').slice(0,14)}));
+      if(JSON.stringify(np)!==JSON.stringify(N.pl)||!wasHost){N.pl=np;sendSt();}
+    }else{
+      let ch2=false;
+      N.pl.forEach(s=>{if(s.bot)return;const on=ps.some(p=>p.peer===s.p);if(!on&&!s.off){s.off=1;ch2=true}if(on&&s.off){delete s.off;ch2=true}});
+      ps.forEach(p=>{if(N.pl.some(s=>s.p===p.peer))return;const nm=String(p.presence.n||'');const s=N.pl.find(s=>s.off&&s.n===nm);if(s){s.p=p.peer;delete s.off;ch2=true}});
+      if(!wasHost&&N.state)ch2=true;
+      if(ch2){N.mySlot=N.pl.findIndex(s=>s.p===myPeer);sendSt();cfg.onState&&cfg.onState(N.state);}
+      ps.forEach(p=>{if(p.sameTab)return;const i=p.presence.in;if(!i||typeof i!=='object')return;const k=+i.k||0;if(k>(lastIn[p.peer]||0)){lastIn[p.peer]=k;const sl=N.pl.findIndex(s=>s.p===p.peer);if(sl>=0&&cfg.onInput)cfg.onInput(sl,i.d)}});
+    }
+    if(!wasHost&&N.started&&cfg.onBecomeHost)cfg.onBecomeHost();
+  }else if(h){
+    const st=h.presence.st,s=h.presence.s;
+    if(st&&typeof st==='object'&&s!==lastSt){lastSt=s;
+      N.pl=Array.isArray(st.pl)?st.pl:[];N.mySlot=N.pl.findIndex(x=>x.p===myPeer);
+      if(st.ph==='play'){ if(!N.started){N.started=true;$('nx').hidden=true;} N.state=st.g;cfg.onState&&cfg.onState(st.g); }
+      else if(N.started&&st.ph==='lobby'){N.started=false;}
+    }
+  }
+  if(cfg.onSide&&N.started)ps.forEach(p=>{if(p.sameTab)return;const x=p.presence.x;if(x&&x!==lastX[p.peer]){lastX[p.peer]=x;const sl=N.pl.findIndex(s=>s.p===p.peer);cfg.onSide(sl,x)}});
+  if(cfg.onSide&&N.started)ps.forEach(p=>{if(p.sameTab)return;const x=p.presence.x;if(x&&x!==lastX[p.peer]){lastX[p.peer]=x;const sl=N.pl.findIndex(s=>s.p===p.peer);cfg.onSide(sl,x)}});
+  if(!N.started&&ph==='room')roomView();
+  if(N.started)hud();
+}
+function sendSt(){if(!rm)return;rm.presence({st:{ph:N.started?'play':'lobby',pl:N.pl,g:N.started?N.state:null},s:++stSeq}).catch(e=>{if(e&&e.code==='invalid_argument')console.warn('state too big',e.message)})}
+let rvKey='';
+function roomView(force){
+  const d=$('nx');d.hidden=false;
+  const ps=present();const canStart=N.isHost&&N.pl.length>=cfg.min;
+  const key=JSON.stringify([N.pl,N.isHost,hostPeer,ps.length,code]);if(!force&&key===rvKey&&d.querySelector('.nx-code'))return;rvKey=key;
+  d.innerHTML=`<div class="nx-card"><h2>${esc(cfg.name)}</h2><p class="nx-sub">Share this code with friends. They tap Join and type it in.</p>
+  <div class="nx-code">${esc(code.toUpperCase())}</div>
+  <ul class="nx-pl">${N.pl.map((p,i)=>`<li><span class="nx-dot" style="background:${N.color(i)}"></span>${esc(p.n)}${p.p===myPeer?' (you)':''}<small>${p.p===hostPeer?'host':''}</small></li>`).join('')||'<li>Connecting…</li>'}</ul>
+  ${ps.length>cfg.max?`<p class="nx-off">${ps.length-cfg.max} more will watch (max ${cfg.max} players).</p>`:''}
+  <div class="nx-col">${N.isHost?`<button id="nx-go" class="p" type="button" ${canStart?'':'disabled'}>${canStart?'Start game':`Waiting for ${cfg.min-N.pl.length} more…`}</button>`:'<button disabled type="button">Waiting for host to start…</button>'}
+  <button id="nx-copy" type="button">Copy code</button><button id="nx-back" type="button">Leave room</button></div><p class="nx-msg" id="nx-msg"></p></div>`;
+  if($('nx-go'))$('nx-go').onclick=()=>{N.started=true;N.mySlot=N.pl.findIndex(s=>s.p===myPeer);const g=cfg.start({players:N.pl.map(p=>({n:p.n,p:p.p})),solo:false});if(g.__pl){N.pl=g.__pl.map((x,i)=>Object.assign({},N.pl[i]||{},x));delete g.__pl}$('nx').hidden=true;hud();N.publish(g,true)};
+  $('nx-copy').onclick=()=>{try{navigator.clipboard.writeText(code.toUpperCase()).then(()=>msg('Code copied.'),()=>msg('Code: '+code.toUpperCase()))}catch(e){msg('Code: '+code.toUpperCase())}};
+  $('nx-back').onclick=()=>{leave();menu()};
+}
+N.publish=function(g,now){
+  N.state=g;cfg.onState&&cfg.onState(g);
+  if(!N.online||!N.isHost||!rm)return;
+  const gap=1000/(cfg.rate||12),t=performance.now();
+  if(now||t-lastNet>=gap){lastNet=t;clearTimeout(netT);netT=null;sendSt();}
+  else if(!netT)netT=setTimeout(()=>{netT=null;lastNet=performance.now();sendSt()},gap-(t-lastNet));
+};
+N.send=function(d){
+  if(N.mySlot<0)return;
+  if(!N.online||N.isHost){cfg.onInput&&cfg.onInput(N.mySlot,d);return}
+  rm&&rm.presence({in:{k:++inSeq,d}}).catch(()=>{});
+};
+N.side=function(d){if(N.online&&rm)rm.presence({x:d}).catch(e=>console.warn('side',e&&e.message))};
+N.isBot=i=>{const s=N.pl[i];return !!(s&&(s.bot||s.off))};
+N.name=i=>(N.pl[i]&&N.pl[i].n)||('Player '+(i+1));
+N.backToRoom=function(){ if(N.online&&N.isHost){N.started=false;sendSt();roomView(true)} else if(!N.online) menu(); };
+N.menu=()=>{leave();menu()};
+/* Saved progress: tied to the viewer's Claude account, so it follows them to any device. */
+let dbP=null,uid=null;
+function dbInit(){if(dbP)return dbP;const has=window.claude&&typeof claude.use==='function';
+  dbP=has?Promise.all([claude.use('db'),claude.use('user')]).then(async([db,u])=>{if(!db||!u)return null;uid=await u.id();return uid?db:null}).catch(()=>null):Promise.resolve(null);return dbP}
+N.load=async function(){let loc=null;try{loc=JSON.parse(LS('nx-save2-'+cfg.id)||'null')}catch(e){}
+  const db=await dbInit();let cl=null;
+  if(db){try{const sn=await Promise.race([db.collection('data/users/'+uid).doc(cfg.id).get(),new Promise((_,r)=>setTimeout(()=>r(0),10000))]);const v=sn&&sn.exists!==false&&sn.data?sn.data():null;if(v&&v.save)cl={save:JSON.parse(v.save),at:+v.at||0}}catch(e){}}
+  const best=[loc,cl].filter(Boolean).sort((a,b)=>b.at-a.at)[0];return best?best.save:null};
+let saveT=null,saveBusy=false,savePend=null;
+N.save=function(obj){savePend=obj;SS('nx-save2-'+cfg.id,JSON.stringify({save:obj,at:Date.now()}));clearTimeout(saveT);saveT=setTimeout(flush,1500)};
+async function flush(){if(saveBusy||!savePend)return;const db=await dbInit();if(!db)return;saveBusy=true;const o=savePend;savePend=null;
+  try{await db.collection('data/users/'+uid).doc(cfg.id).set({save:JSON.stringify(o),at:Date.now()})}catch(e){if(e&&e.code==='invalid_argument')console.warn('cloud save refused',e.message)}saveBusy=false;if(savePend)flush()}
+N.cloud=async()=>!!(await dbInit());
+addEventListener('pagehide',()=>{if(savePend)flush()});
+N.board=async function(score,label){const db=await dbInit();if(!db)return[];const nm=LS('nx-name')||'Player';
+  try{const ref=db.collection('board').doc(uid);const cur=await ref.get().catch(()=>null);const v=cur&&(cur.data?cur.data():cur);
+   if(score!=null&&(!v||!(v.score>=score)))await ref.set({n:nm.slice(0,14),score,label:String(label||'').slice(0,40),at:Date.now()});
+   const q=await db.collection('board').orderBy('score','desc').limit(10).get();return (q.docs||q||[]).map(d=>d.data?d.data():d)}catch(e){return[]}};
+
+/* Cheats: owner-only on claude.ai, and locked behind a password (only its SHA-256 is stored here). */
+let CH={},owner=false,kb='',unlocked=false;const PH='05e9609fbffea5170ac4e8842f3d01cfa0377c5a08801bfbf62e46b75059d7ef';
+try{unlocked=sessionStorage.getItem('nx-ul')==='1'}catch(e){}
+N.cheats=m=>{CH=Object.assign(CH,m)};
+N.owner=()=>owner;N.toast=t=>ctoast(t);
+const allowed=()=>owner||!(window.claude&&typeof claude.use==='function');
+function ctoast(t){let e=$('nx-ct');if(!e){e=document.createElement('div');e.id='nx-ct';e.style.cssText='position:fixed;left:50%;top:70px;transform:translateX(-50%);background:#111;color:#ffd60a;font:700 15px Inter,sans-serif;padding:10px 16px;border-radius:12px;z-index:99;border:2px solid #ffd60a;max-width:90vw;white-space:pre-line;text-align:center';document.body.appendChild(e)}e.textContent=t;e.hidden=false;clearTimeout(ctoast.t);ctoast.t=setTimeout(()=>e.hidden=true,t.length>60?6000:2400)}
+async function sha(t){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+function askPw(then){if($('nx-pw'))return;const w=document.createElement('div');w.id='nx-pw';w.style.cssText='position:fixed;inset:0;z-index:100;background:rgba(0,0,0,.7);display:grid;place-items:center;padding:16px';
+  w.innerHTML='<form style="background:#111;border:2px solid #ffd60a;border-radius:16px;padding:18px;width:min(340px,100%);display:grid;gap:10px;font:600 15px Inter,sans-serif;color:#fff"><b style="color:#ffd60a;font-size:18px">Cheat password</b><input type="password" autocomplete="off" style="font:16px Inter;padding:10px;border-radius:10px;border:0;min-height:44px" aria-label="Cheat password"><div style="display:flex;gap:8px"><button style="flex:1;min-height:44px;border:0;border-radius:10px;background:#ffd60a;font:700 15px Inter">Unlock</button><button type="button" style="min-height:44px;border:0;border-radius:10px;padding:0 14px;font:600 15px Inter">Cancel</button></div><small style="color:#ff8a8a;min-height:18px"></small></form>';
+  document.body.appendChild(w);const f=w.querySelector('form'),i=f.querySelector('input');setTimeout(()=>i.focus(),30);
+  f.querySelectorAll('button')[1].onclick=()=>w.remove();
+  f.onsubmit=async e=>{e.preventDefault();e.stopPropagation();let ok=false;try{ok=(await sha(i.value))===PH}catch(err){}if(ok){unlocked=true;try{sessionStorage.setItem('nx-ul','1')}catch(err){}w.remove();ctoast('Cheats unlocked');then&&then()}else{f.querySelector('small').textContent='Wrong password';i.value='';i.focus()}}}
+function gate(fn){if(!allowed())return;if(unlocked)fn();else askPw(fn)}
+function runCheat(k){if(N.online&&!N.isHost){ctoast('Cheats work when you host the room');return}try{CH[k][1]();ctoast('Cheat: '+CH[k][0])}catch(err){}}
+addEventListener('keydown',e=>{if(!allowed()||e.key.length!==1)return;const tg=e.target&&e.target.tagName;if(tg==='INPUT'||tg==='TEXTAREA')return;kb=(kb+e.key.toLowerCase()).slice(-16);
+  if(kb.endsWith('parvcheat')){kb='';gate(()=>ctoast('Cheat codes:\n'+Object.keys(CH).map(k=>k+' — '+CH[k][0]).join('\n')));return}
+  for(const k in CH){if(kb.endsWith(k)){kb='';gate(()=>runCheat(k));return}}},true);
+let tapN=0,tapT=0;addEventListener('pointerdown',e=>{if(!allowed())return;if(e.clientX>innerWidth-60&&e.clientY>innerHeight-60){const t=Date.now();tapN=t-tapT<500?tapN+1:1;tapT=t;if(tapN>=5){tapN=0;gate(cmenu)}}});
+function cmenu(){let m=$('nx-cm');if(m){m.remove();return}m=document.createElement('div');m.id='nx-cm';m.style.cssText='position:fixed;right:10px;bottom:70px;z-index:99;background:#111;border:2px solid #ffd60a;border-radius:14px;padding:10px;display:grid;gap:6px';
+  Object.keys(CH).forEach(k=>{const b=document.createElement('button');b.textContent=CH[k][0];b.style.cssText='min-height:40px;border:0;border-radius:10px;background:#ffd60a;color:#111;font:700 14px Inter;padding:0 12px';b.onclick=()=>runCheat(k);m.appendChild(b)});document.body.appendChild(m)}
+N.setup=function(c){cfg=c;ui();menu();
+  if(window.claude&&typeof claude.use==='function')claude.use('user').then(u=>u&&u.isOwner()).then(v=>{owner=!!v},()=>{});
+  const p=(window.claude&&typeof claude.use==='function')?claude.use('room'):Promise.resolve(null);
+  p.then(r=>{lobby=r;if(ph==='menu')menu()},()=>{});
+};
+})();
+</script>
+<script>{
+const D=[['Cutting Chai',4,1.5,6,'#b5651d'],['Samosa',60,3,60,'#e09f3e'],['Aloo Paratha',720,6,540,'#c8963e'],['Dal Makhani',8640,12,4320,'#9c2c13'],['Paneer Tikka',103680,24,51840,'#e85d04'],['Hyderabadi Biryani',1244160,48,622080,'#d4a017'],['Rajasthani Thali',14929920,96,7464960,'#bc4749'],['Shahi Feast',179159040,192,89579520,'#6a040f']];
+const GROW=[1.07,1.15,1.14,1.13,1.12,1.11,1.10,1.09];
+const CITY=[['Jaipur Highway',1],['Delhi',1.6],['Amritsar',2.5],['Mumbai',4],['Bengaluru',6.5],['Kolkata',10],['Goa',16],['London',25]];
+const MIL=[25,50,100,200,300,400,500];
+let S=null,mult=1,last=performance.now(),cook=D.map(()=>0),boardT=0;
+function fresh(){return{m:4,life:0,lv:D.map((_,i)=>i?0:1),chef:D.map(()=>0),stars:0,city:0,t:Date.now(),best:0}}
+function fmt(n){if(!isFinite(n))return'∞';if(n<1e5)return Math.floor(n).toLocaleString('en-IN');if(n<1e7)return(n/1e5).toFixed(2)+' L';if(n<1e12)return(n/1e7).toFixed(2)+' Cr';if(n<1e17)return(n/1e12).toFixed(2)+' L Cr';return n.toExponential(2).replace('e+',' e')}
+function speedMul(i){let k=1;MIL.forEach(m=>{if(S.lv[i]>=m)k*=2});return k}
+function time(i){return D[i][2]/speedMul(i)}
+function earn(i){return D[i][3]*S.lv[i]*(1+S.stars*.05)*CITY[S.city][1]}
+function cost(i,n){const b=D[i][1],r=GROW[i],l=S.lv[i];return b*Math.pow(r,l)*(Math.pow(r,n)-1)/(r-1)}
+function maxBuy(i){const b=D[i][1],r=GROW[i],l=S.lv[i];return Math.max(0,Math.floor(Math.log(S.m*(r-1)/(b*Math.pow(r,l))+1)/Math.log(r)))}
+function chefCost(i){return D[i][1]*25*(i+1)}
+function ips(){return D.reduce((a,_,i)=>a+(S.chef[i]&&S.lv[i]?earn(i)/time(i):0),0)}
+function gain(v){S.m+=v;S.life+=v}
+function starsFor(life){return Math.floor(Math.sqrt(life/4e6))}
+function build(){const g=document.getElementById('grid');g.innerHTML=D.map((d,i)=>`<div class="d" id="d${i}"><button class="plate" type="button" data-i="${i}" style="background:${d[4]}" aria-label="Cook ${d[0]}">${d[0].split(' ').map(w=>w[0]).join('').slice(0,2)}</button>
+<h3>${d[0]}<small id="lv${i}"></small></h3><div class="prog"><i id="p${i}"></i></div><div class="row"><span id="e${i}"></span><span id="t${i}"></span></div>
+<div class="btns"><button type="button" data-b="${i}" id="b${i}"></button><button type="button" class="c" data-c="${i}" id="c${i}"></button></div></div>`).join('')}
+function render(){document.getElementById('money').textContent='₹'+fmt(S.m);document.getElementById('ips').textContent='₹'+fmt(ips())+'/s';
+  document.getElementById('city').textContent='📍 '+CITY[S.city][0]+' ×'+CITY[S.city][1];document.getElementById('stars').textContent='★ '+S.stars+' (+'+S.stars*5+'%)';
+  D.forEach((d,i)=>{const n=mult||Math.max(1,maxBuy(i)),c=cost(i,n);const lk=!S.lv[i];document.getElementById('d'+i).classList.toggle('lock',lk);
+    document.getElementById('lv'+i).textContent=lk?'locked':'Lv '+S.lv[i]+(S.chef[i]?' · chef':'');
+    document.getElementById('e'+i).textContent=lk?'Unlock to start cooking':'₹'+fmt(earn(i))+' per dish';const nm=MIL.find(m=>m>S.lv[i]);document.getElementById('t'+i).textContent=lk?'':time(i).toFixed(time(i)<10?1:0)+'s'+(nm?' · 2× speed at '+nm:'');
+    const b=document.getElementById('b'+i);b.textContent=(lk?'Unlock':'Upgrade ×'+n)+' ₹'+fmt(c);b.disabled=S.m<c;
+    const cb=document.getElementById('c'+i);cb.textContent=S.chef[i]?'Chef cooking':'Hire chef ₹'+fmt(chefCost(i));cb.disabled=!!S.chef[i]||lk||S.m<chefCost(i);
+    document.querySelector(`.plate[data-i="${i}"]`).disabled=lk||!!S.chef[i]});
+  const next=starsFor(S.life)-S.stars;const fr=document.getElementById('fr');fr.textContent=S.city<CITY.length-1?'Open branch in '+CITY[S.city+1][0]+' (+'+Math.max(0,next)+'★)':'Expand again (+'+Math.max(0,next)+'★)';fr.disabled=next<1;
+  achv()}
+const ACH=[['First ₹1,000',s=>s.life>=1e3],['Lakhpati',s=>s.life>=1e5],['Crorepati',s=>s.life>=1e7],['100 Crore club',s=>s.life>=1e9],['Lakh Crore legend',s=>s.life>=1e12],['Hire 3 chefs',s=>s.chef.filter(Boolean).length>=3],['Full kitchen staff',s=>s.chef.every(Boolean)],['Chai Lv 100',s=>s.lv[0]>=100],['Biryani unlocked',s=>s.lv[5]>0],['Shahi Feast unlocked',s=>s.lv[7]>0],['Any dish Lv 300',s=>s.lv.some(l=>l>=300)],['Open a 2nd branch',s=>s.city>=1],['Mumbai branch',s=>s.city>=3],['Go international',s=>s.city>=7],['10 stars',s=>s.stars>=10],['100 stars',s=>s.stars>=100]];
+let achKey='';function achv(){const k=ACH.map(a=>a[1](S)?1:0).join('');if(k===achKey)return;if(achKey){ACH.forEach((a,i)=>{if(k[i]==='1'&&achKey[i]==='0')toast('Milestone: '+a[0])})}achKey=k;document.getElementById('ach').innerHTML=ACH.map((a,i)=>`<div class="${k[i]==='1'?'y':''}">${k[i]==='1'?'✓ ':''}${a[0]}</div>`).join('')}
+function toast(t){const e=document.getElementById('toast');e.textContent=t;e.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>e.hidden=true,3500)}
+document.getElementById('grid').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!S)return;
+  if(b.dataset.i!=null){const i=+b.dataset.i;if(!cook[i]&&S.lv[i])cook[i]=1e-6}
+  if(b.dataset.b!=null){const i=+b.dataset.b,n=mult||Math.max(1,maxBuy(i)),c=cost(i,n);if(S.m>=c){S.m-=c;S.lv[i]+=n;persist()}}
+  if(b.dataset.c!=null){const i=+b.dataset.c;if(S.m>=chefCost(i)&&!S.chef[i]){S.m-=chefCost(i);S.chef[i]=1;cook[i]=cook[i]||1e-6;persist()}}render()});
+document.querySelector('.bar').addEventListener('click',e=>{const b=e.target.closest('button[data-m]');if(!b)return;mult=+b.dataset.m;document.querySelectorAll('.bar [data-m]').forEach(x=>x.setAttribute('aria-pressed',x===b));render()});
+document.getElementById('fr').onclick=()=>{const add=starsFor(S.life)-S.stars;if(add<1)return;const ok=window.__frc===true;if(!ok){window.__frc=true;document.getElementById('fr').textContent='Tap again: restart with +'+add+'★ (money and levels reset)';setTimeout(()=>{window.__frc=false;render()},4000);return}
+  window.__frc=false;const st=S.stars+add,city=Math.min(CITY.length-1,S.city+1),life=S.life,best=Math.max(S.best||0,life);S=fresh();S.stars=st;S.city=city;S.life=life;S.best=best;cook=D.map(()=>0);toast('New branch open! ★ '+st);persist(true);render()};
+function persist(now){S.t=Date.now();NET.save(S);if(now||Date.now()-boardT>300000){boardT=Date.now();NET.board(Math.floor(S.life),CITY[S.city][0]).then(showBoard)}}
+function showBoard(b){const el=document.getElementById('lb');el.innerHTML=b&&b.length?b.map((r,i)=>`<div><span>${i+1}. ${NET.esc(r.n)} · ${NET.esc(r.label)}</span><b>₹${fmt(+r.score||0)}</b></div>`).join(''):'Open the game on claude.ai and share it with friends to see their dhabas here.'}
+function tick(){if(!S)return;const now=performance.now(),dt=Math.min(1,(now-last)/1000);last=now;
+  D.forEach((d,i)=>{if(!S.lv[i]||!cook[i])return;const T=time(i);cook[i]+=dt/T;if(cook[i]>=1){const n=Math.floor(cook[i]);gain(earn(i)*n);cook[i]=S.chef[i]?cook[i]-n:0;served+=n}
+    const p=document.getElementById('p'+i);if(p)p.style.width=(T<.25&&S.chef[i]?100:Math.min(100,cook[i]*100))+'%'})}
+let served=0,frames=0;
+setInterval(()=>{if(!S||!document.getElementById('d0'))return;tick();if(++frames%6===0)render()},50);
+setInterval(()=>{if(S)persist()},15000);
+// scene
+const sc=document.getElementById('scene'),sx=sc.getContext('2d');let cust=[];
+function scene(){const w=1200;sx.fillStyle='#ffd8a8';sx.fillRect(0,0,w,150);sx.fillStyle='#ffc078';sx.fillRect(0,110,w,40);sx.fillStyle='#868e96';sx.fillRect(0,128,w,22);sx.fillStyle='#fff';for(let x=0;x<w;x+=60)sx.fillRect(x,138,30,3);
+  sx.fillStyle='#8d5524';sx.fillRect(420,40,360,72);sx.fillStyle='#e85d04';sx.beginPath();sx.moveTo(400,44);sx.lineTo(600,8);sx.lineTo(800,44);sx.fill();
+  sx.fillStyle='#fff3bf';sx.font='800 20px Outfit';sx.textAlign='center';sx.fillText(S?CITY[S.city][0].toUpperCase()+' DHABA':'DHABA',600,38);
+  for(let k=0;k<4;k++){sx.fillStyle='#6f4518';sx.fillRect(445+k*85,86,50,6);sx.fillRect(452+k*85,92,4,18);sx.fillRect(484+k*85,92,4,18)}
+  sx.fillStyle='#ced4da';sx.fillRect(470,60,30,26);sx.fillStyle='rgba(255,255,255,.6)';const t=Date.now()/400;for(let k=0;k<3;k++){sx.beginPath();sx.arc(485+Math.sin(t+k)*6,52-k*12-(t*10%12),5+k*2,0,7);sx.fill()}
+  const rate=S?Math.min(14,1+Math.log10(1+ips())*1.6):1;if(Math.random()<rate/120)cust.push({x:Math.random()<.5?-20:1220,y:112,c:['#e63946','#457b9d','#2a9d8f','#f4a261','#9b5de5'][Math.random()*5|0],s:0,t:0,seat:Math.random()*4|0});
+  cust=cust.filter(c=>{const tx=470+c.seat*85;if(c.s===0){c.x+=Math.sign(tx-c.x)*2;if(Math.abs(tx-c.x)<3){c.s=1;c.t=200}}else if(c.s===1){if(--c.t<0)c.s=2}else c.x+=c.x<600?-2.2:2.2;
+    sx.fillStyle=c.c;sx.fillRect(c.x-7,c.y-26,14,18);sx.fillStyle='#e0ac69';sx.beginPath();sx.arc(c.x,c.y-32,7,0,7);sx.fill();sx.fillStyle='#343a40';sx.fillRect(c.x-6,c.y-8,4,10);sx.fillRect(c.x+2,c.y-8,4,10);return c.x>-40&&c.x<1240});
+  requestAnimationFrame(scene)}
+requestAnimationFrame(scene);
+async function start(){S=fresh();const sv=await NET.load();if(sv&&sv.lv&&sv.lv.length===D.length){S=Object.assign(fresh(),sv);const away=Math.min(8*3600,(Date.now()-(sv.t||Date.now()))/1000);const off=ips()*away;if(off>1){gain(off);setTimeout(()=>toast('Welcome back! Your chefs earned ₹'+fmt(off)+' while you were away.'),400)}}
+  D.forEach((_,i)=>{if(S.chef[i])cook[i]=1e-6});build();render();NET.board(null).then(showBoard)}
+NET.cheats({parvcash:['Lots of money',()=>{gain(Math.max(1e7,S.m*10));render()}],parvstar:['+10 stars',()=>{S.stars+=10;render()}],parvchef:['Unlock all dishes and chefs',()=>{S.lv=S.lv.map(l=>Math.max(l,1));S.chef=S.chef.map(()=>1);D.forEach((_,i)=>cook[i]=cook[i]||1e-6);render()}]});
+NET.setup({id:'dhaba',name:'Dhaba Tycoon',tag:'Start with a chai stall, build a dhaba empire across India and beyond.',min:1,max:1,noRooms:true,soloLabel:'Open my dhaba',roomNote:'Compete with friends on the leaderboard.',
+  start:()=>{start();return{}},onState:()=>{}});
+}</script></body></html>

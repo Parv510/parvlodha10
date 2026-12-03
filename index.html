@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Parv's Games</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;700&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* VOICE: tidy personal launcher, warm and quick to scan
+   IDEA: a toy-shelf / app drawer — every artifact a coloured tile
+   PICTURE: the tile grid itself, filterable
+   COLOUR and TYPE: deep ink ground, saturated tile colours per item; Outfit + Inter
+   LAYOUT: title + search, tabs, then grouped tile grids */
+:root{color-scheme:light dark;--bg:light-dark(#f6f4ef,#121318);--ink:light-dark(#16171c,#f1efe9);--mut:light-dark(#5d5f68,#a3a5ae);--card:light-dark(#fff,#1c1d24);--line:light-dark(#e3e0d8,#2a2b33);--acc:#ff6b2c}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px);max-width:1240px;margin:0 auto}
+h1{font:700 clamp(32px,5vw,48px)/1.05 Outfit,sans-serif;margin:0 0 6px;text-wrap:balance}
+h2{font:700 22px/1.2 Outfit,sans-serif;margin:34px 0 14px;display:flex;gap:10px;align-items:baseline}
+h2 small{font:500 14px Inter,sans-serif;color:var(--mut)}
+.sub{color:var(--mut);margin:0 0 20px}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+input{font:16px Inter,sans-serif;padding:11px 14px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);flex:1 1 240px;min-height:44px}
+input:focus,button:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.tabs{display:flex;flex-wrap:wrap;gap:6px}
+.tabs button{font:500 15px Inter,sans-serif;min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.tabs button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));gap:14px}
+a.t{display:flex;flex-direction:column;text-decoration:none;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden;transition:transform .15s,box-shadow .15s}
+a.t:hover{transform:translateY(-3px);box-shadow:0 10px 24px rgba(0,0,0,.14)}
+.art{height:110px;position:relative;display:grid;place-items:center}
+.art svg{width:56px;height:56px;filter:drop-shadow(0 4px 6px rgba(0,0,0,.25))}
+.art .d{position:absolute;right:10px;top:10px;font:500 12px Inter;background:rgba(0,0,0,.28);color:#fff;padding:2px 8px;border-radius:999px}
+.tx{padding:12px 14px 14px}
+.tx b{font:700 17px/1.25 Outfit,sans-serif;display:block}
+.tx p{margin:4px 0 0;font-size:13.5px;line-height:1.45;color:var(--mut)}
+.empty{color:var(--mut);padding:30px 0}
+@media(prefers-reduced-motion:reduce){a.t{transition:none}a.t:hover{transform:none}}
+</style></head><body>
+<main class="band">
+<h1>Parv's games</h1>
+<p class="sub" id="count">All 25 games in one place. In an online game, make a room and share the 4-letter code with friends.</p>
+<div class="bar"><input id="q" type="search" placeholder="Search games…" aria-label="Search artifacts"><div class="tabs" id="tabs"></div></div>
+<div id="out"></div>
+</main>
+<script>{
+const U='';
+const G={party:'M7 7a5 5 0 110 10A5 5 0 017 7zm10 0a5 5 0 110 10 5 5 0 010-10z',fight:'M3 21l7-7M14 3l7 7-9 9-3-1-1-3 9-9M5 14l5 5',long:'M12 2l3 7h7l-5.5 4.5 2 7.5L12 16.5 5.5 21l2-7.5L2 9h7z',game:'M12 2l3 7h7l-5.5 4.5 2 7.5L12 16.5 5.5 21l2-7.5L2 9h7z',tool:'M12 3a9 9 0 100 18 9 9 0 000-18zm1 4h-2v6l5 3 1-1.7-4-2.3z',doc:'M6 2h9l5 5v15H6zM14 3v5h5M9 12h8M9 16h8'};
+const A=[
+['Ludo','Classic 4-colour Ludo. Online with 2–4 friends or vs 3 computers.','ludo/index.html','party','#e63946','New · Online'],
+['Carrom','Flick the striker and pocket your coins. 2–4 players online.','carrom/index.html','party','#b5651d','New · Online'],
+['Chaar Line 3D','Drop 3D discs into a real board. Four in a row vs a friend or the computer.','chaar-line-3d/index.html','party','#5b2a86','3D · Online'],
+['Draw & Guess','One draws, everyone guesses. 2–8 friends online.','draw-and-guess/index.html','party','#ff7a00','New · Online'],
+['Bluff 3D','Play cards face down, lie straight-faced, shout BLUFF. 2–8 online or vs computers.','bluff-3d/index.html','party','#8a1020','New · 3D · Online'],
+['Ulta Pulta 3D','Card game at a 3D table with friends around you. Up to 8 online.','ulta-pulta-3d/index.html','party','#1f7a4d','3D · Online'],
+['Kabaddi 3D','Raid, tag and dive-tackle in a 3D stadium. Up to 8 friends online.','kabaddi-3d/index.html','party','#e76f51','3D · Online'],
+['Desi Quiz 3D','Game-show stage with your friends on podiums. Up to 8 online.','desi-quiz-3d/index.html','party','#7209b7','3D · Online'],
+['Akhada Fighters 3D','Tekken-style 3D fighting: combos, launchers, juggles, throws, Rage Arts.','akhada-fighters-3d/index.html','fight','#d00000','3D · Online 1v1'],
+['Talwar Duel 3D','Sword duel in a moonlit palace: guards, parries, lunges, sidesteps.','talwar-duel-3d/index.html','fight','#3c096c','3D · Online 1v1'],
+['Dhaba Tycoon','Grow a chai stall into a dhaba empire. Hours of play, progress saved.','dhaba-tycoon/index.html','long','#e85d04','New · Saves'],
+['Rajya','Build a kingdom, train an army and take 30 forts. Progress saved.','rajya/index.html','long','#6a040f','New · Saves'],
+['Kai Po Che','A 3D Uttarayan kite-fighting game on Ahmedabad rooftops.','kai-po-che/index.html','game','#ff9f1c','4 Nov'],
+['Kai Po Che 3D','Kite-flying game, 3D version.','kai-po-che-3d/index.html','game','#f4a259','3 Nov'],
+['Kai Po Che (first version)','The original kite game.','kai-po-che-first/index.html','game','#e9c46a','2 Nov'],
+['Last Light','Lighthouse keeper on a storm night, warning ships off a reef.','last-light/index.html','game','#264653','3 Nov'],
+['Ember Hollow','3D atmospheric game.','ember-hollow/index.html','game','#9d2f1e','3 Nov'],
+['Galli Rush','Indian street runner game.','galli-rush/index.html','game','#e76f51','3 Nov'],
+['Blacklight','First-person 4v4 laser tag in a neon UV arena.','blacklight/index.html','game','#7b2ff7','4 Nov'],
+['Kainchi Hair Salon','3D Indian barber shop: cut hair to match each style.','kainchi-hair-salon/index.html','game','#c0392b','4 Nov'],
+['Andaman Deep','Scuba dive a coral reef and a 1942 shipwreck.','andaman-deep/index.html','game','#0077b6','4 Nov'],
+['Wet Neon','Neon night game.','wet-neon/index.html','game','#d6177d','4 Nov'],
+['Gully Cricket','3D street cricket with a 12-team mohalla league.','gully-cricket/index.html','game','#2a9d8f','4 Nov'],
+['Foosball Table','Turn-based 3D foosball. Now online: friend plays the other team.','foosball/index.html','party','#3a7d44','3D · Online'],
+['Handball Arena','1P vs CPU or 2 players, with passing, fouls and penalties.','handball-arena/index.html','game','#1d4ed8','6 Nov']];
+A.splice(0,A.length,...A.filter(a=>a[3]!='tool'&&a[3]!='doc'));
+const S={all:'All',party:'Party',fight:'Fighting',long:'Long play',game:'3D'},L={party:'Play with friends online',fight:'Fighting',long:'Long games · progress saved',game:'3D games'};
+const esc=s=>s.replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+let cat='all';const q=document.getElementById('q'),out=document.getElementById('out'),tabs=document.getElementById('tabs');
+const tile=a=>`<a class="t" href="${U+a[2]}"><div class="art" style="background:linear-gradient(135deg,${a[4]},color-mix(in srgb,${a[4]} 60%,#000))"><span class="d">${a[5]}</span><svg viewBox="0 0 24 24" fill="${a[3]=='fight'?'none':'#fff'}" stroke="#fff" stroke-width="${a[3]=='fight'?1.8:0}" stroke-linejoin="round"><path d="${G[a[3]]}"/></svg></div><div class="tx"><b>${esc(a[0])}</b><p>${esc(a[1])}</p></div></a>`;
+function draw(){
+  tabs.innerHTML=Object.keys(S).map(k=>`<button data-k="${k}" aria-pressed="${k==cat}">${S[k]} ${k=='all'?A.length:A.filter(a=>a[3]==k).length}</button>`).join('');
+  const t=q.value.trim().toLowerCase();
+  const f=A.filter(a=>(cat=='all'||a[3]==cat)&&(!t||(a[0]+' '+a[1]).toLowerCase().includes(t)));
+  out.innerHTML=f.length?['party','fight','long','game'].map(k=>{const r=f.filter(a=>a[3]==k);return r.length?`<h2>${L[k]} <small>${r.length}</small></h2><div class="grid">${r.map(tile).join('')}</div>`:''}).join(''):'<p class="empty">Nothing matches that search.</p>';
+}
+tabs.addEventListener('click',e=>{const b=e.target.closest('button');if(b){cat=b.dataset.k;draw()}});
+q.addEventListener('input',draw);
+draw();
+}</script>
+</body></html>

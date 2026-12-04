@@ -145,6 +145,15 @@ h1{font:400 clamp(34px,4.6vw,54px)/1 'Rozha One',serif;margin:0 0 6px}
 .avs button:hover{transform:scale(1.08)}
 .avs button[aria-checked=true]{border-color:var(--marigold);background:#f6a91f22}
 .l-msg{color:#ff9b93;font-size:14px;min-height:20px;margin:8px 0 0}
+.auth-btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;height:52px;border-radius:14px;border:0;background:#fff;color:#1f1f1f;font-weight:700;font-size:17px;margin-bottom:14px;transition:filter .2s}
+.auth-btn:hover{filter:brightness(.95)}
+.auth-btn svg{width:20px;height:20px}
+.or{display:flex;align-items:center;gap:10px;color:var(--mute);font-size:14px;margin:4px 0 14px}
+.or::before,.or::after{content:"";flex:1;height:1px;background:var(--line)}
+.l-row{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:10px}
+.l-link{background:none;border:0;color:var(--mute);text-decoration:underline;font-size:14px;padding:4px 0}
+.l-link:hover{color:var(--paper)}
+.l-card .play.alt{background:var(--peacock);color:#04201e}
 .l-out{background:none;border:0;color:var(--mute);text-decoration:underline;font-size:14px;margin-top:10px;padding:4px 0}
 /* online / chat tabs */
 .tabs{display:flex;gap:4px;background:var(--ink);border-radius:999px;padding:4px;margin:0 0 12px}
@@ -225,14 +234,27 @@ h1{font:400 clamp(34px,4.6vw,54px)/1 'Rozha One',serif;margin:0 0 6px}
   </aside>
 </div>
 
-<div class="login" id="login" hidden><form class="l-card" id="loginForm" novalidate>
+<div class="login" id="login" hidden>
+<form class="l-card" id="authForm" novalidate hidden>
+  <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2 28 14 16 26 4 14z" fill="#f6a91f"/><path d="M16 2v24M4 14h24" stroke="#17123a" stroke-width="1.6"/><path d="M16 26c-1 3 1 4 3 4" stroke="#e5483f" stroke-width="2" fill="none" stroke-linecap="round"/></svg>
+  <h2 id="aTitle">Sign in</h2><p>Use your Google account or an email and password. Friends see your name in the online list and chat.</p>
+  <button class="auth-btn" type="button" id="gBtn"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3 0 5.8 1.1 7.9 3l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3 0 5.8 1.1 7.9 3l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>Continue with Google</button>
+  <div class="or">or use email</div>
+  <label for="aEmail">Email</label><input id="aEmail" type="email" autocomplete="email" placeholder="you@example.com">
+  <label for="aPass">Password</label><input id="aPass" type="password" autocomplete="current-password" placeholder="At least 6 characters">
+  <button class="play" type="submit" id="aGo">Sign in</button>
+  <p class="l-msg" id="aMsg" role="status"></p>
+  <div class="l-row"><button class="l-link" type="button" id="aSwap">New here? Create an account</button><button class="l-link" type="button" id="aForgot">Forgot password?</button></div>
+  <div class="l-row"><button class="l-link" type="button" id="aGuest">Play as a guest instead</button></div>
+</form>
+<form class="l-card" id="loginForm" novalidate>
   <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2 28 14 16 26 4 14z" fill="#f6a91f"/><path d="M16 2v24M4 14h24" stroke="#17123a" stroke-width="1.6"/><path d="M16 26c-1 3 1 4 3 4" stroke="#e5483f" stroke-width="2" fill="none" stroke-linecap="round"/></svg>
   <h2>Who's playing?</h2><p>Pick a name and an avatar. Friends see them in the online list, in chat and in every game.</p>
   <label for="lName">Your name</label><input id="lName" maxlength="14" autocomplete="nickname" placeholder="e.g. Parv">
   <label id="avL">Your avatar</label><div class="avs" id="avs" role="radiogroup" aria-labelledby="avL"></div>
   <button class="play" type="submit" id="lGo">Let's play</button>
   <p class="l-msg" id="lMsg" role="status"></p>
-  <button class="l-out" type="button" id="lOut" hidden>Log out of this device</button>
+  <button class="l-out" type="button" id="lOut" hidden>Sign out</button>
 </form></div>
 <div class="scrim" id="scrim"></div>
 <section class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sTitle" aria-hidden="true">
@@ -247,6 +269,7 @@ h1{font:400 clamp(34px,4.6vw,54px)/1 'Rozha One',serif;margin:0 0 6px}
   <div class="s-foot"><button class="play" id="play" type="button">Play</button><p id="sMsg" role="status"></p></div>
 </section>
 
+<script src="kit/firebase-config.js"></script>
 <script src="kit/net.js"></script>
 <script>
 /* f folder, n name, d description, k kind, min/max online players, loc same-device max (0 none), solo:0 no solo, raw: open as-is, nw new */
@@ -295,19 +318,42 @@ $('sub').textContent=G.length+' games. Choose one, set how many are playing, and
 /* login: a profile (name + avatar) remembered on this device */
 const AVS=['🦁','🐯','🐼','🦊','🐸','🐵','🦄','🐙','🐲','🦚','🐘','🐧','🦉','🐢','🌶️','⚡'];
 let myAv=LS('nx-av')||'',lAv='';
-const signedIn=()=>!!(LS('nx-av')&&LS('nx-name')&&LS('nx-signed'));
+let FB=!!window.FIREBASE_CONFIG;let auth=null,user=null,authReady=!FB,signUp=false;
+const signedIn=()=>!!(LS('nx-av')&&LS('nx-name')&&LS('nx-signed')&&(!FB||user||LS('nx-guest')));
 function showMe(){$('meAv').textContent=LS('nx-av')||'🙂';$('meName').textContent=signedIn()?LS('nx-name'):'Sign in'}
-function openLogin(edit){$('login').hidden=false;$('lName').value=signedIn()?LS('nx-name'):'';lAv=LS('nx-av')||AVS[Math.random()*AVS.length|0];$('lOut').hidden=!edit;$('lMsg').textContent='';$('lGo').textContent=edit?'Save':"Let's play";
+function openAuth(){if(!FB)return openLogin(false);$('login').hidden=false;$('loginForm').hidden=true;$('authForm').hidden=false;$('aMsg').textContent='';setTimeout(()=>$('aEmail').focus(),60)}
+function openLogin(edit){$('authForm').hidden=true;$('loginForm').hidden=false;$('login').hidden=false;$('lName').value=signedIn()?LS('nx-name'):'';lAv=LS('nx-av')||AVS[Math.random()*AVS.length|0];$('lOut').hidden=!edit;$('lMsg').textContent='';$('lGo').textContent=edit?'Save':"Let's play";
   $('avs').innerHTML=AVS.map(a=>`<button type="button" role="radio" aria-checked="${a===lAv}" aria-label="Avatar ${a}">${a}</button>`).join('');setTimeout(()=>$('lName').focus(),60)}
 $('avs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;lAv=b.textContent;$('avs').querySelectorAll('button').forEach(x=>x.setAttribute('aria-checked',x===b))});
 $('loginForm').addEventListener('submit',e=>{e.preventDefault();const n=$('lName').value.replace(/\s+/g,' ').trim().slice(0,14);
   if(n.length<2){$('lMsg').textContent='Names need at least 2 letters.';$('lName').focus();return}
   if(others().some(p=>String(p.presence.n).toLowerCase()===n.toLowerCase())){$('lMsg').textContent=`Someone online is already called ${n}. Try another name.`;$('lName').focus();return}
-  SS('nx-name',n);SS('nx-av',lAv);SS('nx-signed','1');NET.siteName(n);$('login').hidden=true;showMe();renderPeople();renderChat(lastLog)});
-$('lOut').onclick=()=>{try{['nx-name','nx-av','nx-signed'].forEach(k=>localStorage.removeItem(k))}catch(e){}NET.siteName('Player');showMe();openLogin(false)};
-$('meBtn').onclick=()=>openLogin(signedIn());
+  SS('nx-name',n);SS('nx-av',lAv);SS('nx-signed','1');if(user)SS('nx-prof-'+user.uid,JSON.stringify({n,a:lAv}));NET.siteName(n);$('login').hidden=true;showMe();renderPeople();renderChat(lastLog)});
+$('lOut').onclick=async()=>{try{['nx-name','nx-av','nx-signed','nx-guest'].forEach(k=>localStorage.removeItem(k))}catch(e){}if(auth&&user){try{await auth.signOut()}catch(e){}}NET.siteName('Player');showMe();FB?openAuth():openLogin(false)};
+$('meBtn').onclick=()=>signedIn()?openLogin(true):(FB&&!user&&!LS('nx-guest')?openAuth():openLogin(false));
+/* Firebase sign-in: Google or email + password. Profile (name + avatar) is kept per account on this device. */
+const aErr=e=>({'auth/invalid-email':'That email address doesn’t look right.','auth/missing-password':'Type your password.','auth/weak-password':'Passwords need at least 6 characters.','auth/email-already-in-use':'That email already has an account. Sign in instead.','auth/invalid-credential':'Email or password is wrong.','auth/wrong-password':'Email or password is wrong.','auth/user-not-found':'No account with that email. Create one instead.','auth/too-many-requests':'Too many tries. Wait a minute and try again.','auth/unauthorized-domain':'This website isn’t on the Firebase authorized domains list yet.','auth/popup-closed-by-user':'The Google window was closed before signing in.','auth/network-request-failed':'No internet connection. Check it and try again.'}[e&&e.code]||'Sign-in didn’t work. Try again.');
+function afterAuth(u){user=u;SS('nx-uid',u.uid);try{localStorage.removeItem('nx-guest')}catch(e){}
+  const k='nx-prof-'+u.uid;let pr=null;try{pr=JSON.parse(LS(k)||'null')}catch(e){}
+  if(pr&&pr.n&&pr.a){SS('nx-name',pr.n);SS('nx-av',pr.a);SS('nx-signed','1');NET.siteName(pr.n);$('login').hidden=true;showMe();renderPeople();return}
+  try{localStorage.removeItem('nx-signed')}catch(e){}SS('nx-name',(u.displayName||(u.email||'').split('@')[0]||'').split(' ')[0].slice(0,14));openLogin(false);$('lName').value=LS('nx-name')||'';$('lGo').textContent="Let's play"}
+/* The Firebase SDK loads in the background so a slow or blocked Google server never freezes the page. */
+function loadFb(){return new Promise((ok,bad)=>{const u=['firebase-app-compat.js','firebase-auth-compat.js'];const t=setTimeout(()=>bad(new Error('timeout')),12000);
+  (function nx(i){if(i>=u.length){clearTimeout(t);return ok()}const sc=document.createElement('script');sc.src='https://www.gstatic.com/firebasejs/10.14.1/'+u[i];sc.onload=()=>nx(i+1);sc.onerror=()=>{clearTimeout(t);bad(new Error('load'))};document.head.appendChild(sc)})(0)})}
+function fbOff(e){console.warn('Sign-in unavailable',e);FB=false;authReady=true;showMe();if(!signedIn()){openLogin(false);$('lMsg').textContent='Google and email sign-in can’t be reached right now, so you’re playing as a guest.'}}
+if(FB)loadFb().then(()=>{firebase.initializeApp(window.FIREBASE_CONFIG);auth=firebase.auth();auth.useDeviceLanguage();
+  auth.getRedirectResult().catch(e=>{openAuth();$('aMsg').textContent=aErr(e)});
+  auth.onAuthStateChanged(u=>{authReady=true;if(u)afterAuth(u);else{user=null;if(!LS('nx-guest')){try{localStorage.removeItem('nx-signed')}catch(e){}showMe();openAuth()}}})}).catch(fbOff);
+$('gBtn').onclick=async()=>{$('aMsg').textContent='';const pv=new firebase.auth.GoogleAuthProvider();pv.setCustomParameters({prompt:'select_account'});
+  try{await auth.signInWithPopup(pv)}catch(e){if(e&&(e.code==='auth/popup-blocked'||e.code==='auth/operation-not-supported-in-this-environment'))auth.signInWithRedirect(pv);else $('aMsg').textContent=aErr(e)}};
+$('authForm').addEventListener('submit',async e=>{e.preventDefault();$('aMsg').textContent='';const em=$('aEmail').value.trim(),pw=$('aPass').value;$('aGo').disabled=true;
+  try{signUp?await auth.createUserWithEmailAndPassword(em,pw):await auth.signInWithEmailAndPassword(em,pw)}catch(err){$('aMsg').textContent=aErr(err)}$('aGo').disabled=false});
+$('aSwap').onclick=()=>{signUp=!signUp;$('aTitle').textContent=signUp?'Create an account':'Sign in';$('aGo').textContent=signUp?'Create account':'Sign in';$('aSwap').textContent=signUp?'Have an account? Sign in':'New here? Create an account';$('aPass').autocomplete=signUp?'new-password':'current-password';$('aMsg').textContent=''};
+$('aForgot').onclick=async()=>{const em=$('aEmail').value.trim();if(!em){$('aMsg').textContent='Type your email above first, then tap Forgot password.';$('aEmail').focus();return}
+  try{await auth.sendPasswordResetEmail(em);$('aMsg').textContent='Check your inbox for a link to reset your password.'}catch(err){$('aMsg').textContent=aErr(err)}};
+$('aGuest').onclick=()=>{SS('nx-guest','1');openLogin(false)};
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('login').hidden&&signedIn())$('login').hidden=true},true);
-showMe();if(!signedIn())openLogin(false);
+showMe();if(!FB&&!signedIn())openLogin(false);if(FB&&LS('nx-guest')&&!signedIn())openLogin(false);
 
 /* grid */
 const playing=g=>people.filter(p=>!p.isMe&&p.presence.at===g.n).length;

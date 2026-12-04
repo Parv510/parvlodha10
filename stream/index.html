@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>My PC &amp; PS5 · Parv Studying</title>
+<meta name="description" content="Play the games on your own PC and PS5 from another device: setup guide and connection check.">
+<meta name="theme-color" content="#17123a">
+<link rel="icon" href="../assets/kite.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rozha+One&family=Hind:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--sky:#17123a;--dusk:#221b4f;--dusk2:#2c2560;--ink:#130f30;--marigold:#f6a91f;--peacock:#22a7a0;--sindoor:#e5483f;--paper:#fcf4e3;--mute:#b8b0dc;--line:#3a3272;--green:#3ddc84;--ease:cubic-bezier(.2,.8,.2,1)}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+body{margin:0;background:var(--sky);color:var(--paper);font:16px/1.6 Hind,system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(1000px 520px at 80% -10%,#3b2d7a 0,transparent 60%),radial-gradient(800px 500px at -10% 40%,#1f3c6b44 0,transparent 60%)}
+a{color:inherit}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--marigold);outline-offset:2px;border-radius:8px}
+.top{position:sticky;top:0;z-index:5;background:#17123ad9;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.top-in{max-width:1080px;margin:0 auto;padding:0 clamp(14px,3vw,28px);height:64px;display:flex;align-items:center;gap:14px}
+.logo{display:flex;align-items:center;gap:10px;text-decoration:none;font:400 20px/1 "Rozha One",serif}
+.logo img{width:28px;height:28px}
+.back{margin-left:auto;text-decoration:none;font-weight:600;color:var(--mute);padding:10px 14px;border:1px solid var(--line);border-radius:999px;min-height:44px;display:flex;align-items:center}
+.back:hover{color:var(--paper);border-color:var(--mute)}
+main{max-width:1080px;margin:0 auto;padding:clamp(20px,4vw,40px) clamp(14px,3vw,28px) 80px}
+h1{font:400 clamp(34px,6vw,56px)/1.05 "Rozha One",serif;margin:0 0 10px;text-wrap:balance}
+.lede{color:var(--mute);max-width:62ch;margin:0 0 22px;font-size:17px}
+.note{border:1px solid var(--line);border-left:4px solid var(--marigold);background:var(--dusk);border-radius:14px;padding:14px 16px;max-width:76ch;margin:0 0 28px}
+.note b{color:var(--marigold)}
+.tabs{display:flex;gap:8px;margin:0 0 18px;flex-wrap:wrap}
+.tabs button{min-height:48px;padding:0 20px;border-radius:999px;border:1px solid var(--line);background:transparent;font-weight:600;color:var(--mute)}
+.tabs button[aria-selected=true]{background:var(--paper);color:var(--ink);border-color:var(--paper)}
+.panel{background:var(--dusk);border:1px solid var(--line);border-radius:22px;padding:clamp(18px,3vw,30px)}
+.panel[hidden]{display:none}
+.panel h2{font:400 28px/1.15 "Rozha One",serif;margin:0 0 4px}
+.panel>p{color:var(--mute);margin:0 0 18px;max-width:66ch}
+.prog{display:flex;align-items:center;gap:12px;margin:0 0 18px;font-weight:600}
+.bar{flex:1;height:10px;border-radius:999px;background:var(--ink);overflow:hidden;max-width:320px}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--peacock),var(--green));border-radius:999px;transition:width .4s var(--ease)}
+ol.steps{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.steps li{display:grid;grid-template-columns:auto 1fr;gap:14px;align-items:start;background:var(--dusk2);border:1px solid var(--line);border-radius:16px;padding:14px 16px;transition:opacity .2s}
+.steps li.done{opacity:.62}
+.steps input{appearance:none;-webkit-appearance:none;width:28px;height:28px;margin:2px 0 0;border:2px solid var(--mute);border-radius:8px;background:var(--ink);cursor:pointer;display:grid;place-items:center;flex:none}
+.steps input:checked{background:var(--green);border-color:var(--green)}
+.steps input:checked::after{content:"";width:7px;height:13px;border:solid var(--ink);border-width:0 3px 3px 0;transform:rotate(45deg) translate(-1px,-1px)}
+.steps label{font-weight:700;display:block;cursor:pointer}
+.steps .where{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;padding:2px 8px;border-radius:999px;margin-right:8px;background:var(--ink);color:var(--marigold);vertical-align:2px}
+.steps p{margin:4px 0 0;color:var(--mute);font-size:15px}
+.steps p a,.tips a{color:var(--paper);text-decoration:underline;text-decoration-color:var(--marigold);text-underline-offset:3px}
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;margin:10px 8px 0 0;border-radius:12px;background:var(--marigold);color:#241400;font-weight:700;text-decoration:none;border:0}
+.btn.ghost{background:transparent;color:var(--paper);border:1px solid var(--line)}
+.btn:hover{filter:brightness(1.08)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px;margin-top:26px}
+.card{background:var(--dusk);border:1px solid var(--line);border-radius:22px;padding:22px}
+.card h3{font:400 22px/1.2 "Rozha One",serif;margin:0 0 8px}
+.card p{color:var(--mute);margin:0 0 12px}
+.tips{margin:0;padding-left:20px;color:var(--mute)}
+.tips li{margin:6px 0}
+.tips b{color:var(--paper)}
+.res{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0 4px}
+.res div{background:var(--ink);border-radius:14px;padding:12px;text-align:center}
+.res b{display:block;font:400 26px/1.1 "Rozha One",serif;font-variant-numeric:tabular-nums}
+.res span{font-size:13px;color:var(--mute)}
+#verdict{margin:12px 0 0;font-weight:600;min-height:1.6em}
+#verdict.ok{color:var(--green)}#verdict.mid{color:var(--marigold)}#verdict.bad{color:#ff8a80}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<header class="top"><div class="top-in">
+  <a class="logo" href="../"><img src="../assets/kite.svg" alt=""><span>Parv Studying</span></a>
+  <a class="back" href="../">All games</a>
+</div></header>
+<main>
+  <h1>My PC &amp; PS5</h1>
+  <p class="lede">Play the games that are installed on your own gaming PC or PS5 from your MacBook, wherever you are. Follow the steps once, then it is two clicks every time after.</p>
+  <div class="note"><b>How this works:</b> the game keeps running on your PC or PS5 at home, and a small free app on your MacBook shows the picture and sends your controls back. That app does the streaming, not this website, so the game opens in the app's window. This page is your setup guide, checklist and connection test.</div>
+
+  <div class="tabs" role="tablist" aria-label="Which machine">
+    <button type="button" role="tab" id="t-pc" aria-controls="p-pc" aria-selected="true">Gaming PC</button>
+    <button type="button" role="tab" id="t-ps" aria-controls="p-ps" aria-selected="false">PS5</button>
+  </div>
+
+  <section class="panel" id="p-pc" role="tabpanel" aria-labelledby="t-pc">
+    <h2>PC games with Sunshine + Moonlight</h2>
+    <p>Sunshine goes on the gaming PC and sends the game. Moonlight goes on the MacBook and receives it. Both are free. Do the installs with a parent.</p>
+    <div class="prog"><div class="bar"><i id="b-pc"></i></div><span id="n-pc"></span></div>
+    <ol class="steps" data-k="pc">
+      <li><input type="checkbox" id="pc1"><div><label for="pc1"><span class="where">On the PC</span>Install Sunshine</label><p>Download the Windows installer, run it, and let it start with Windows.</p><a class="btn" href="https://app.lizardbyte.dev/Sunshine/" target="_blank" rel="noopener">Get Sunshine</a></div></li>
+      <li><input type="checkbox" id="pc2"><div><label for="pc2"><span class="where">On the PC</span>Open Sunshine's settings page and make a login</label><p>Right-click the Sunshine icon near the clock and choose Open Sunshine. It opens a page in the browser at <b>https://localhost:47990</b>. The browser warns about the certificate the first time: that is normal for this local page. Choose a username and password and keep them safe.</p></div></li>
+      <li><input type="checkbox" id="pc3"><div><label for="pc3"><span class="where">On the PC</span>Plug the PC into the router with a cable</label><p>An ethernet cable makes the biggest difference to lag. Wi-Fi on the PC is the most common reason streams stutter.</p></div></li>
+      <li><input type="checkbox" id="pc4"><div><label for="pc4"><span class="where">On the MacBook</span>Install Moonlight</label><p>Download the macOS version and move it to Applications.</p><a class="btn" href="https://moonlight-stream.org/" target="_blank" rel="noopener">Get Moonlight</a></div></li>
+      <li><input type="checkbox" id="pc5"><div><label for="pc5"><span class="where">Both</span>Pair them while you are at home</label><p>Open Moonlight on the MacBook. Your PC should appear by name; click it and Moonlight shows a 4-digit PIN. On the PC, open Sunshine's page, go to <b>PIN</b>, type the number and press Send.</p></div></li>
+      <li><input type="checkbox" id="pc6"><div><label for="pc6"><span class="where">On the MacBook</span>Start a game</label><p>In Moonlight click your PC, then <b>Desktop</b>. You now see and control the PC, so open the game as usual. To add a game straight to Moonlight's list, use <b>Applications</b> on Sunshine's page. To leave, press Ctrl + Option + Shift + Q.</p></div></li>
+      <li><input type="checkbox" id="pc7"><div><label for="pc7"><span class="where">Both</span>Play from outside your home with Tailscale</label><p>At home the steps above are enough. From anywhere else, the MacBook needs a safe private route to the PC. Tailscale is a free app that does this without changing router settings: install it on both, sign in with the same account on both (a parent's account), then in Moonlight press <b>Add PC</b> and type the PC's Tailscale address (it starts with 100.).</p><a class="btn ghost" href="https://tailscale.com/download" target="_blank" rel="noopener">Get Tailscale</a></div></li>
+      <li><input type="checkbox" id="pc8"><div><label for="pc8"><span class="where">On the PC</span>Keep the PC awake</label><p>In Windows Settings &gt; System &gt; Power, set Sleep to Never while plugged in. A sleeping PC cannot be reached.</p></div></li>
+    </ol>
+  </section>
+
+  <section class="panel" id="p-ps" role="tabpanel" aria-labelledby="t-ps" hidden>
+    <h2>PS5 games with PS Remote Play</h2>
+    <p>PS Remote Play is Sony's own free app. It streams your PS5 to the MacBook and works from anywhere once it is set up.</p>
+    <div class="prog"><div class="bar"><i id="b-ps"></i></div><span id="n-ps"></span></div>
+    <ol class="steps" data-k="ps">
+      <li><input type="checkbox" id="ps1"><div><label for="ps1"><span class="where">On the PS5</span>Turn on Remote Play</label><p>Settings &gt; System &gt; Remote Play &gt; turn on <b>Enable Remote Play</b>.</p></div></li>
+      <li><input type="checkbox" id="ps2"><div><label for="ps2"><span class="where">On the PS5</span>Let it wake up from rest mode</label><p>Settings &gt; System &gt; Power Saving &gt; Features Available in Rest Mode &gt; turn on <b>Stay Connected to the Internet</b> and <b>Enable Turning On PS5 from Network</b>. Then leave the PS5 in rest mode, not fully off, when you go out.</p></div></li>
+      <li><input type="checkbox" id="ps3"><div><label for="ps3"><span class="where">On the PS5</span>Plug the PS5 into the router with a cable</label><p>Same reason as the PC: a cable cuts lag far more than anything else.</p></div></li>
+      <li><input type="checkbox" id="ps4"><div><label for="ps4"><span class="where">On the MacBook</span>Install PS Remote Play</label><p>Download the Mac version from PlayStation and install it.</p><a class="btn" href="https://remoteplay.dl.playstation.net/remoteplay/lang/gb/" target="_blank" rel="noopener">Get PS Remote Play</a></div></li>
+      <li><input type="checkbox" id="ps5"><div><label for="ps5"><span class="where">On the MacBook</span>Connect a controller</label><p>Plug a DualSense controller into the MacBook with a USB-C cable, or pair it over Bluetooth (hold Create + PS until the light flashes, then pick it in the Mac's Bluetooth settings).</p></div></li>
+      <li><input type="checkbox" id="ps6"><div><label for="ps6"><span class="where">On the MacBook</span>Sign in and connect</label><p>Open PS Remote Play, sign in with the <b>same PlayStation account</b> that is on the PS5, and choose PS5. It finds the console, wakes it and shows the home screen. Start any game.</p></div></li>
+    </ol>
+  </section>
+
+  <div class="grid2">
+    <section class="card" aria-labelledby="ct">
+      <h3 id="ct">Check this connection</h3>
+      <p>Run this on the device you want to play <em>on</em>, on the Wi-Fi you will use. It measures how quickly this device can talk to the internet.</p>
+      <button class="btn" type="button" id="run">Run the check</button>
+      <div class="res" aria-live="polite">
+        <div><b id="r-ping">–</b><span>ping (ms)</span></div>
+        <div><b id="r-jit">–</b><span>wobble (ms)</span></div>
+        <div><b id="r-down">–</b><span>download (Mbps)</span></div>
+      </div>
+      <p id="verdict" role="status"></p>
+    </section>
+    <section class="card" aria-labelledby="lt">
+      <h3 id="lt">Getting the least lag</h3>
+      <ul class="tips">
+        <li><b>Cable at home.</b> PC or PS5 on ethernet matters most.</li>
+        <li><b>Upload speed at home.</b> The home internet needs about 15 Mbps upload for smooth 1080p. Check it on the PC at a speed-test site.</li>
+        <li><b>5 GHz Wi-Fi</b> on the MacBook, close to the router, not the 2.4 GHz band.</li>
+        <li><b>Start lower.</b> In Moonlight try 720p, 60 fps, 10 Mbps first, then raise it if it is smooth.</li>
+        <li><b>Be realistic.</b> At home it feels nearly instant. From far away there is always a small delay, which you will notice most in fast shooters.</li>
+      </ul>
+    </section>
+  </div>
+</main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+/* tabs */
+const tabs=[['t-pc','p-pc'],['t-ps','p-ps']];
+function pick(i){tabs.forEach(([t,p],j)=>{$(t).setAttribute('aria-selected',j===i);$(t).tabIndex=j===i?0:-1;$(p).hidden=j!==i});try{localStorage.setItem('nx-stream-tab',i)}catch(e){}}
+tabs.forEach(([t],i)=>{$(t).onclick=()=>pick(i);$(t).onkeydown=e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){const n=(i+1)%2;pick(n);$(tabs[n][0]).focus()}}});
+let st=0;try{st=+localStorage.getItem('nx-stream-tab')||0}catch(e){}
+if(location.hash==='#ps5')st=1;if(location.hash==='#pc')st=0;pick(st?1:0);
+/* checklist, saved on this device */
+let done={};try{done=JSON.parse(localStorage.getItem('nx-stream-steps'))||{}}catch(e){}
+function prog(){document.querySelectorAll('ol.steps').forEach(ol=>{const k=ol.dataset.k,bx=[...ol.querySelectorAll('input')],n=bx.filter(b=>b.checked).length;
+  $('b-'+k).style.width=(n/bx.length*100)+'%';$('n-'+k).textContent=n===bx.length?'All set. Go play!':n+' of '+bx.length+' done'})}
+document.querySelectorAll('ol.steps input').forEach(b=>{b.checked=!!done[b.id];b.closest('li').classList.toggle('done',b.checked);
+  b.onchange=()=>{done[b.id]=b.checked?1:0;b.closest('li').classList.toggle('done',b.checked);try{localStorage.setItem('nx-stream-steps',JSON.stringify(done))}catch(e){}prog()}});
+prog();
+/* connection check: ping + jitter + rough download, against this site's own files */
+async function ping(){const t=performance.now();await fetch('../assets/kite.svg?p='+Math.random(),{cache:'no-store'});return performance.now()-t}
+async function down(){const t=performance.now();const r=await fetch('../shabd-bomb/words.js?p='+Math.random(),{cache:'no-store'});
+  const b=await r.arrayBuffer();const s=(performance.now()-t)/1000;const tx=performance.getEntriesByName(r.url).pop();const bytes=tx&&tx.encodedBodySize?tx.encodedBodySize:b.byteLength;return bytes*8/1e6/Math.max(s,.05)}
+$('run').onclick=async()=>{const B=$('run'),V=$('verdict');B.disabled=true;B.textContent='Checking…';V.className='';V.textContent='';['r-ping','r-jit','r-down'].forEach(i=>$(i).textContent='…');
+  try{await ping();const a=[];for(let i=0;i<8;i++)a.push(await ping());a.sort((x,y)=>x-y);const med=a[a.length>>1];let j=0;for(let i=1;i<a.length;i++)j+=a[i]-a[i-1];j/=a.length-1;
+    $('r-ping').textContent=Math.round(med);$('r-jit').textContent=Math.round(j);
+    const d=await down();$('r-down').textContent=d>=10?Math.round(d):d.toFixed(1);
+    if(med<60&&j<15&&d>=15){V.className='ok';V.textContent='Good. This connection should stream smoothly at 1080p.'}
+    else if(med<120&&d>=8){V.className='mid';V.textContent='OK. Use 720p and a lower bitrate; expect a small delay.'}
+    else{V.className='bad';V.textContent='Weak. Streaming will stutter here. Move closer to the router or try another network.'}
+  }catch(e){['r-ping','r-jit','r-down'].forEach(i=>$(i).textContent='–');V.className='bad';V.textContent='Could not run the check. Are you offline? Try again in a moment.'}
+  B.disabled=false;B.textContent='Run the check again'};
+</script>
+</body>
+</html>

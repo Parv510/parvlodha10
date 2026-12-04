@@ -219,6 +219,10 @@ img{display:block;max-width:100%}
   .sheet{top:auto;height:92vh;width:100%;border-left:0;border-top:1px solid var(--line);border-radius:22px 22px 0 0;overflow:hidden;transform:translateY(102%)}
 }
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
+.streamcard{display:flex;align-items:center;gap:14px;margin:22px 0 4px;padding:14px 18px;border:1px solid var(--line);border-radius:18px;background:linear-gradient(100deg,var(--dusk2),var(--dusk));color:inherit;text-decoration:none;transition:border-color .2s,transform .2s var(--ease)}
+.streamcard:hover{border-color:var(--marigold);transform:translateY(-1px)}
+.sc-ic{font-size:30px;flex:none}.sc-t{flex:1;display:grid}.sc-t b{font:400 20px/1.2 "Rozha One",serif}.sc-t span{color:var(--mute);font-size:14px}
+.sc-go{flex:none;font-weight:700;color:#241400;background:var(--marigold);padding:8px 16px;border-radius:999px}
 </style>
 </head>
 <body>
@@ -238,6 +242,7 @@ img{display:block;max-width:100%}
         <div class="sp-btns"><button class="play" type="button" id="spPlay">Play</button><button class="ghost" type="button" id="spNext">Show another</button><button class="ghost" type="button" id="spRand">Surprise me</button></div></div>
     </section>
     <section id="recentWrap" hidden><h2 class="rowh">Jump back in</h2><div class="row" id="recent"></div></section>
+    <a class="streamcard" href="stream/"><span class="sc-ic" aria-hidden="true">🎮</span><span class="sc-t"><b>My PC &amp; PS5</b><span>Play the games on your own gaming PC or PS5 from this device. Setup guide and connection check.</span></span><span class="sc-go" aria-hidden="true">Open</span></a>
     <h2 class="rowh" id="sub">All games</h2>
     <div class="tools">
       <input class="search" id="q" type="search" placeholder="Search games" aria-label="Search games">

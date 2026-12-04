@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Draw and Guess</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--nx-acc:#ff7a00}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;min-height:100vh;background:#ffe9c7;background-image:radial-gradient(#f3cf98 1.2px,transparent 1.2px);background-size:22px 22px;font:16px/1.5 Inter,system-ui,sans-serif;color:#2b1d0e;overflow-x:clip}
+.top{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;padding:12px max(3vw,12px) 0;max-width:1180px;margin:0 auto;padding-right:150px}
+h1{font:700 28px/1 Outfit,sans-serif;margin:0}
+#word{font:700 24px Outfit,sans-serif;letter-spacing:.12em;background:#2b1d0e;color:#fff;border-radius:12px;padding:6px 16px}
+#time{font:700 22px Outfit;min-width:56px;text-align:center;background:#ff7a00;color:#fff;border-radius:12px;padding:6px 10px}
+.main{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:14px;padding:12px max(3vw,12px);max-width:1180px;margin:0 auto}
+@media(max-width:820px){.main{grid-template-columns:minmax(0,1fr)}.top{padding-right:12px;padding-top:56px}}
+.pad{background:#fff;border-radius:18px;box-shadow:0 10px 0 #e3b779,0 20px 30px rgba(120,70,0,.2);overflow:hidden}
+canvas{display:block;width:100%;aspect-ratio:4/3;touch-action:none;cursor:crosshair}
+.tools{display:flex;flex-wrap:wrap;gap:6px;padding:10px;border-top:2px dashed #f0d6ae}
+.sw{width:36px;height:36px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 2px #e0c9a4;cursor:pointer}
+.sw[aria-pressed=true]{box-shadow:0 0 0 3px #2b1d0e}
+.tools button.t{min-height:36px;border:0;border-radius:10px;padding:0 12px;background:#f6e6cc;font:600 14px Inter;cursor:pointer}
+.side{display:grid;gap:12px;align-content:start}
+.card{background:#fff;border-radius:16px;padding:12px}
+.sc div{display:flex;justify-content:space-between;padding:4px 0;font-weight:600}.sc .dr{color:#ff7a00}.sc .ok{color:#2a9d8f}
+#chat{height:220px;overflow:auto;font-size:14px;display:flex;flex-direction:column;gap:3px}
+#chat .g{color:#2a9d8f;font-weight:600}#chat .s{color:#8a6a40}
+form{display:flex;gap:6px;margin-top:8px}form input{flex:1;font:16px Inter;padding:10px;border:2px solid #f0d6ae;border-radius:10px;min-height:44px}
+form button{border:0;border-radius:10px;background:#ff7a00;color:#fff;font:600 15px Inter;padding:0 14px}
+.loc #f{display:none}#lg{display:grid;gap:8px}#lg[hidden]{display:none}#lg p{margin:0;font-size:14px;color:#8a6a40}
+#lg button{min-height:44px;border:0;border-radius:12px;background:#2a9d8f;color:#fff;font:600 16px Inter;padding:0 14px;cursor:pointer}#lg button.sk{background:#f6e6cc;color:#2b1d0e}
+.pick{display:flex;flex-wrap:wrap;gap:8px;padding:10px}.pick button{min-height:44px;border:0;border-radius:12px;background:#2b1d0e;color:#fff;font:600 16px Inter;padding:0 16px;cursor:pointer}
+</style></head><body>
+<div class="top"><h1>Draw &amp; Guess</h1><div id="word">—</div><div id="time">--</div></div>
+<div class="main"><div class="pad"><div class="pick" id="pick" hidden></div><canvas id="cv" width="800" height="600" aria-label="Drawing board"></canvas><div class="tools" id="tools"></div></div>
+<div class="side"><div class="card sc" id="sc"></div><div class="card" id="lg" hidden></div><div class="card"><div id="chat" aria-live="polite"></div><form id="f"><input id="gi" placeholder="Type your guess…" autocomplete="off" maxlength="40"><button>Send</button></form></div></div></div>
+<script src="../kit/net.js"></script>
+<script>{
+const WORDS=['samosa','auto rickshaw','kite','cricket bat','chai','taj mahal','elephant','rangoli','diya','mango','train','camel','peacock','umbrella','bicycle','temple','sunflower','jalebi','pressure cooker','tabla','scooter','ladder','lotus','moustache','turban','coconut tree','bus','pani puri','tiffin box','ceiling fan','mehendi','dhol','sitar','tiger','monkey','rocket','bridge','pizza','guitar','glasses','butterfly','snake','rainbow','clock','cake','fish','house','tree','car','moon','star','phone','key','shoe','crown','cow','parrot','boat','fort','lamp'];
+const COLS=['#2b1d0e','#e63946','#ff7a00','#ffd23f','#2a9d8f','#3a86ff','#9b5de5','#8d5524','#ffffff'];
+let G=null,col=COLS[0],wid=6,lastRound=-1;
+const cv=document.getElementById('cv'),cx=cv.getContext('2d');
+let strokes={},order=[];
+function clear(){strokes={};order=[];redraw()}
+function redraw(){cx.fillStyle='#fff';cx.fillRect(0,0,800,600);order.forEach(id=>paint(strokes[id]))}
+function paint(s){if(!s||!s.p.length)return;cx.strokeStyle=s.c;cx.lineWidth=s.w;cx.lineCap=cx.lineJoin='round';cx.beginPath();cx.moveTo(s.p[0]*.8,s.p[1]*.6);for(let i=2;i<s.p.length;i+=2)cx.lineTo(s.p[i]*.8,s.p[i+1]*.6);if(s.p.length===2)cx.lineTo(s.p[0]*.8+.1,s.p[1]*.6);cx.stroke()}
+function addStroke(id,c,w,p){const s=strokes[id];if(!s){strokes[id]={c,w,p:p.slice()};order.push(id);paint(strokes[id]);return}if(p.length>s.p.length){s.p=p.slice();redraw()}}
+// tools
+const tools=document.getElementById('tools');
+tools.innerHTML=COLS.map((c,i)=>`<button class="sw" type="button" style="background:${c}" data-c="${c}" aria-label="Colour ${i+1}" aria-pressed="${i?'false':'true'}"></button>`).join('')+'<button class="t" data-w="4" type="button">Thin</button><button class="t" data-w="10" type="button">Thick</button><button class="t" data-w="28" type="button">Brush</button><button class="t" id="clr" type="button">Clear</button>';
+tools.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.c){col=b.dataset.c;tools.querySelectorAll('.sw').forEach(x=>x.setAttribute('aria-pressed',x===b))}if(b.dataset.w)wid=+b.dataset.w;if(b.id==='clr'&&amDrawer()){NET.send({a:'clear'},NET.local?G.dr:undefined)}});
+function amDrawer(){return G&&G.ph==='draw'&&(NET.local||G.dr===NET.mySlot)}
+let cur=null,mySid=0,recent=[];
+function pt(e){const r=cv.getBoundingClientRect();return[Math.round((e.clientX-r.left)/r.width*1000),Math.round((e.clientY-r.top)/r.height*1000)]}
+cv.addEventListener('pointerdown',e=>{if(!amDrawer())return;cv.setPointerCapture(e.pointerId);cur={id:G.round+'-'+(++mySid),c:col,w:wid,p:pt(e)};strokes[cur.id]={c:cur.c,w:cur.w,p:cur.p};order.push(cur.id);paint(strokes[cur.id]);push()});
+cv.addEventListener('pointermove',e=>{if(!cur)return;const[x,y]=pt(e);const p=cur.p;if(Math.abs(p[p.length-2]-x)+Math.abs(p[p.length-1]-y)<6)return;p.push(x,y);strokes[cur.id].p=p;
+  cx.strokeStyle=cur.c;cx.lineWidth=cur.w;cx.lineCap='round';cx.beginPath();cx.moveTo(p[p.length-4]*.8,p[p.length-3]*.6);cx.lineTo(x*.8,y*.6);cx.stroke();
+  if(p.length>=240){end();cur={id:G.round+'-'+(++mySid),c:col,w:wid,p:[x,y]};strokes[cur.id]={c:cur.c,w:cur.w,p:cur.p};order.push(cur.id)}push()});
+function end(){if(!cur)return;recent.push([cur.id,cur.c,cur.w,cur.p.slice()]);if(recent.length>3)recent.shift();cur=null;push()}
+cv.addEventListener('pointerup',end);cv.addEventListener('pointercancel',end);
+let pushT=0;function push(){const now=performance.now();if(now-pushT<60){clearTimeout(push.t);push.t=setTimeout(push,60);return}pushT=now;
+  const segs=recent.slice(-2).concat(cur?[[cur.id,cur.c,cur.w,cur.p]]:[]);let x={r:G.round,s:segs};while(JSON.stringify(x).length>3300&&x.s.length>1)x.s.shift();NET.side(x)}
+function onSide(slot,x){if(!G||slot!==G.dr||!x||x.r!==G.round||!Array.isArray(x.s))return;x.s.forEach(s=>{if(Array.isArray(s)&&Array.isArray(s[3])&&/^#[0-9a-f]{6}$/i.test(s[1]))addStroke(String(s[0]),s[1],Math.min(40,+s[2]||4),s[3].map(v=>+v||0))})}
+// game
+const ROUND=80;
+let lastCv='',pickOpen=-1;
+function start({players,local}){const n=players.length;document.body.classList.toggle('loc',!!local);lastRound=-1;lastCv='';pickOpen=-1;return{ph:'pick',dr:0,round:1,turns:n*2,done:0,opts:pick3(),word:'',hint:'',t0:0,sc:Array(n).fill(0),got:[],chat:[{s:1,t:'Game on! '+players[0].n+' draws first.'}]}}
+function pick3(){const a=[];while(a.length<3){const w=WORDS[Math.random()*WORDS.length|0];if(!a.includes(w))a.push(w)}return a}
+function mask(w,rev){return w.split('').map((ch,i)=>ch===' '?'  ':rev.includes(i)?ch:'_').join(' ')}
+function say(g,o){g.chat.push(o);if(g.chat.length>9)g.chat.shift()}
+function act(slot,d){const g=G;if(!g||!d)return;
+  if(d.a==='pick'&&g.ph==='pick'&&slot===g.dr&&g.opts.includes(d.w)&&NET.local){g.word=d.w;g.rev=[];g.got=[];g.ph='ready';NET.publish(g)}
+  else if(d.a==='go'&&g.ph==='ready'&&slot===g.dr){g.ph='draw';g.t0=Date.now();say(g,{s:1,t:NET.name(slot)+' is drawing!'});NET.publish(g)}
+  else if(d.a==='got'&&NET.local&&g.ph==='draw'&&slot!==g.dr&&!g.got.includes(slot)){hit(g,slot);NET.publish(g)}
+  else if(d.a==='skip'&&NET.local&&g.ph==='draw'&&slot===g.dr){say(g,{s:1,t:NET.name(slot)+' skipped'});endTurn(g)}
+  else if(d.a==='pick'&&g.ph==='pick'&&slot===g.dr&&g.opts.includes(d.w)){g.word=d.w;g.rev=[];g.ph='draw';g.t0=Date.now();g.got=[];say(g,{s:1,t:NET.name(slot)+' is drawing!'});NET.publish(g)}
+  else if(d.a==='clear'&&g.ph==='draw'&&slot===g.dr){g.clr=(g.clr||0)+1;NET.publish(g)}
+  else if(d.a==='guess'&&g.ph==='draw'&&slot!==g.dr&&!g.got.includes(slot)){const t=String(d.t||'').slice(0,40).trim();if(!t)return;
+    if(t.toLowerCase()===g.word)hit(g,slot);
+    else say(g,{n:NET.name(slot),t});NET.publish(g)}}
+function hit(g,slot){const left=Math.max(0,ROUND-(Date.now()-g.t0)/1000);g.sc[slot]+=Math.round(50+left*2);g.sc[g.dr]+=25;g.got.push(slot);say(g,{g:1,t:NET.name(slot)+' guessed it!'});
+  if(g.got.length>=NET.pl.filter((p,i)=>i!==g.dr&&!p.off).length)endTurn(g)}
+function endTurn(g){say(g,{s:1,t:'The word was "'+g.word+'"'});g.ph='reveal';g.t0=Date.now();NET.publish(g,true)}
+function tick(){const g=G;if(!g||!NET.isHost)return;const el=(Date.now()-g.t0)/1000;
+  if(g.ph==='draw'){if(el>ROUND)endTurn(g);else{const want=Math.floor(el/25);const letters=[...g.word].map((c,i)=>c===' '?-1:i).filter(i=>i>=0&&!g.rev.includes(i));if(g.rev.length<want&&letters.length>2){g.rev.push(letters[Math.random()*letters.length|0]);NET.publish(g)}}}
+  else if(g.ph==='reveal'&&el>5){g.done++;if(g.done>=g.turns){g.ph='over';say(g,{s:1,t:'Game over!'})}else{g.dr=(g.dr+1)%NET.pl.length;let k=0;while(NET.isBot(g.dr)&&k++<9)g.dr=(g.dr+1)%NET.pl.length;g.round++;g.ph='pick';g.opts=pick3();g.word='';g.t0=NET.local?0:Date.now();say(g,{s:1,t:NET.name(g.dr)+' is choosing a word…'})}NET.publish(g,true)}
+  else if(g.ph==='pick'&&el>20&&g.t0){act(g.dr,{a:'pick',w:g.opts[0]})}
+  else if(g.ph==='pick'&&NET.isBot(g.dr)){g.dr=(g.dr+1)%NET.pl.length;NET.publish(g)}
+}
+setInterval(tick,500);setInterval(()=>{if(!G)return;const t=document.getElementById('time');t.textContent=G.ph==='draw'?Math.max(0,Math.ceil(ROUND-(Date.now()-G.t0)/1000)):G.ph==='over'?'🏁':'--'},250);
+let lastClr=0;
+function onState(g){const nr=g.round!==lastRound;G=g;if(nr){lastRound=g.round;clear();recent=[];cur=null}if((g.clr||0)!==lastClr){lastClr=g.clr||0;if(!nr){clear();recent=[]}}
+  const me=NET.mySlot,L=NET.local,dr=!L&&g.dr===me;if(L)locCover(g);
+  document.getElementById('word').textContent=L&&g.ph==='ready'?'Get ready…':L&&g.ph==='pick'?NET.name(g.dr)+' is choosing':g.ph==='draw'?(dr?g.word.toUpperCase():mask(g.word,g.rev||[])):g.ph==='reveal'?g.word.toUpperCase():g.ph==='over'?'Game over':dr?'Pick a word':NET.name(g.dr)+' is choosing';
+  const pk=document.getElementById('pick');pk.hidden=!(g.ph==='pick'&&(L?pickOpen===g.round:dr));if(!pk.hidden)pk.innerHTML='<b style="align-self:center">Draw one:</b>'+g.opts.map(w=>`<button type="button" data-w="${NET.esc(w)}">${NET.esc(w)}</button>`).join('');
+  if(g.ph==='over'&&!pk.dataset.o){}
+  tools.style.visibility=(dr||L)&&g.ph==='draw'?'visible':'hidden';
+  const order2=g.sc.map((s,i)=>[s,i]).sort((a,b)=>b[0]-a[0]);
+  document.getElementById('sc').innerHTML=order2.map(([s,i])=>`<div class="${i===g.dr&&g.ph!=='over'?'dr':g.got.includes(i)?'ok':''}"><span>${i===g.dr&&g.ph!=='over'?'✏️ ':''}${NET.esc(NET.name(i))}${i===me&&!L?' (you)':''}</span><span>${s}</span></div>`).join('')+(g.ph==='over'&&(NET.isHost)?'<button id="re" type="button" style="margin-top:8px;min-height:40px;border:0;border-radius:10px;background:#ff7a00;color:#fff;font:600 15px Inter;width:100%">'+(L?'Play again':'Back to room')+'</button>':'');
+  const re=document.getElementById('re');if(re)re.onclick=()=>{if(L)NET.again();else NET.backToRoom()};
+  const lg=document.getElementById('lg');lg.hidden=!(L&&g.ph==='draw');if(!lg.hidden)lg.innerHTML='<p>Everyone else shouts guesses. Who got it?</p>'+g.sc.map((s,i)=>i===g.dr||g.got.includes(i)?'':`<button type="button" data-g="${i}">Guessed by ${NET.esc(NET.name(i))}</button>`).join('')+'<button type="button" class="sk" data-k="1">Give up / skip</button>';
+  document.getElementById('chat').innerHTML=g.chat.map(m=>m.s?`<div class="s">${NET.esc(m.t)}</div>`:m.g?`<div class="g">✓ ${NET.esc(m.t)}</div>`:`<div><b>${NET.esc(m.n)}:</b> ${NET.esc(m.t)}</div>`).join('');const ch=document.getElementById('chat');ch.scrollTop=1e6;
+  document.getElementById('gi').disabled=dr||g.ph!=='draw'||g.got.includes(me)}
+document.getElementById('pick').addEventListener('click',e=>{const b=e.target.closest('button');if(b)NET.send({a:'pick',w:b.dataset.w},NET.local&&G?G.dr:undefined)});
+document.getElementById('lg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!G||!NET.local)return;if(b.dataset.k)NET.send({a:'skip'},G.dr);else NET.send({a:'got'},+b.dataset.g)});
+function locCover(g){const key=g.round+g.ph;if(key===lastCv)return;lastCv=key;const nm=NET.name(g.dr);
+  if(g.ph==='pick')NET.cover(nm+' draws — others look away',()=>{pickOpen=g.round;if(G)onState(G)},"I'm "+nm,'Hand the device to '+nm+'. Only '+nm+' looks at the screen while choosing a word.');
+  else if(g.ph==='ready')NET.cover('Pass back so everyone can watch',()=>NET.send({a:'go'},g.dr),'Start drawing',nm+' draws on the shared screen and everyone else shouts guesses. Tap "Guessed by…" for each player who gets it.')}
+document.getElementById('f').onsubmit=e=>{e.preventDefault();const i=document.getElementById('gi');if(i.value.trim())NET.send({a:'guess',t:i.value.trim()});i.value=''};
+redraw();
+NET.cheats({parvword:['Show the secret word',()=>NET.toast('Word: '+(G&&G.word||'not chosen yet'))],parvpts:['+500 points',()=>{G.sc[NET.mySlot]+=500;NET.publish(G,true)}]});
+NET.setup({id:'draw',name:'Draw & Guess',tag:'One friend draws, everyone else races to guess the word.',min:2,max:8,solo:false,start,onInput:act,onState,onSide,local:true,localMax:4,localLabel:'Play on this device (2–4)',onMenu(){NET.uncover();document.body.classList.remove('loc');lastCv=''}});
+}</script></body></html>

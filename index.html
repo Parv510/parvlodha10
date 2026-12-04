@@ -43,9 +43,7 @@ img{display:block;max-width:100%}
 
 /* layout */
 .app{max-width:1440px;margin:0 auto;padding:0 clamp(14px,3vw,28px);display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:28px;align-items:start}
-.head{padding:28px 0 6px}
-h1{font:400 clamp(34px,4.6vw,54px)/1 'Rozha One',serif;margin:0 0 6px}
-.head p{margin:0;color:var(--mute);font-size:17px}
+
 .tools{position:sticky;top:64px;z-index:10;display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:14px 0 12px;background:linear-gradient(var(--sky) 75%,transparent)}
 .search{flex:1 1 200px;max-width:280px;height:42px;background:var(--ink);border:1.5px solid var(--line);border-radius:999px;padding:0 16px;outline:none;transition:border-color .2s}
 .search:focus{border-color:var(--marigold)}
@@ -55,6 +53,33 @@ h1{font:400 clamp(34px,4.6vw,54px)/1 'Rozha One',serif;margin:0 0 6px}
 .chips button:hover{color:var(--paper)}
 .chips button[aria-pressed=true]{background:var(--paper);color:var(--sky);border-color:var(--paper)}
 
+/* spotlight */
+.spot{position:relative;margin:22px 0 6px;border-radius:26px;overflow:hidden;min-height:clamp(240px,30vw,340px);display:flex;align-items:flex-end;background:linear-gradient(135deg,var(--dusk2),#3d2f80);isolation:isolate;border:1px solid var(--line)}
+.spot img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2;transition:opacity .45s}
+.spot::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#0d0a26f2 0%,#0d0a26b0 45%,#0d0a2620 100%),linear-gradient(0deg,#0d0a26cc,transparent 60%)}
+.sp-in{padding:clamp(20px,3.4vw,40px);max-width:620px}
+.sp-in h1{font:400 clamp(36px,5.4vw,64px)/1 'Rozha One',serif;margin:0 0 8px;text-wrap:balance}
+.sp-in p{margin:0 0 18px;color:#e6dff7;font-size:clamp(16px,1.5vw,19px);max-width:34em}
+.sp-meta{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px}
+.sp-meta span{background:#ffffff1c;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);border-radius:999px;padding:2px 12px;font-weight:600;font-size:14px}
+.sp-meta .nw{background:var(--sindoor)}
+.sp-btns{display:flex;gap:10px;flex-wrap:wrap}
+.sp-btns .play{width:auto;padding:0 34px;height:52px}
+.ghost{height:52px;padding:0 20px;border-radius:16px;border:1.5px solid #ffffff40;background:#ffffff14;font-weight:600;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);transition:background .2s}
+.ghost:hover{background:#ffffff26}
+.rowh{font:400 26px/1.1 'Rozha One',serif;margin:26px 0 12px}
+.row{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(170px,210px);gap:12px;overflow-x:auto;padding-bottom:6px;scrollbar-width:thin;scrollbar-color:var(--line) transparent}
+.cell{position:relative}
+.fav{position:absolute;top:8px;right:8px;z-index:2;width:34px;height:34px;border-radius:50%;border:0;background:#0d0a26b3;color:#fff;font-size:17px;line-height:1;display:grid;place-items:center;opacity:0;transition:opacity .2s,transform .2s}
+.cell:hover .fav,.fav:focus-visible,.fav[aria-pressed=true]{opacity:1}
+.fav[aria-pressed=true]{color:#ff6b8b}
+.fav:active{transform:scale(1.25)}
+@media (hover:none){.fav{opacity:.85}}
+.tile .here{right:auto;left:10px;top:auto;bottom:54px}
+.lv{font-size:12px;font-weight:700;background:#f6a91f26;color:var(--marigold);border-radius:999px;padding:0 7px;margin-left:6px;vertical-align:1px}
+.people .join{height:32px;border-radius:999px;border:0;background:var(--marigold);color:#241400;font-weight:700;font-size:13px;padding:0 12px;flex:none}
+.l-stats{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 16px}
+.l-stats span{background:var(--ink);border-radius:999px;padding:3px 12px;font-weight:600;font-size:14px}
 /* game tiles */
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:16px;padding-bottom:60px}
 .tile{position:relative;display:block;width:100%;padding:0;text-align:left;border:0;border-radius:16px;overflow:hidden;background:linear-gradient(135deg,var(--dusk2),#3d2f80);aspect-ratio:4/3;isolation:isolate;transition:transform .3s var(--ease),box-shadow .3s var(--ease)}
@@ -208,10 +233,12 @@ h1{font:400 clamp(34px,4.6vw,54px)/1 'Rozha One',serif;margin:0 0 6px}
 
 <div class="app">
   <main>
-    <div class="head">
-      <h1>Pick a game</h1>
-      <p id="sub">Choose one, set how many are playing, and invite whoever is online.</p>
-    </div>
+    <section class="spot" aria-label="Spotlight game"><img id="spImg" alt="">
+      <div class="sp-in"><div class="sp-meta" id="spMeta"></div><h1 id="spName"></h1><p id="spDesc"></p>
+        <div class="sp-btns"><button class="play" type="button" id="spPlay">Play</button><button class="ghost" type="button" id="spNext">Show another</button><button class="ghost" type="button" id="spRand">Surprise me</button></div></div>
+    </section>
+    <section id="recentWrap" hidden><h2 class="rowh">Jump back in</h2><div class="row" id="recent"></div></section>
+    <h2 class="rowh" id="sub">All games</h2>
     <div class="tools">
       <input class="search" id="q" type="search" placeholder="Search games" aria-label="Search games">
       <div class="chips" id="chips" role="group" aria-label="Filter games"></div>
@@ -251,6 +278,7 @@ h1{font:400 clamp(34px,4.6vw,54px)/1 'Rozha One',serif;margin:0 0 6px}
   <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2 28 14 16 26 4 14z" fill="#f6a91f"/><path d="M16 2v24M4 14h24" stroke="#17123a" stroke-width="1.6"/><path d="M16 26c-1 3 1 4 3 4" stroke="#e5483f" stroke-width="2" fill="none" stroke-linecap="round"/></svg>
   <h2>Who's playing?</h2><p>Pick a name and an avatar. Friends see them in the online list, in chat and in every game.</p>
   <label for="lName">Your name</label><input id="lName" maxlength="14" autocomplete="nickname" placeholder="e.g. Parv">
+  <div class="l-stats" id="lStats" hidden></div>
   <label id="avL">Your avatar</label><div class="avs" id="avs" role="radiogroup" aria-labelledby="avL"></div>
   <button class="play" type="submit" id="lGo">Let's play</button>
   <p class="l-msg" id="lMsg" role="status"></p>
@@ -275,6 +303,11 @@ h1{font:400 clamp(34px,4.6vw,54px)/1 'Rozha One',serif;margin:0 0 6px}
 /* f folder, n name, d description, k kind, min/max online players, loc same-device max (0 none), solo:0 no solo, raw: open as-is, nw new */
 const G=[
  {f:'saanp-arena',n:'Saanp Arena',d:'Steer a glowing snake, eat to grow and cut off everyone else. Last snake standing wins.',k:'party',min:2,max:50,loc:2,nw:1},
+ {f:'khazana-quiz',n:'Khazana Quiz',d:'Answer at your own pace, smash a treasure pot for every right answer, and steal coins from your friends.',k:'party',min:1,max:50,loc:4,nw:1},
+ {f:'sabse-zyada',n:'Sabse Zyada',d:'Vote on who is most likely to, would you rather, and hot takes. Find out how well you know your friends.',k:'party',min:3,max:50,loc:4,nw:1},
+ {f:'bhaag-bhaag',n:'Bhaag Bhaag',d:'A wild obstacle-course race. The slowest runners are knocked out each round until one takes the crown.',k:'party',min:2,max:30,loc:2,nw:1},
+ {f:'zameen',n:'Zameen',d:'Draw a loop to claim land, cut across a rival’s trail to wipe them out, and own the most of the map.',k:'party',min:2,max:30,loc:2,nw:1},
+ {f:'shabd-bomb',n:'Shabd Bomb',d:'Type a word containing the letters before the bomb blows. Last one standing wins.',k:'party',min:2,max:16,loc:4,nw:1},
  {f:'mafia',n:'Mafia',d:'Secret roles, one killer. The Doctor saves, the Detective gets one guess, and the village votes it out in chat.',k:'party',min:4,max:50,loc:4,nw:1},
  {f:'type-toofan',n:'Type Toofan',d:'A typing race on one shared passage. Fastest fingers take the lane.',k:'party',min:1,max:50,loc:4,nw:1},
  {f:'rang-rush',n:'Rang Rush',d:'Fifteen lightning rounds of colour clashes, odd-one-outs and quick maths.',k:'party',min:1,max:50,loc:4,nw:1},
@@ -290,6 +323,7 @@ const G=[
  {f:'kabaddi-3d',n:'Kabaddi 3D',d:'Raid, tag and dive-tackle in a packed stadium. First team to 15 wins.',k:'sport',min:2,max:8,loc:2},
  {f:'gully-cricket',n:'Gully Cricket',d:'Bat through street matches. Online, everyone races the same 18-ball innings.',k:'sport',min:2,max:50,loc:4},
  {f:'handball-arena',n:'Handball Arena',d:'Three court players and a keeper a side, with passing, fouls and penalties.',k:'sport',min:2,max:4,loc:2},
+ {f:'dhishoom-dangal',n:'Dhishoom Dangal',d:'A platform brawler: rack up damage, then smash your rivals off the stage. Four fighters, three lives.',k:'fight',min:2,max:8,loc:2,nw:1},
  {f:'tank-tamasha',n:'Tank Tamasha',d:'Toy tanks, bouncing shells and crates to blast. Three lives, three minutes.',k:'fight',min:2,max:16,loc:2,nw:1},
  {f:'akhada-fighters-3d',n:'Akhada Fighters 3D',d:'Fight in a wrestling pit with combos, throws, juggles and Rage Arts.',k:'fight',min:2,max:4,loc:2},
  {f:'talwar-duel-3d',n:'Talwar Duel 3D',d:'A sword duel in a moonlit palace: guard, parry, lunge and sidestep.',k:'fight',min:2,max:4,loc:2},
@@ -305,7 +339,7 @@ const G=[
  {f:'kainchi-hair-salon',n:'Kainchi Hair Salon',d:'Run a barber shop and match each customer’s haircut slip.',k:'solo',min:2,max:50,loc:4},
  {f:'dhaba-tycoon',n:'Dhaba Tycoon',d:'Turn a highway chai stall into a dhaba empire. Your progress saves.',k:'solo',min:2,max:50,loc:4},
  {f:'rajya',n:'Rajya',d:'Grow a village into a kingdom and take 30 forts. Your progress saves.',k:'solo',min:2,max:50,loc:4}];
-const KIND={all:'All',nw:'New',big:'10+ players',party:'Party',board:'Board & cards',sport:'Sports',fight:'Fighting',kite:'Kites',solo:'Adventures'};
+const KIND={all:'All',fav:'♥ Favourites',nw:'New',big:'10+ players',party:'Party',board:'Board & cards',sport:'Sports',fight:'Fighting',kite:'Kites',solo:'Adventures'};
 const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const LS=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
@@ -313,7 +347,7 @@ const SS=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
 const AVC=['#f6a91f','#22a7a0','#e5483f','#9b8cff','#3ddc84','#ff8fb1','#5cc8ff','#ffd166'];
 const avc=s=>{let h=0;for(const c of String(s))h=(h*31+c.charCodeAt(0))|0;return AVC[Math.abs(h)%AVC.length]};
 let kind='all',sel=null,mode='solo',count=2,picked=new Set(),people=[],joinCode='';
-$('sub').textContent=G.length+' games. Choose one, set how many are playing, and invite whoever is online.';
+$('sub').textContent='All '+G.length+' games';
 
 /* login: a profile (name + avatar) remembered on this device */
 const AVS=['🦁','🐯','🐼','🦊','🐸','🐵','🦄','🐙','🐲','🦚','🐘','🐧','🦉','🐢','🌶️','⚡'];
@@ -322,7 +356,7 @@ let FB=!!window.FIREBASE_CONFIG;let auth=null,user=null,authReady=!FB,signUp=fal
 const signedIn=()=>!!(LS('nx-av')&&LS('nx-name')&&LS('nx-signed')&&(!FB||user||LS('nx-guest')));
 function showMe(){$('meAv').textContent=LS('nx-av')||'🙂';$('meName').textContent=signedIn()?LS('nx-name'):'Sign in'}
 function openAuth(){if(!FB)return openLogin(false);$('login').hidden=false;$('loginForm').hidden=true;$('authForm').hidden=false;$('aMsg').textContent='';setTimeout(()=>$('aEmail').focus(),60)}
-function openLogin(edit){$('authForm').hidden=true;$('loginForm').hidden=false;$('login').hidden=false;$('lName').value=signedIn()?LS('nx-name'):'';lAv=LS('nx-av')||AVS[Math.random()*AVS.length|0];$('lOut').hidden=!edit;$('lMsg').textContent='';$('lGo').textContent=edit?'Save':"Let's play";
+function openLogin(edit){$('authForm').hidden=true;$('loginForm').hidden=false;$('login').hidden=false;$('lName').value=signedIn()?LS('nx-name'):'';lAv=LS('nx-av')||AVS[Math.random()*AVS.length|0];$('lOut').hidden=!edit;$('lStats').hidden=!edit;$('lStats').innerHTML=`<span>Level ${level()}</span><span>${+LS('nx-xp')||0} XP</span><span>🔥 ${streak()}-day streak</span>`;$('lMsg').textContent='';$('lGo').textContent=edit?'Save':"Let's play";
   $('avs').innerHTML=AVS.map(a=>`<button type="button" role="radio" aria-checked="${a===lAv}" aria-label="Avatar ${a}">${a}</button>`).join('');setTimeout(()=>$('lName').focus(),60)}
 $('avs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;lAv=b.textContent;$('avs').querySelectorAll('button').forEach(x=>x.setAttribute('aria-checked',x===b))});
 $('loginForm').addEventListener('submit',e=>{e.preventDefault();const n=$('lName').value.replace(/\s+/g,' ').trim().slice(0,14);
@@ -353,24 +387,43 @@ $('aForgot').onclick=async()=>{const em=$('aEmail').value.trim();if(!em){$('aMsg
   try{await auth.sendPasswordResetEmail(em);$('aMsg').textContent='Check your inbox for a link to reset your password.'}catch(err){$('aMsg').textContent=aErr(err)}};
 $('aGuest').onclick=()=>{SS('nx-guest','1');openLogin(false)};
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('login').hidden&&signedIn())$('login').hidden=true},true);
-showMe();if(!FB&&!signedIn())openLogin(false);if(FB&&LS('nx-guest')&&!signedIn())openLogin(false);
 
+
+/* favourites, recents, XP */
+const jget=(k,d)=>{try{return JSON.parse(LS(k))||d}catch(e){return d}};
+let favs=new Set(jget('nx-favs',[])),recent=jget('nx-recent',[]).filter(f=>typeof f==='string');
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
+function level(){return Math.floor(Math.sqrt((+LS('nx-xp')||0)/20))+1}
+function streak(){const s=jget('nx-streak',{d:'',n:0});return s.n||0}
+function bumpStreak(){const s=jget('nx-streak',{d:'',n:0}),t=today();if(s.d===t)return;const y=new Date(Date.now()-864e5);const yk=y.getFullYear()+'-'+(y.getMonth()+1)+'-'+y.getDate();SS('nx-streak',JSON.stringify({d:t,n:s.d===yk?s.n+1:1}))}
+function played(g){recent=[g.f].concat(recent.filter(f=>f!==g.f)).slice(0,8);SS('nx-recent',JSON.stringify(recent));SS('nx-xp',(+LS('nx-xp')||0)+10);SS('nx-lv',level());bumpStreak()}
+function renderRecent(){const r=recent.map(f=>G.find(g=>g.f===f)).filter(Boolean);$('recentWrap').hidden=!r.length;$('recent').innerHTML=r.map(tile).join('')}
+document.addEventListener('click',e=>{const b=e.target.closest('.fav');if(!b)return;e.stopPropagation();const f=b.dataset.fav;favs.has(f)?favs.delete(f):favs.add(f);SS('nx-favs',JSON.stringify([...favs]));renderGrid()});
+$('recent').addEventListener('click',e=>{const b=e.target.closest('.tile');if(b)openSheet(G.find(x=>x.f===b.dataset.f))});
+SS('nx-lv',level());
+/* spotlight */
+const SPOT=G.filter(g=>g.nw).concat(G.filter(g=>['bluff-3d','kabaddi-3d','kai-po-che','andaman-deep','ludo'].includes(g.f)));let spI=Math.floor(Math.random()*SPOT.length);
+function renderSpot(){const g=SPOT[spI%SPOT.length];const im=$('spImg');im.style.opacity=0;const n=new Image();n.onload=()=>{im.src=n.src;im.style.opacity=1};n.onerror=()=>{im.removeAttribute('src')};n.src='assets/shots/'+g.f+'.jpg';
+  $('spName').textContent=g.n;$('spDesc').textContent=g.d;$('spMeta').innerHTML=(g.nw?'<span class="nw">New</span>':'')+`<span>${range(g)}</span>`}
+$('spPlay').onclick=()=>openSheet(SPOT[spI%SPOT.length]);$('spNext').onclick=()=>{spI++;renderSpot()};
+$('spRand').onclick=()=>{const c=G.filter(g=>!g.raw);openSheet(c[Math.random()*c.length|0])};
 /* grid */
 const playing=g=>people.filter(p=>!p.isMe&&p.presence.at===g.n).length;
 const range=g=>g.max>1?(g.solo===0?`${g.min}–${g.max} players`:`1–${g.max} players`):'1 player';
-const tile=g=>`<button class="tile" type="button" data-f="${g.f}" aria-pressed="false"><span class="ph" aria-hidden="true">${esc(g.n)}</span><img src="assets/shots/${g.f}.jpg" alt="" loading="lazy" onerror="this.remove()">${g.nw?'<span class="new">New</span>':''}<span class="t"><b>${esc(g.n)}</b><small>${range(g)}</small></span></button>`;
+const tile=g=>`<div class="cell"><button class="tile" type="button" data-f="${g.f}" aria-pressed="false"><span class="ph" aria-hidden="true">${esc(g.n)}</span><img src="assets/shots/${g.f}.jpg" alt="" loading="lazy" onerror="this.remove()">${g.nw?'<span class="new">New</span>':''}<span class="t"><b>${esc(g.n)}</b><small>${range(g)}</small></span></button><button class="fav" type="button" data-fav="${g.f}" aria-pressed="${favs.has(g.f)}" aria-label="Favourite ${esc(g.n)}">${favs.has(g.f)?'♥':'♡'}</button></div>`;
 function renderGrid(){
-  $('chips').innerHTML=Object.keys(KIND).map(k=>`<button type="button" data-k="${k}" aria-pressed="${k===kind}">${KIND[k]}</button>`).join('');
+  if(kind==='fav'&&!favs.size)kind='all';
+  $('chips').innerHTML=Object.keys(KIND).filter(k=>k!=='fav'||favs.size).map(k=>`<button type="button" data-k="${k}" aria-pressed="${k===kind}">${KIND[k]}</button>`).join('');
   const t=$('q').value.trim().toLowerCase();
-  const f=G.filter(g=>(kind==='all'||(kind==='big'?g.max>=10:kind==='nw'?g.nw:g.k===kind))&&(!t||(g.n+' '+g.d).toLowerCase().includes(t)));
+  const f=G.filter(g=>(kind==='all'||(kind==='big'?g.max>=10:kind==='nw'?g.nw:kind==='fav'?favs.has(g.f):g.k===kind))&&(!t||(g.n+' '+g.d).toLowerCase().includes(t)));
   $('grid').innerHTML=f.length?f.map(tile).join(''):'<p class="empty">No game matches. Try a shorter word, like “kite” or “cards”.</p>';
-  markPlaying();
+  markPlaying();renderRecent();
 }
 const vt=fn=>document.startViewTransition&&!matchMedia('(prefers-reduced-motion:reduce)').matches?document.startViewTransition(fn):fn();
 $('chips').addEventListener('click',e=>{const b=e.target.closest('button');if(b){kind=b.dataset.k;vt(renderGrid)}});
 $('q').addEventListener('input',renderGrid);
 $('grid').addEventListener('click',e=>{const b=e.target.closest('.tile');if(!b)return;const g=G.find(x=>x.f===b.dataset.f);
-  if(joinCode&&!g.raw){location.href=g.f+'/index.html#r-'+joinCode+'&go';return}
+  if(joinCode&&!g.raw){played(g);location.href=g.f+'/index.html#r-'+joinCode+'&go';return}
   openSheet(g)});
 
 /* setup sheet */
@@ -423,6 +476,7 @@ $('inv').addEventListener('click',e=>{const b=e.target.closest('button[data-p]')
 $('play').onclick=()=>{const g=sel;if(!g)return;
   if(!signedIn()){openLogin(false);return}
   const url=g.f+'/index.html';
+  played(g);
   if(g.raw){location.href=url;return}
   if(mode==='solo'){location.href=url+'#play=solo';return}
   if(mode==='local'){location.href=url+'#play=local&n='+count;return}
@@ -436,9 +490,11 @@ function markPlaying(){document.querySelectorAll('.tile').forEach(t=>{const g=G.
 function renderPeople(){const ps=people.slice().sort((a,b)=>(b.isMe-a.isMe)||String(a.presence.n).localeCompare(String(b.presence.n)));
   const n=ps.length;$('onCnt2').textContent=n;['onDot','onDot2'].forEach(id=>$(id).classList.toggle('off',!n));
   $('onSub').textContent=n?(n===1?'Just you so far. Share the site and friends will show up here.':`${n} people on the site`):'Connecting…';
-  $('people').innerHTML=ps.map(p=>`<li class="${p.isMe?'me':''}">${av(p)}<span class="who"><b>${esc(p.presence.n)}${p.isMe?' (you)':''}</b><span>${esc(where(p))}</span></span><span class="dot"></span></li>`).join('');
+  $('people').innerHTML=ps.map(p=>`<li class="${p.isMe?'me':''}">${av(p)}<span class="who"><b>${esc(p.presence.n)}${p.isMe?' (you)':''}${+p.presence.lv>1?`<span class="lv">Lv ${+p.presence.lv|0}</span>`:''}</b><span>${esc(roomOf(p)?`Waiting in ${roomOf(p).game} · ${roomOf(p).n}/${roomOf(p).m}`:where(p))}</span></span>${roomOf(p)&&!p.isMe?`<button class="join" type="button" data-g="${esc(roomOf(p).g)}" data-c="${esc(roomOf(p).c)}">Join</button>`:'<span class="dot"></span>'}</li>`).join('');
   renderInv();markPlaying();
 }
+function roomOf(p){const r=p.presence.rm;if(!r||typeof r!=='object'||!/^[a-z]{4}$/.test(r.c))return null;const g=G.find(x=>x.f===r.g);if(!g||g.raw||+r.n>=+r.m)return null;return{g:g.f,game:g.n,c:r.c,n:+r.n|0,m:+r.m|0}}
+$('people').addEventListener('click',e=>{const b=e.target.closest('.join');if(!b)return;if(!signedIn()){FB&&!user&&!LS('nx-guest')?openAuth():openLogin(false);return}const g=G.find(x=>x.f===b.dataset.g);if(!g)return;played(g);location.href=g.f+'/index.html#r-'+b.dataset.c+'&go'});
 NET.onSite(ps=>{people=ps;renderPeople()});
 NET.site('Home',{base:''}).then(r=>{if(!r)$('onSub').textContent='The online list works when the site is opened from its web address.'});
 $('onBtn').onclick=()=>$('side').classList.add('on');$('sideX').onclick=()=>$('side').classList.remove('on');
@@ -458,7 +514,8 @@ function renderChat(log){lastLog=log.slice();const m=$('msgs');const atBottom=m.
 NET.onChat(renderChat);
 $('chatf').addEventListener('submit',e=>{e.preventDefault();if(!signedIn()){openLogin(false);return}const v=$('chatIn').value;if(!v.trim())return;if(NET.chatSend(v))$('chatIn').value='';});
 $('onBtn').addEventListener('click',()=>setTimeout(badge,50));
-renderGrid();renderPeople();
+renderSpot();renderGrid();renderPeople();
+showMe();if(!FB&&!signedIn())openLogin(false);if(FB&&LS('nx-guest')&&!signedIn())openLogin(false);
 </script>
 </body>
 </html>

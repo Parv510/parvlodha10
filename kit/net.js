@@ -89,7 +89,7 @@ async function go(c){
   roomView();
 }
 function capMax(){return Math.max(cfg.min,Math.min(cfg.max,N.cap||cfg.max))}
-function leave(){N.cap=0;unsub.forEach(u=>{try{u()}catch(e){}});unsub=[];if(rm){rm.leave().catch(()=>{});rm=null}N.online=false;N.isHost=true;try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}}
+function leave(){N.cap=0;siteRoom(null);unsub.forEach(u=>{try{u()}catch(e){}});unsub=[];if(rm){rm.leave().catch(()=>{});rm=null}N.online=false;N.isHost=true;try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}}
 function present(){return rm?rm.peers().filter(p=>p.kind==='viewer'&&p.presence&&p.presence.j):[]}
 function elect(ps){const s=ps.slice().sort((a,b)=>(a.presence.j-b.presence.j)||(a.peer<b.peer?-1:1));return s[0]}
 function onPeers(ch){
@@ -124,7 +124,7 @@ function onPeers(ch){
 function sendSt(){if(!rm)return;rm.presence({st:{ph:N.started?'play':'lobby',pl:N.pl,g:N.started?N.state:null},s:++stSeq}).catch(e=>{if(e&&e.code==='invalid_argument')console.warn('state too big',e.message)})}
 let rvKey='';
 function roomView(force){
-  const d=$('nx');d.hidden=false;
+  const d=$('nx');d.hidden=false;siteRoom(N.isHost&&!N.started?{g:FOLDER,c:code,n:N.pl.length,m:capMax()}:null);
   const ps=present();const canStart=N.isHost&&N.pl.length>=cfg.min;
   const key=JSON.stringify([N.pl,N.isHost,hostPeer,ps.length,code]);if(!force&&key===rvKey&&d.querySelector('.nx-code'))return;rvKey=key;
   d.innerHTML=`<div class="nx-card"><h2>${esc(cfg.name)}</h2><p class="nx-sub">Share this code with friends. They tap Join and type it in.</p>
@@ -137,7 +137,7 @@ function roomView(force){
   $('nx-copy').onclick=()=>{try{navigator.clipboard.writeText(location.href.split('#')[0]+'#r-'+code).then(()=>msg('Invite link copied.'),()=>msg('Code: '+code.toUpperCase()))}catch(e){msg('Code: '+code.toUpperCase())}};
   $('nx-back').onclick=()=>{leave();menu()};
 }
-function startGame(){if(N.started)return;N.started=true;N.mySlot=N.pl.findIndex(s=>s.p===myPeer);const g=cfg.start({players:N.pl.map(p=>({n:p.n,p:p.p})),solo:false});if(g.__pl){N.pl=g.__pl.map((x,i)=>Object.assign({},N.pl[i]||{},x));delete g.__pl}$('nx').hidden=true;hud();N.publish(g,true)}
+function startGame(){if(N.started)return;N.started=true;siteRoom(null);N.mySlot=N.pl.findIndex(s=>s.p===myPeer);const g=cfg.start({players:N.pl.map(p=>({n:p.n,p:p.p})),solo:false});if(g.__pl){N.pl=g.__pl.map((x,i)=>Object.assign({},N.pl[i]||{},x));delete g.__pl}$('nx').hidden=true;hud();N.publish(g,true)}
 N.publish=function(g,now){
   N.state=g;cfg.onState&&cfg.onState(g);
   if(!N.online||!N.isHost||!rm)return;
@@ -246,7 +246,7 @@ N.site=function(status,opts){opts=opts||{};
   if(siteP){siteP.then(r=>r&&r.presence({at:status||'',n:LS('nx-name')||'Player'}));return siteP}
   const base=opts.base!=null?opts.base:'../';
   siteP=N.getLobby().then(l=>l?l.join('site-hub'):null).then(r=>{if(!r)return null;siteRm=r;
-    r.presence({n:LS('nx-name')||'Player',av:LS('nx-av')||'',at:status||'',j:Date.now(),ch:myChat.slice(-20)});
+    r.presence({n:LS('nx-name')||'Player',av:LS('nx-av')||'',lv:+LS('nx-lv')||1,at:status||'',j:Date.now(),ch:myChat.slice(-20),rm:curRoom});
     r.onPeers(()=>{const ps=r.peers();const me=ps.find(p=>p.isMe);
       let newMsg=false;ps.forEach(p=>{const c=p.presence&&p.presence.ch;if(Array.isArray(c))c.forEach(m=>{if(Array.isArray(m)&&m.length>=3&&!chatSeen[m[0]]){chatSeen[m[0]]=1;chatLog.push([+m[0]||0,String(m[1]).slice(0,200),String(m[2]||'Player').slice(0,14),String(m[3]||'').slice(0,4)]);newMsg=true}})});
       if(newMsg){chatLog.sort((a,b)=>a[0]-b[0]);if(chatLog.length>150)chatLog.splice(0,chatLog.length-150);try{sessionStorage.setItem('nx-chat',JSON.stringify(chatLog))}catch(e){}chatSubs.forEach(f=>{try{f(chatLog)}catch(e){}})}
@@ -254,6 +254,9 @@ N.site=function(status,opts){opts=opts||{};
       siteSubs.forEach(f=>{try{f(ps.filter(p=>p.presence&&p.presence.j))}catch(e){}})});
     return r}).catch(()=>null);
   return siteP};
+const FOLDER=(location.pathname.replace(/\/index\.html$/,'').replace(/\/$/,'').split('/').pop()||'');let lastRoomKey='';
+let curRoom=null;
+function siteRoom(v){const k=JSON.stringify(v);if(k===lastRoomKey)return;lastRoomKey=k;curRoom=v;if(siteRm)siteRm.presence({rm:v});else if(siteP)siteP.then(r=>{if(r&&lastRoomKey===k)r.presence({rm:v})})}
 N.onSite=f=>{siteSubs.push(f);if(siteRm)f(siteRm.peers().filter(p=>p.presence&&p.presence.j))};
 N.invite=function(peer,inv){if(!siteRm)return false;inv.to=peer;inv.k=Date.now()+Math.random();siteRm.presence({inv});return true};
 N.siteName=n=>{if(siteRm)siteRm.presence({n,av:LS('nx-av')||''})};

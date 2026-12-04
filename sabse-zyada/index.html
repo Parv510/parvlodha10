@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Sabse Zyada</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#1c1038;--cream:#fff6dc;--pk:#ff3d8b;--bl:#22b8ff;--or:#ff8a1f;--yl:#ffd93d;--gr:#2ee6a0;--pu:#8b5cf6;--nx-acc:#ff3d8b}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;min-width:0}
+html,body{margin:0;height:100%;overflow:hidden;background:#5b21b6;color:var(--ink);font-family:'Fredoka','Baloo 2',system-ui,sans-serif;font-weight:600;touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;overscroll-behavior:none}
+button,input{font-family:inherit;color:var(--ink)}
+#bg{position:fixed;inset:0;z-index:0;background:linear-gradient(160deg,#5b21b6,#c026d3 58%,#ff5c8a);overflow:hidden}
+#bg:before{content:"";position:absolute;inset:0;background-image:radial-gradient(rgba(255,255,255,.2) 2.5px,transparent 3px);background-size:26px 26px}
+#bg i{position:absolute;font-style:normal;font-size:54px;opacity:.28;animation:fl 7s ease-in-out infinite alternate}
+#bg i:nth-child(1){left:6%;top:14%}#bg i:nth-child(2){right:8%;top:20%;animation-delay:-2s}#bg i:nth-child(3){left:10%;bottom:12%;animation-delay:-4s}
+#bg i:nth-child(4){right:12%;bottom:16%;animation-delay:-1s}#bg i:nth-child(5){left:46%;top:6%;animation-delay:-3s}#bg i:nth-child(6){left:40%;bottom:4%;animation-delay:-5s}
+@keyframes fl{from{transform:translateY(-10px) rotate(-12deg)}to{transform:translateY(14px) rotate(12deg)}}
+#app{position:fixed;top:0;bottom:0;left:0;right:0;margin:0 auto;max-width:780px;z-index:1;display:flex;flex-direction:column;gap:8px;padding:calc(52px + env(safe-area-inset-top,0px)) 10px calc(8px + env(safe-area-inset-bottom,0px))}
+#hd{display:flex;gap:8px;align-items:center;flex:none}
+.stk{background:var(--yl);border:3px solid var(--ink);border-radius:14px;padding:3px 10px;box-shadow:0 4px 0 var(--ink);font-weight:700;font-size:15px;white-space:nowrap;line-height:1.3}
+#rb{transform:rotate(-3deg)}#ty{background:var(--c,#fff);transform:rotate(2deg)}
+#tw{flex:1;height:26px;border:3px solid var(--ink);border-radius:99px;background:#fff;position:relative;overflow:hidden;box-shadow:0 3px 0 var(--ink)}
+#tb{position:absolute;left:0;top:0;bottom:0;width:0;background:var(--gr);transition:width .12s linear}
+#tn{position:absolute;right:9px;top:0;line-height:20px;font-size:15px;font-weight:700}
+#main{flex:1;min-height:0;display:flex;flex-direction:column;position:relative}
+#ft{flex:none;display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:14px;color:#fff;text-shadow:1px 1px 0 var(--ink);min-height:26px}
+#ft .pill,.pill{background:var(--cream);color:var(--ink);text-shadow:none;border:2px solid var(--ink);border-radius:99px;padding:1px 10px;font-weight:700;white-space:nowrap}
+#ft .sc{display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end}
+.scr{flex:1;min-height:0;display:flex;flex-direction:column;gap:10px;animation:pop .35s cubic-bezier(.2,1.3,.4,1)}
+@keyframes pop{from{transform:scale(.92);opacity:0}}
+.splash{margin:auto;text-align:center;color:#fff;text-shadow:3px 3px 0 var(--ink);font-size:clamp(40px,14vw,84px);font-weight:700;line-height:.95;transform:rotate(-4deg)}
+.qcard{background:var(--cream);border:4px solid var(--ink);border-radius:22px;box-shadow:0 6px 0 var(--ink);padding:10px 14px 14px;text-align:center;flex:none}
+.qcard small{display:inline-block;background:var(--c);border:3px solid var(--ink);border-radius:10px;padding:1px 10px;font-size:13px;letter-spacing:.06em;margin-bottom:6px;font-weight:700}
+.qcard h2{margin:0;font-size:clamp(22px,6.2vw,36px);line-height:1.12;font-weight:700;word-break:break-word}
+.qcard.sm{padding:6px 12px 8px}.qcard.sm small{display:none}.qcard.sm h2{font-size:clamp(16px,4.4vw,22px)}
+.turn{align-self:center;background:var(--c);border:3px solid var(--ink);border-radius:99px;padding:2px 14px;font-size:15px;font-weight:700;box-shadow:0 3px 0 var(--ink);flex:none}
+.ctl{flex:1;min-height:0;display:flex;flex-direction:column;gap:10px}
+.srch{flex:none;width:100%;min-height:46px;border:3px solid var(--ink);border-radius:14px;padding:0 14px;font-size:17px;font-weight:600;background:#fff;user-select:text;-webkit-user-select:text}
+.chips{flex:1;min-height:0;overflow-y:auto;touch-action:pan-y;-webkit-overflow-scrolling:touch;display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:8px;align-content:start;padding:2px 3px 8px}
+.chip{min-height:54px;border:3px solid var(--ink);border-radius:16px;background:#fff;box-shadow:0 4px 0 var(--ink);font-size:17px;font-weight:700;display:flex;align-items:center;gap:8px;padding:6px 10px;cursor:pointer;text-align:left}
+.chips.few{grid-template-columns:repeat(2,1fr);grid-auto-rows:minmax(60px,92px)}.chips.few .chip{font-size:clamp(17px,4.6vw,24px);min-height:0}
+.chip[hidden]{display:none}
+.chip i{width:16px;height:16px;border-radius:50%;background:var(--c);border:2px solid var(--ink);flex:none}
+.chip span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chip.on{background:var(--yl);transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
+.big{flex:none;min-height:60px;border:4px solid var(--ink);border-radius:20px;background:var(--gr);font-size:clamp(18px,5vw,24px);font-weight:700;box-shadow:0 6px 0 var(--ink);cursor:pointer;padding:0 14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.big:active:not(:disabled){transform:translateY(4px);box-shadow:0 2px 0 var(--ink)}
+.big:disabled{background:#d9d3e6;color:#7d7497;box-shadow:0 4px 0 #7d7497;border-color:#7d7497;cursor:default}
+.opts{flex:1;min-height:0;display:grid;gap:10px;grid-template-rows:1fr 1fr}
+@media(min-width:700px){.opts{grid-template-rows:none;grid-template-columns:1fr 1fr}}
+.opt{min-height:70px;border:4px solid var(--ink);border-radius:22px;box-shadow:0 6px 0 var(--ink);background:var(--c);display:flex;align-items:center;gap:12px;padding:8px 14px;cursor:pointer;text-align:left;font-size:clamp(17px,4.8vw,26px);line-height:1.12;font-weight:700}
+.opt b{flex:none;width:44px;height:44px;border-radius:50%;background:var(--cream);border:3px solid var(--ink);display:grid;place-items:center;font-size:24px}
+.opt.on{background:var(--yl);transform:translateY(4px);box-shadow:0 2px 0 var(--ink)}
+.opt.on b{background:var(--gr)}
+.lab{flex:none;text-align:center;color:#fff;text-shadow:2px 2px 0 var(--ink);font-size:15px;letter-spacing:.04em;margin:0}
+.gs{flex:none;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.gb{min-height:50px;border:3px solid var(--ink);border-radius:16px;background:#fff;box-shadow:0 4px 0 var(--ink);font-size:17px;font-weight:700;cursor:pointer}
+.gb.on{background:var(--yl);transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
+.sl{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center;gap:18px;padding:0 4px}
+.face{font-size:clamp(64px,22vw,110px);text-align:center;line-height:1;transition:transform .15s}
+#trk{position:relative;height:42px;border:4px solid var(--ink);border-radius:99px;background:linear-gradient(90deg,#ff5b6e,#fff6dc 50%,#2ee6a0);box-shadow:0 5px 0 var(--ink);touch-action:none;cursor:pointer;margin:0 26px;outline:none}
+#trk:focus-visible{outline:4px solid #fff}
+#thb{position:absolute;top:50%;left:50%;width:56px;height:56px;margin:-28px 0 0 -28px;border-radius:50%;background:var(--yl);border:4px solid var(--ink);box-shadow:0 4px 0 var(--ink);display:grid;place-items:center;font-size:24px;pointer-events:none}
+.ends{display:flex;justify-content:space-between;font-size:clamp(17px,4.6vw,22px);font-weight:700;color:#fff;text-shadow:2px 2px 0 var(--ink)}
+.hint{text-align:center;color:#fff;text-shadow:2px 2px 0 var(--ink);font-size:16px}
+.lockbox{flex:1;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;background:var(--cream);border:4px solid var(--ink);border-radius:22px;box-shadow:0 6px 0 var(--ink);padding:16px;animation:pop .3s cubic-bezier(.2,1.3,.4,1)}
+.lockbox h3{margin:0;font-size:30px}.lockbox p{margin:0;font-size:18px}
+.big-emoji{font-size:64px;line-height:1}
+.wait{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;color:#fff;text-shadow:2px 2px 0 var(--ink);font-size:22px;text-align:center}
+.wait .big-emoji{animation:fl 1s ease-in-out infinite alternate}
+.race{position:relative;flex:1;min-height:0}
+.rw{position:absolute;left:0;right:0;top:0;display:flex;align-items:center;gap:8px;transition:transform .4s cubic-bezier(.3,1.25,.5,1)}
+.rw .nm{width:min(31%,128px);flex:none;color:#fff;text-shadow:2px 2px 0 var(--ink);font-size:clamp(14px,4vw,18px);text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rw .bar{flex:1;height:100%;padding:3px 3px 5px 0}
+.rw .bf{height:100%;min-width:44px;width:0;background:var(--c);border:3px solid var(--ink);border-radius:12px;box-shadow:0 4px 0 var(--ink);display:flex;justify-content:flex-end;align-items:center;padding-right:9px;font-size:clamp(15px,4.4vw,20px);font-weight:700}
+.rw.win .bf{background:var(--yl);animation:glow .7s ease-in-out infinite alternate}
+.rw.win .nm:before{content:"👑 "}
+@keyframes glow{to{box-shadow:0 4px 0 var(--ink),0 0 18px 4px #fff}}
+.tcard{flex:none;background:var(--yl);border:4px solid var(--ink);border-radius:20px;box-shadow:0 6px 0 var(--ink);text-align:center;padding:6px 10px 8px;opacity:0;transform:scale(.2) rotate(-8deg)}
+.tcard.show{animation:slam .65s cubic-bezier(.2,1.4,.4,1) forwards}
+@keyframes slam{60%{transform:scale(1.12) rotate(2deg);opacity:1}to{transform:scale(1) rotate(-1.5deg);opacity:1}}
+.tcard .tt{font-size:clamp(20px,6vw,30px);font-weight:700;line-height:1.1}.tcard .ts{font-size:clamp(16px,4.6vw,22px);line-height:1.1}
+.gain{flex:none;background:var(--cream);border:4px solid var(--ink);border-radius:18px;padding:6px 12px;text-align:center;font-size:clamp(15px,4.2vw,19px);box-shadow:0 4px 0 var(--ink);line-height:1.2}
+.gain.up{background:#b9f6dc}.gain.no{background:#ffdede}
+.stand{flex:none;display:flex;gap:6px;justify-content:center;flex-wrap:wrap;font-size:14px}
+.wb{flex:1;min-height:0;position:relative;border:4px solid var(--ink);border-radius:22px;background:#fff;box-shadow:0 6px 0 var(--ink);overflow:hidden;display:flex;align-items:center}
+.wb .wf{position:absolute;left:0;top:0;bottom:0;width:0;background:var(--c);transition:width 1.6s cubic-bezier(.2,.8,.2,1)}
+.wb .wl{position:relative;padding:0 12px;display:flex;gap:10px;align-items:center;flex:1;font-size:clamp(16px,4.4vw,24px);line-height:1.1;font-weight:700}
+.wb .wl b{flex:none;width:38px;height:38px;border-radius:50%;background:var(--cream);border:3px solid var(--ink);display:grid;place-items:center;font-size:20px}
+.wb .wp{position:relative;padding-right:14px;text-align:right;line-height:1;font-size:clamp(28px,9vw,48px);font-weight:700}
+.wb .wp small{display:block;font-size:14px}
+.wb.win{outline:5px solid var(--yl);outline-offset:-5px;animation:glow2 .7s ease-in-out infinite alternate}
+@keyframes glow2{to{box-shadow:0 6px 0 var(--ink),0 0 20px 4px #fff}}
+#end{position:fixed;inset:0;z-index:25;display:none;overflow-y:auto;touch-action:pan-y;background:linear-gradient(160deg,#5b21b6,#c026d3 58%,#ff5c8a)}
+#end .in{max-width:640px;margin:0 auto;padding:56px 12px 24px;display:flex;flex-direction:column;gap:14px}
+#end h1{margin:0;text-align:center;color:#fff;text-shadow:3px 3px 0 var(--ink);font-size:clamp(30px,9vw,48px);line-height:1}
+.podium{display:flex;justify-content:center;align-items:flex-end;gap:8px;min-height:230px}
+.pd{flex:1;max-width:170px;display:flex;flex-direction:column;align-items:center;text-align:center;animation:rise .7s cubic-bezier(.2,1.2,.4,1) both;animation-delay:var(--d)}
+@keyframes rise{from{transform:translateY(80px);opacity:0}}
+.pd .md{font-size:42px;line-height:1}.pd .pn{color:#fff;text-shadow:2px 2px 0 var(--ink);font-size:clamp(15px,4.4vw,20px);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pd .ps{background:var(--cream);border:3px solid var(--ink);border-radius:99px;padding:0 10px;font-weight:700;font-size:16px;margin:2px 0 4px}
+.pd .bl{width:100%;height:var(--h);background:var(--c);border:4px solid var(--ink);border-radius:16px 16px 0 0;box-shadow:0 6px 0 var(--ink);display:grid;place-items:center;font-size:36px;font-weight:700}
+.rest{display:grid;gap:6px}
+.rest div{display:flex;gap:8px;align-items:center;background:var(--cream);border:3px solid var(--ink);border-radius:14px;padding:4px 12px;font-size:16px}
+.rest div.me{background:var(--yl)}.rest .s{margin-left:auto}
+.aw{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
+.aw>div{background:var(--cream);border:4px solid var(--ink);border-radius:18px;box-shadow:0 5px 0 var(--ink);padding:8px 10px;text-align:center;line-height:1.2}
+.aw .ai{font-size:34px}.aw .at{font-size:15px;color:#6a5a99}.aw .an{font-size:20px;font-weight:700}.aw .au{font-size:13px;color:#6a5a99}
+.acts{display:grid;gap:10px;grid-template-columns:1fr 1fr}
+.acts .big{font-size:20px}.acts .big.alt{background:var(--cream)}
+#fx{position:fixed;inset:0;width:100%;height:100%;z-index:30;pointer-events:none}
+</style></head><body>
+<div id="bg"><i>⭐</i><i>🎉</i><i>🏏</i><i>🍕</i><i>🎮</i><i>😂</i></div>
+<div id="app">
+ <div id="hd"><div id="rb" class="stk">R1/12</div><div id="ty" class="stk">Sabse Zyada</div><div id="tw"><div id="tb"></div><span id="tn"></span></div></div>
+ <div id="main"><div class="splash">SABSE<br>ZYADA!</div></div>
+ <div id="ft"></div>
+</div>
+<div id="end"></div>
+<canvas id="fx"></canvas>
+<script src="../kit/net.js"></script>
+<script>
+(function(){
+'use strict';
+const esc=NET.esc,$=id=>document.getElementById(id);
+const PREVIEW=/[?&]preview\b/.test(location.search);
+const ROUNDS=12,VT=20000,RV=6500;
+
+/* ---------- prompts (school-friendly, kind, silly) ---------- */
+// "Most likely to ..." [text, title card]
+const MLT=[
+['forget their own birthday','🎂 Birthday Bhulakkad'],
+['laugh at their own joke','😂 Self-Joke Champion'],
+['become a famous chef','👨‍🍳 Master Chef'],
+['fall asleep during a movie','😴 Sleepy Cinema Critic'],
+['eat the last samosa without telling anyone','🥟 Samosa Bandit'],
+['get lost with Google Maps open','🗺️ Lost Navigator'],
+['commentate everything like a cricket match','🏏 Gully Commentator'],
+['reply to a message after three days','🐢 Reply Turtle'],
+['beat the whole group at a video game','🎮 Controller Champion'],
+['hit snooze ten times in a row','⏰ Snooze Champion'],
+['finish homework five minutes before class','📚 Last-Minute Legend'],
+['invent a weirdly good snack combo','🍫 Snack Scientist'],
+['daydream through a whole lesson','☁️ Cloud Commander'],
+['become a famous YouTuber','🎬 Future Creator'],
+['forget why they walked into a room','🚪 Walking Mystery'],
+['be the DJ at a school party','🎧 DJ Mic Drop'],
+['win a dance battle','💃 Dance Floor Boss'],
+['cheer the loudest at a match','📣 Chief Cheerleader'],
+['still want snacks right after lunch','🍛 Second Lunch Legend'],
+['find a secret shortcut in any game','🕹️ Glitch Hunter'],
+['spend an hour choosing what to watch','📺 Endless Scroller'],
+['talk to a pet like it is a person','🐶 Pet Whisperer'],
+['invent something useful','💡 Bright Spark'],
+['be the first to say "I am hungry" on a trip','🍟 Snack Alarm'],
+['win at musical chairs','🪑 Chair Champion'],
+['bring up cricket in every conversation','🏏 Cricket Radar'],
+['learn all the lyrics after one listen','🎤 Lyrics Wizard'],
+['forget their water bottle','💧 Bottle Bhulakkad'],
+['become a famous author','✍️ Story Spinner'],
+['make a perfect plan and then ignore it','📝 Plan-B Pro'],
+['say "five more minutes"','⏳ Five-More-Minutes Champ'],
+['giggle at the wrong moment','🤭 Giggle Ninja'],
+['become an astronaut','🚀 Future Astronaut'],
+['grab the best window seat on the bus','🚌 Window-Seat Wizard'],
+['share their snacks with everyone','🍪 Sharing Superstar'],
+['start a random dance in public','🕺 Surprise Dancer'],
+['be a fair and fearless referee','🏁 Whistle Warrior'],
+['build the tallest block tower','🧱 Tower Builder'],
+['get super excited about new stationery','✏️ Stationery Superfan'],
+['keep a perfectly organised school bag','🎒 Bag Boss'],
+['lose their phone while holding it','📲 Phone Detective'],
+['make up a rap about anything','🎶 Freestyle Star'],
+['eat something super spicy and say "it is fine"','🌶️ Spice Hero'],
+['have a favourite player in every sport','🏆 Stats Champion'],
+['teach everyone a brand-new game','🎲 Game Guru'],
+['wake up first at a sleepover','🌅 Early Bird'],
+['stay up the latest at a sleepover','🦉 Night Owl'],
+['cook instant noodles perfectly','🍜 Noodle Master'],
+['find the funniest meme','😆 Meme Master'],
+['clap at the end of a movie','👏 Applause Machine'],
+['be the last one to leave the playground','🛝 Playground Legend'],
+['win a school talent show','🌟 Talent Star'],
+['come up with the best team name','🏷️ Name Wizard'],
+['high-five everybody','🙌 High-Five Hero'],
+['make friends with a new kid in five minutes','🤝 Friendship Champion'],
+['practise cricket shots in the corridor','🏏 Corridor Cricketer'],
+['sing karaoke in the kitchen','🎤 Kitchen Karaoke Star'],
+['read a whole comic book in one sitting','📖 Comic Binger'],
+['forget to charge their phone','🔋 Low-Battery Legend'],
+['plan the perfect picnic','🧺 Picnic Planner'],
+['win the carrom board every time','🎯 Carrom Champion'],
+['cheer up a friend with a joke','😊 Mood Booster'],
+['lose track of time while gaming','⏱️ Time-Warp Gamer'],
+['bring snacks for the whole bus','🥜 Snack Supplier'],
+['do a victory dance after scoring a goal','⚽ Goal Dance Star'],
+['take a diving catch in cricket','🧤 Diving Fielder'],
+['wave at someone who was not waving at them','👋 Wrong-Wave Winner'],
+['bake the best cake','🧁 Cake Boss']
+];
+// "Would you rather" [A, B]
+const WYR=[
+['Eat pizza for every meal for a week','Eat samosas for every meal for a week'],
+['Have a pet dinosaur','Have a pet dragon'],
+['Hop everywhere you go','Dance everywhere you go'],
+['Never have homework again','Never have an exam again'],
+['Be able to fly','Be able to turn invisible'],
+['Play cricket on the moon','Play football underwater'],
+['No school on Mondays','No school on Fridays'],
+['Speak every animal language','Speak every human language'],
+['A robot friend that makes any snack','A robot friend that cleans your room'],
+['Live in a treehouse','Live in a castle'],
+['Only eat sweet food forever','Only eat spicy food forever'],
+['Win an Olympic gold medal','Win a world gaming championship'],
+['Never run out of phone battery','Never lose your earphones'],
+['A pause button for real life','A rewind button for real life'],
+['Sleep in a hammock every night','Sleep in a tent every night'],
+['Be a famous singer','Be a famous cricketer'],
+['Watch movies all day','Play games all day'],
+['Have a slide instead of stairs','Have a trampoline instead of a floor'],
+['Always be 10 minutes early','Always be 10 minutes late'],
+['Eat ice cream in winter','Drink hot chocolate in summer'],
+['Talk like a pirate for a day','Talk like a robot for a day'],
+['Go on a jungle safari','Go on a snowy mountain trek'],
+['School starts at noon','School ends at noon'],
+['A never-ending bowl of popcorn','A never-ending pizza'],
+['Be the team captain','Be the secret strategist'],
+['Ride a roller coaster ten times','Spend a whole day at a water park'],
+['Invent a brand-new snack','Invent a brand-new game'],
+['Time travel to the past','Time travel to the future'],
+['A magic backpack that holds anything','Magic shoes that run super fast'],
+['Live without music','Live without movies'],
+['A day with no phone','A day with no snacks'],
+['Wake up to a surprise every morning','Have a bedtime story every night'],
+['Camp under the stars','Stay in a cosy cabin in the hills'],
+['Talk to your pet','Talk to plants'],
+['Make a movie','Make a video game'],
+['Eat only noodles for a month','Eat only parathas for a month'],
+['A rainy day off school','A snow day off school'],
+['A never-ending summer','A never-ending monsoon'],
+['Practise a sport every day','Learn a new instrument'],
+['Super strength','Super speed'],
+['Explore the deep sea','Explore outer space'],
+['Whisper everything for a day','Shout everything for a day'],
+['A pet parrot that repeats everything','A pet cat that ignores everything'],
+['Never wait in a queue','Never wake up early'],
+['Open a snack shop','Open a game arcade'],
+['Nap whenever you want','Snack whenever you want'],
+['A bouncy castle in your garden','A mini cricket ground in your garden'],
+['Win every board game','Win every video game'],
+['Have two birthdays a year','Have a holiday every month'],
+['Go to school by zip-line','Go to school by hot-air balloon'],
+['Be famous for a funny dance','Be famous for a funny song'],
+['Eat dessert first at every meal','Eat double dessert at the end'],
+['Share a snack with the whole class','Tell a joke to the whole school'],
+['Always have the perfect playlist','Always have the perfect snack']
+];
+// "Hot take" statements
+const HOT=[
+'Pineapple on pizza is great','Mondays are the worst day of the week','Cricket is better than football','Homework should be optional on weekends',
+'Instant noodles count as a proper meal','Samosas are better than burgers','Breakfast is the best meal of the day','Rainy days are the best days',
+'Sleeping in on Sundays is a human right','The last bench is the best bench','Playing outside beats playing video games','Group projects are more fun than solo ones',
+'Summer is better than winter','Ice cream tastes better in winter','Every school should have a nap time','Sequels are never as good as the first movie',
+'Mangoes are the king of fruits','Popcorn is the perfect movie snack','Dogs make better pets than cats','Lunch break should be an hour long',
+'Cartoons are not just for kids','Aloo parathas beat pizza','Voice notes are better than texting','Mobile games are better than console games',
+'Mornings are better than nights','Board games are better than video games','Exams should have a snack break','School bells should play songs',
+'Cheese goes with everything','Chocolate milk is the best drink','Road trips beat flights','Everyone should learn to cook',
+'Carrom is more fun than chess','The window seat is the best seat','Sports day beats annual day','Beach holidays beat mountain holidays',
+'Spicy food is better than sweet food','Playing cricket in the rain is the best','A good playlist can fix any bad day','Rewatching favourite movies beats watching new ones',
+'Dosa is the perfect food','Tomato ketchup goes with everything','Breaks between classes should be longer','Walking to school beats taking the bus','Sandwiches taste better when someone else makes them'
+];
+const TYPES=[{n:'Most likely to',ic:'👑',col:'#ff6fa8',tag:'MOST LIKELY TO…'},{n:'Would you rather',ic:'🤔',col:'#4ecbff',tag:'WOULD YOU RATHER…'},{n:'Hot take',ic:'🌶️',col:'#ff9a3d',tag:'HOT TAKE'}];
+const BOTS=['Chintu Chai','Samosa Sam','Pappu Pixel','Noodle Ninja','Gully Guru','Sleepy Sid','Jalebi Jet','Momo Master'];
+
+/* ---------- helpers ---------- */
+function rng(s){return function(){s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function shuffle(a,R){for(let i=a.length-1;i>0;i--){const j=R()*(i+1)|0;const x=a[i];a[i]=a[j];a[j]=x}return a}
+function makeSeq(sd){const R=rng(sd);let ty,ok,tries=0;
+  do{ty=shuffle([0,0,0,0,0,1,1,1,1,2,2,2],R);ok=true;for(let i=2;i<12;i++)if(ty[i]===ty[i-1]&&ty[i]===ty[i-2])ok=false}while(!ok&&++tries<60);
+  if(PREVIEW&&ty[0]!==0){const j=ty.indexOf(0);ty[j]=ty[0];ty[0]=0}
+  const L=[MLT.length,WYR.length,HOT.length],P=L.map(l=>shuffle([...Array(l).keys()],R)),c=[0,0,0];
+  return ty.map(t=>[t,P[t][c[t]++]])}
+const joinNames=a=>a.length>2?a.slice(0,2).join(' & ')+' +'+(a.length-2):a.join(' & ');
+
+/* ---------- sound + confetti ---------- */
+let AC=null;
+function ac(){try{if(!AC)AC=new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume()}catch(e){}}
+addEventListener('pointerdown',ac);addEventListener('keydown',ac);
+function tone(f,d,ty,v,at){if(!AC)return;try{const t=AC.currentTime+(at||0),o=AC.createOscillator(),g=AC.createGain();o.type=ty||'sine';o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v||.1,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+d+.05)}catch(e){}}
+const SFX={tap(){tone(520,.08,'triangle',.1)},lock(){tone(440,.1,'square',.06);tone(660,.14,'square',.06,.09)},win(){[523,659,784,1047].forEach((f,i)=>tone(f,.25,'triangle',.12,i*.09))},whoosh(){tone(300,.25,'sawtooth',.04);tone(500,.25,'sawtooth',.03,.1)}};
+const cv=$('fx'),cx=cv.getContext('2d');let parts=[],fxOn=0,DPR=1;
+function fit(){DPR=Math.min(2,window.devicePixelRatio||1);cv.width=Math.round(innerWidth*DPR);cv.height=Math.round(innerHeight*DPR)}
+addEventListener('resize',fit);fit();
+const CC=['#ff3d8b','#ffd93d','#2ee6a0','#22b8ff','#8b5cf6','#ff8a1f','#ffffff'];
+function mk(x,y,vx,vy,ml){return{x,y,vx,vy,w:6+Math.random()*7,h:4+Math.random()*6,c:CC[Math.random()*CC.length|0],r:Math.random()*6,vr:(Math.random()-.5)*.4,l:0,ml}}
+function burst(x,y,n,pw){for(let i=0;i<n&&parts.length<500;i++){const a=Math.random()*6.283,s=(2+Math.random()*7)*(pw||1);parts.push(mk(x,y,Math.cos(a)*s,Math.sin(a)*s-4,70+Math.random()*50))}fxGo()}
+let rainT=0;
+function rain(ms){clearInterval(rainT);const e=performance.now()+ms;rainT=setInterval(()=>{if(performance.now()>e){clearInterval(rainT);return}for(let i=0;i<3&&parts.length<500;i++)parts.push(mk(Math.random()*innerWidth,-10,(Math.random()-.5)*2,2+Math.random()*3,160));fxGo()},60)}
+function fxGo(){if(!fxOn){fxOn=1;requestAnimationFrame(fxLoop)}}
+function fxLoop(){cx.setTransform(DPR,0,0,DPR,0,0);cx.clearRect(0,0,innerWidth,innerHeight);
+  parts=parts.filter(p=>{p.l++;p.vy+=.22;p.vx*=.99;p.x+=p.vx;p.y+=p.vy;p.r+=p.vr;if(p.l>p.ml||p.y>innerHeight+20)return false;
+    cx.save();cx.translate(p.x,p.y);cx.rotate(p.r);cx.globalAlpha=Math.min(1,(p.ml-p.l)/20);cx.fillStyle=p.c;cx.fillRect(-p.w/2,-p.h/2,p.w,p.h);cx.restore();return true});
+  if(parts.length)requestAnimationFrame(fxLoop);else{fxOn=0;cx.clearRect(0,0,innerWidth,innerHeight)}}
+
+/* ---------- host-only state (never published) ---------- */
+let G=null,HV=null,hs={k:''};
+function ensureHV(g){const k=g.sd+'|'+g.r+'|'+g.ep;if(!HV||HV.k!==k)HV={k,v:[],gs:[]};return HV}
+function fresh(n){const sd=(Math.random()*2147483000|0)+1,z=()=>Array(n).fill(0);
+  return{sd,ep:0,r:0,ph:'v',n,q:makeSeq(sd),vd:z(),sc:z(),mm:z(),mn:z(),rv:z(),res:null}}
+function start({players,solo,local}){
+  HV=null;hs={k:''};
+  if(local){const hum=players.map(p=>Object.assign({},p)),tot=Math.max(5,hum.length);
+    const g=fresh(tot);g.__pl=hum.concat(BOTS.slice(0,tot-hum.length).map(n=>({n,bot:1})));return g}
+  if(solo){const g=fresh(7);g.__pl=[{n:players[0].n,me:1,p:players[0].p}].concat(BOTS.slice(0,6).map(n=>({n,bot:1})));return g}
+  return fresh(players.length)}
+function putVote(g,i,a,gs){ensureHV(g);HV.v[i]=a;HV.gs[i]=gs;g.vd[i]=1}
+function onInput(slot,d){const g=G;if(!g||g.ph!=='v'||!d||d.r!==g.r||d.ep!==g.ep||!(slot>=0&&slot<g.n)||g.vd[slot])return;
+  const t=g.q[g.r][0];let a=-1,gs=-1;
+  if(!d.sk){a=+d.a;
+    if(t===0){if(!(Number.isInteger(a)&&a>=0&&a<g.n&&a!==slot))return}
+    else{if(a!==0&&a!==1)return;if(t===1){gs=+d.g;if(gs!==0&&gs!==1)gs=a}}}
+  putVote(g,slot,a,gs);NET.publish(g)}
+function botVote(g,i){const t=g.q[g.r][0],R=rng(g.sd*31+g.r*7+13),Rn=Math.random;
+  if(t===0){const f1=R()*g.n|0,f2=R()*g.n|0,w=[];let tot=0;
+    for(let j=0;j<g.n;j++){let x=j===i?0:1;if(j===f1||j===f2)x*=2.4;w.push(x);tot+=x}
+    let r=Rn()*tot,a=(i+1)%g.n;for(let j=0;j<g.n;j++){if(w[j]>0){r-=w[j];if(r<=0){a=j;break}}}
+    return{a,gs:-1}}
+  const p=.3+R()*.4,a=Rn()<p?1:0;return{a,gs:t===1?(Rn()<.65?a:1-a):-1}}
+function fillBots(g){for(let i=0;i<g.n;i++)if(!g.vd[i]&&NET.isBot(i)){const b=botVote(g,i);putVote(g,i,b.a,b.gs)}}
+function reveal(g){ensureHV(g);const t=g.q[g.r][0],n=g.n,d=Array(n).fill(0),V=i=>{const a=HV.v[i];return a==null?-1:a};let res;
+  if(t===0){const c=Array(n).fill(0);for(let i=0;i<n;i++){const a=V(i);if(a>=0&&a<n)c[a]++}
+    const top=Math.max(0,...c),w=[];if(top>=2)c.forEach((x,i)=>{if(x===top)w.push(i)});
+    c.forEach((x,i)=>{g.rv[i]+=x});
+    for(let i=0;i<n;i++){const a=V(i);if(a>=0&&w.indexOf(a)>=0){d[i]+=100;g.mm[i]++}}
+    w.forEach(i=>{d[i]+=50});
+    res={c,w,d,tot:c.reduce((s,x)=>s+x,0)}}
+  else{const c=[0,0];for(let i=0;i<n;i++){const a=V(i);if(a===0||a===1)c[a]++}
+    const tot=c[0]+c[1],m=tot===0?-2:c[0]>c[1]?0:c[1]>c[0]?1:-1;let gr=0,rb=-1;
+    for(let i=0;i<n;i++){const a=V(i);if(a<0)continue;
+      if(t===1){const gs=HV.gs[i];if(gs>=0&&(m===-1||gs===m)){d[i]+=100;g.mm[i]++;gr++}}
+      else if(m===-1||a===m){d[i]+=100;g.mm[i]++}
+      if(m>=0&&a!==m)g.mn[i]++}
+    if(t===2&&m>=0&&c[1-m]===1&&c[m]>=2)for(let i=0;i<n;i++)if(V(i)===1-m)rb=i;
+    res={c,m,d,tot,gr,rb}}
+  for(let i=0;i<n;i++)g.sc[i]+=d[i];
+  g.res=res;g.ph='r'}
+function nextRound(g){if(g.r+1>=ROUNDS){g.ph='e'}else{g.r++;g.ph='v';g.vd=Array(g.n).fill(0);g.res=null}}
+function hostTick(){const g=G;if(!g||!NET.started||!NET.isHost||g.ph==='e')return;
+  const now=Date.now(),k=g.sd+'|'+g.r+'|'+g.ph+'|'+g.ep;
+  if(hs.k!==k)hs={k,t:now,bt:{},hd:0};
+  const el=now-hs.t;
+  if(g.ph==='v'){ensureHV(g);const loc=NET.local;let ch=false;
+    for(let i=0;i<g.n;i++)if(!g.vd[i]&&NET.isBot(i)){if(hs.bt[i]==null)hs.bt[i]=el+(loc?0:700+Math.random()*9000);
+      if(el>=hs.bt[i]){const b=botVote(g,i);putVote(g,i,b.a,b.gs);ch=true}}
+    const allH=g.vd.every((v,i)=>v||NET.isBot(i));
+    if(allH&&!hs.hd)hs.hd=now;
+    if((allH&&now-hs.hd>(loc?350:800))||(!loc&&el>=VT)){fillBots(g);reveal(g);NET.publish(g,true)}
+    else if(ch)NET.publish(g)}
+  else if(g.ph==='r'){if(el>=RV){nextRound(g);NET.publish(g,true)}}}
+setInterval(hostTick,100);
+function onBecomeHost(){hs={k:''};HV=null;const g=G;if(g&&g.ph==='v'){g.ep++;g.vd=Array(g.n).fill(0);NET.publish(g,true)}}
+
+/* ---------- client UI ---------- */
+let mainKey='',endKey='',cur=null,tmr=null,raf=0;
+function resetUI(){mainKey='';cur=null;tmr=null;cancelAnimationFrame(raf);hideEnd();NET.uncover();clearInterval(rainT)}
+function onMenu(){G=null;HV=null;hs={k:''};resetUI();$('main').innerHTML='<div class="splash">SABSE<br>ZYADA!</div>';$('ft').innerHTML='';$('tn').textContent='';$('rb').textContent='R1/12'}
+function hideEnd(){const e=$('end');e.style.display='none';e.innerHTML='';endKey=''}
+function setTimer(dur,mode){tmr={s:performance.now(),d:dur,m:mode}}
+setInterval(function(){const tb=$('tb'),tn=$('tn');
+  if(!tmr||!G){tb.style.width='0';tn.textContent='';return}
+  const el=performance.now()-tmr.s,left=Math.max(0,tmr.d-el),p=left/tmr.d;
+  tb.style.width=(p*100)+'%';tb.style.background=tmr.m==='r'?'var(--bl)':p>.5?'var(--gr)':p>.25?'var(--yl)':'#ff4d5e';
+  tn.textContent=tmr.m==='r'?'':Math.ceil(left/1000);
+  if(cur&&!cur.sent&&!cur.auto&&G.ph==='v'&&el>=tmr.d-350){cur.auto=1;autoSend()}},100);
+
+function onState(g){if(!g||!g.q)return;
+  if(!G||G.sd!==g.sd)resetUI();
+  G=g;render(g)}
+function header(g){const T=TYPES[g.q[Math.min(g.r,ROUNDS-1)][0]];$('rb').textContent='R'+(Math.min(g.r,ROUNDS-1)+1)+'/'+ROUNDS;const ty=$('ty');ty.textContent=T.ic+' '+T.n;ty.style.setProperty('--c',T.col)}
+function rankOf(g,i){let r=1;for(let j=0;j<g.n;j++)if(g.sc[j]>g.sc[i])r++;return r}
+function footer(g){const tot=g.vd.reduce((a,b)=>a+b,0);
+  const l=g.ph==='v'?`<span class="pill">✋ ${tot}/${g.n} voted</span>`:g.ph==='r'?'<span class="pill">Next round soon…</span>':'<span></span>';
+  let r='';
+  if(NET.local){r='<span class="sc">'+g.sc.map((s,i)=>NET.isLocal(i)?`<span class="pill" style="border-color:${NET.color(i)}">${esc(NET.name(i))} ${s}</span>`:'').join('')+'</span>'}
+  else if(NET.mySlot>=0&&NET.mySlot<g.n){const me=NET.mySlot;r=`<span class="pill">#${rankOf(g,me)} · ${g.sc[me]} pts</span>`}
+  $('ft').innerHTML=l+r}
+function render(g){header(g);footer(g);
+  if(g.ph==='e'){showEnd(g);return}
+  if(endKey)hideEnd();
+  if(g.ph==='v'){NET.local?renderLocal(g):renderOnline(g)}
+  else if(g.ph==='r'){const key='r|'+g.sd+'|'+g.r+'|'+g.ep;if(key!==mainKey){mainKey=key;NET.uncover();cur=null;buildReveal(g)}}}
+function lockWait(g){const e=$('lw');if(e)e.textContent=g.vd.reduce((a,b)=>a+b,0)+'/'+g.n+' have voted. Waiting…'}
+function renderOnline(g){const key='v|'+g.sd+'|'+g.r+'|'+g.ep+'|'+NET.mySlot;
+  if(key!==mainKey){mainKey=key;buildVote(g,NET.mySlot);if(cur&&cur.seat>=0&&g.vd[cur.seat]){cur.locked=1;cur.sent=1;lockedUI()}}
+  else if(cur&&cur.seat>=0&&g.vd[cur.seat]&&!cur.locked){cur.locked=1;cur.sent=1;lockedUI()}
+  lockWait(g)}
+function renderLocal(g){let k=-1;for(let i=0;i<g.n;i++)if(NET.isLocal(i)&&!g.vd[i]){k=i;break}
+  const key='v|'+g.sd+'|'+g.r+'|'+g.ep+'|'+k;
+  if(key===mainKey){lockWait(g);return}
+  mainKey=key;cur=null;tmr=null;
+  if(k<0){$('main').innerHTML='<div class="wait"><div class="big-emoji">🥁</div>Counting the votes…</div>';return}
+  $('main').innerHTML='<div class="wait"><div class="big-emoji">📱</div>Pass the device to '+esc(NET.name(k))+'</div>';
+  NET.cover('Pass to '+NET.name(k),()=>{if(mainKey!==key||!G)return;buildVote(G,k)},"I'm "+NET.name(k),'Only you look. Your vote stays secret!')}
+function qcard(t,qi,sm){const T=TYPES[t],c=`class="qcard${sm?' sm':''}" style="--c:${T.col}"`;
+  if(t===0)return `<div ${c}><small>${T.tag}</small><h2>${sm?'Most likely to ':'…'}${esc(MLT[qi][0])}</h2></div>`;
+  if(t===1)return `<div ${c}><small>${T.tag}</small><h2>${sm?'Would you rather…':'Pick one, then guess the crowd!'}</h2></div>`;
+  return `<div ${c}><small>${T.tag}</small><h2>“${esc(HOT[qi])}”</h2></div>`}
+const faceFor=v=>v<-.6?'😤':v<-.2?'🙅':v<.2?'🤔':v<.6?'🙂':'🤩';
+function buildVote(g,seat){const [t,qi]=g.q[g.r],m=$('main');
+  if(seat<0||seat>=g.n){cur=null;m.innerHTML='<div class="scr">'+qcard(t,qi,t===1)+'<div class="wait"><div class="big-emoji">👀</div>You are watching this round.</div></div>';setTimer(VT,'v');return}
+  cur={seat,t,qi,sel:{a:-1,g:-1},moved:0,sent:0,locked:0,auto:0};
+  let h='<div class="scr">'+(NET.local?`<div class="turn" style="--c:${NET.color(seat)}">🎯 ${esc(NET.name(seat))}'s secret vote</div>`:'')+qcard(t,qi,false);
+  if(t===0){let chips='';for(let i=0;i<g.n;i++)if(i!==seat)chips+=`<button type="button" class="chip" data-i="${i}" style="--c:${NET.color(i)}"><i></i><span>${esc(NET.name(i))}</span></button>`;
+    h+=`<div class="ctl">${g.n>10?'<input id="srch" class="srch" placeholder="🔍 Search names…" autocomplete="off" autocapitalize="off">':''}<div class="chips${g.n<=10?' few':''}" id="chips">${chips}</div><button type="button" class="big" id="lock" disabled>Pick a friend</button></div>`}
+  else if(t===1){const P=WYR[qi];
+    h+=`<div class="ctl"><p class="lab">YOUR PICK</p><div class="opts"><button type="button" class="opt" data-s="0" style="--c:#ff6fa8"><b>A</b><span>${esc(P[0])}</span></button><button type="button" class="opt" data-s="1" style="--c:#4ecbff"><b>B</b><span>${esc(P[1])}</span></button></div><p class="lab">WHAT WILL MOST PEOPLE PICK?</p><div class="gs"><button type="button" class="gb" data-g="0">A</button><button type="button" class="gb" data-g="1">B</button></div><button type="button" class="big" id="lock" disabled>Pick one!</button></div>`}
+  else{h+=`<div class="ctl"><div class="sl"><div class="face" id="face">🤔</div><div id="trk" role="slider" tabindex="0" aria-label="Disagree to agree" aria-valuemin="-100" aria-valuemax="100" aria-valuenow="0"><div id="thb">?</div></div><div class="ends"><span>👎 Disagree</span><span>Agree 👍</span></div><p class="hint" id="hint">Drag the slider to take a side</p></div><button type="button" class="big" id="lock" disabled>Slide to pick a side</button></div>`}
+  h+='<div class="lockbox" id="lb" style="display:none"><div class="big-emoji">🔒</div><h3>Locked in!</h3><p id="lsum"></p><p id="lw"></p></div></div>';
+  m.innerHTML=h;
+  const lock=$('lock');lock.onclick=()=>{cur&&!cur.sent&&sendVote(false)};
+  if(t===0){const ch=$('chips');
+    ch.onclick=e=>{const b=e.target.closest('.chip');if(!b||!cur||cur.locked)return;ch.querySelectorAll('.chip.on').forEach(x=>x.classList.remove('on'));b.classList.add('on');cur.sel.a=+b.dataset.i;lock.disabled=false;lock.textContent='Lock in '+NET.name(cur.sel.a);SFX.tap()};
+    const s=$('srch');if(s)s.oninput=()=>{const q=s.value.trim().toLowerCase();ch.querySelectorAll('.chip').forEach(b=>{b.hidden=q&&NET.name(+b.dataset.i).toLowerCase().indexOf(q)<0})};
+    if(PREVIEW){const b=ch.querySelectorAll('.chip')[2];if(b)setTimeout(()=>b.click(),500)}}
+  else if(t===1){const upd=()=>{const s=cur.sel;m.querySelectorAll('.opt').forEach(b=>b.classList.toggle('on',+b.dataset.s===s.a));m.querySelectorAll('.gb').forEach(b=>b.classList.toggle('on',+b.dataset.g===s.g));
+      lock.disabled=!(s.a>=0&&s.g>=0);lock.textContent=s.a<0?'Pick one!':s.g<0?'Now guess the crowd':'Lock it in'};
+    m.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{if(cur.locked)return;cur.sel.a=+b.dataset.s;upd();SFX.tap()});
+    m.querySelectorAll('.gb').forEach(b=>b.onclick=()=>{if(cur.locked)return;cur.sel.g=+b.dataset.g;upd();SFX.tap()})}
+  else{const trk=$('trk'),thb=$('thb'),face=$('face');let v=0;
+    const set=nv=>{if(cur.locked)return;v=Math.max(-1,Math.min(1,nv));thb.style.left=((v+1)*50)+'%';face.textContent=faceFor(v);trk.setAttribute('aria-valuenow',Math.round(v*100));
+      if(Math.abs(v)>=.15){cur.moved=1;cur.sel.a=v>0?1:0;thb.textContent=v>0?'👍':'👎';lock.disabled=false;lock.textContent=v>0?'Lock in: AGREE':'Lock in: DISAGREE';$('hint').textContent=Math.abs(v)>.8?'Strong opinion!':'Slide further for a stronger take'}
+      else{cur.moved=0;cur.sel.a=-1;thb.textContent='?';lock.disabled=true;lock.textContent='Slide to pick a side'}};
+    const fromX=x=>{const r=trk.getBoundingClientRect();set(((x-r.left)/r.width)*2-1)};
+    let dn=false;trk.addEventListener('pointerdown',e=>{dn=true;try{trk.setPointerCapture(e.pointerId)}catch(x){}fromX(e.clientX);e.preventDefault()});
+    trk.addEventListener('pointermove',e=>{if(dn)fromX(e.clientX)});
+    const up=()=>{dn=false};trk.addEventListener('pointerup',up);trk.addEventListener('pointercancel',up);
+    trk.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'){set(v-.2);e.preventDefault()}else if(e.key==='ArrowRight'){set(v+.2);e.preventDefault()}})}
+  setTimer(VT,'v');lockWait(g)}
+function summary(){const s=cur.sel;if(cur.skip)return 'Time ran out, so you skipped this one.';if(s.a<0)return 'Your vote is in.';
+  if(cur.t===0)return 'You picked '+NET.name(s.a)+'.';
+  if(cur.t===1){const P=WYR[cur.qi];return 'You picked '+(s.a?'B':'A')+'. You think the crowd picks '+((s.g>=0?s.g:s.a)?'B':'A')+'.'}
+  return 'You '+(s.a?'AGREE':'DISAGREE')+'.'}
+function lockedUI(){if(!cur)return;const c=document.querySelector('#main .ctl'),lb=$('lb');if(c)c.style.display='none';if(lb){lb.style.display='flex';$('lsum').textContent=summary()}}
+function sendVote(skip){if(!cur||cur.sent)return;cur.sent=1;cur.locked=1;cur.skip=!!skip;const g=G,d={r:g.r,ep:g.ep};
+  if(skip)d.sk=1;else{d.a=cur.sel.a;if(cur.t===1)d.g=cur.sel.g>=0?cur.sel.g:cur.sel.a}
+  lockedUI();SFX.lock();NET.send(d,NET.local?cur.seat:undefined)}
+function autoSend(){const s=cur.sel;
+  if((cur.t<2&&s.a>=0)||(cur.t===2&&cur.moved))sendVote(false);else if(NET.local)sendVote(true)}
+
+/* ---------- reveal ---------- */
+function gainHTML(g){const res=g.res,t=g.q[g.r][0];
+  if(NET.local){const hs=[];for(let i=0;i<g.n;i++)if(NET.isLocal(i))hs.push(`<b style="color:${NET.color(i)};text-shadow:1px 1px 0 var(--ink)">${esc(NET.name(i))}</b> ${res.d[i]>0?'+'+res.d[i]:'—'}`);
+    return `<div class="gain">${hs.join(' &nbsp;·&nbsp; ')}</div>`}
+  const me=NET.mySlot;if(me<0||me>=g.n)return '';const d=res.d[me];let txt,cls=d>0?'up':'no';
+  if(t===0){if(res.w.length===0)txt='🌪️ No majority this round, so no points.';
+    else if(d>=150)txt='🎯 You know your friends AND got the most votes! +'+d;
+    else if(d>=100)txt='🎯 You know your friends! +'+d;
+    else if(d>0)txt='⭐ The crowd picked YOU! +'+d;
+    else txt='🤷 Not with the crowd this time.'}
+  else if(t===1)txt=d>0?'🔮 You read the room! +'+d:'🙈 The crowd went the other way.';
+  else{if(res.rb===me){txt='🔥 REBEL! You stood alone on this one.';cls='no'}else txt=d>0?'🤝 You are with the majority! +'+d:'🙅 You are in the minority.'}
+  return `<div class="gain ${cls}">${txt}</div>`}
+function standHTML(g){const o=g.sc.map((s,i)=>i).sort((a,b)=>g.sc[b]-g.sc[a]||a-b).slice(0,3);
+  return '<div class="stand">'+o.map((i,k)=>`<span class="pill">${['🥇','🥈','🥉'][k]} ${esc(NET.name(i))} ${g.sc[i]}</span>`).join('')+'</div>'}
+function buildReveal(g){cancelAnimationFrame(raf);const t=g.q[g.r][0],qi=g.q[g.r][1],res=g.res;setTimer(RV,'r');
+  if(!res){$('main').innerHTML='<div class="wait"><div class="big-emoji">🤷</div>Nothing to show</div>';return}
+  if(t===0)revMLT(g,qi);else revBin(g,t,qi)}
+function celebrate(el,n){const r=el.getBoundingClientRect();burst(r.left+r.width/2,r.top+r.height/2,n||70,1.2);SFX.win()}
+function revMLT(g,qi){const res=g.res,P=MLT[qi],m=$('main');
+  const rows=res.c.map((v,i)=>({i,v})).filter(x=>x.v>0).sort((a,b)=>b.v-a.v||a.i-b.i);
+  let list;
+  if(g.n>6){list=rows.slice(0,5).map(x=>({n:NET.name(x.i),v:x.v,i:x.i,col:NET.color(x.i),win:res.w.indexOf(x.i)>=0}));
+    const rest=rows.slice(5).reduce((s,x)=>s+x.v,0);if(rest>0)list.push({n:'Others ('+(rows.length-5)+')',v:rest,i:-1,col:'#c9c2dc',others:1})}
+  else list=rows.map(x=>({n:NET.name(x.i),v:x.v,i:x.i,col:NET.color(x.i),win:res.w.indexOf(x.i)>=0}));
+  let title;
+  if(res.w.length)title=`<div class="tt">🏆 ${esc(joinNames(res.w.map(i=>NET.name(i))))}${res.w.length>1?' (tie!)':''}</div><div class="ts">${esc(P[1])}</div>`;
+  else if(!res.tot)title='<div class="tt">🦗 Nobody voted!</div><div class="ts">Silence in the room…</div>';
+  else title='<div class="tt">🌪️ Total chaos!</div><div class="ts">Everybody picked someone different</div>';
+  m.innerHTML='<div class="scr">'+qcard(0,qi,true)+'<div class="race" id="race"></div><div class="tcard" id="tc">'+title+'</div>'+gainHTML(g)+(NET.local?'':standHTML(g))+'</div>';
+  const race=$('race');
+  if(!list.length){race.innerHTML='<div class="wait"><div class="big-emoji">🦗</div></div>';setTimeout(()=>{$('tc').classList.add('show')},300);return}
+  const H=race.clientHeight||200,stride=Math.max(32,Math.min(54,Math.floor(H/list.length))),rh=stride-4;
+  list.forEach(x=>{const e=document.createElement('div');e.className='rw';e.style.height=rh+'px';e.innerHTML=`<span class="nm">${esc(x.n)}</span><div class="bar"><div class="bf" style="--c:${x.col}"></div></div>`;race.appendChild(e);x.el=e;x.bf=e.querySelector('.bf')});
+  const maxv=Math.max(1,...list.filter(x=>!x.others).map(x=>x.v)),t0=performance.now()+350,dur=2300;let wh=0;
+  function frame(now){const p=Math.min(1,Math.max(0,(now-t0)/dur)),e=1-Math.pow(1-p,3);
+    const cu=list.map(x=>({x,v:x.v*e})),rk=cu.filter(o=>!o.x.others).sort((a,b)=>b.v-a.v||b.x.v-a.x.v||a.x.i-b.x.i),order=rk.concat(cu.filter(o=>o.x.others));
+    order.forEach((o,k)=>{o.x.el.style.transform='translateY('+(k*stride)+'px)';o.x.bf.style.width=Math.min(100,Math.max(4,o.v/maxv*100))+'%';o.x.bf.textContent=Math.round(o.v)});
+    if(p>0&&!wh){wh=1;SFX.whoosh()}
+    if(p<1)raf=requestAnimationFrame(frame);
+    else{list.forEach(x=>{if(x.win)x.el.classList.add('win')});const tc=$('tc');if(tc){tc.classList.add('show');if(res.w.length)celebrate(tc,80)}}}
+  raf=requestAnimationFrame(frame)}
+function revBin(g,t,qi){const res=g.res,m=$('main'),c=res.c,tot=res.tot;
+  let sides;
+  if(t===1){const P=WYR[qi];sides=[{s:0,tag:'A',txt:P[0],col:'#ff6fa8'},{s:1,tag:'B',txt:P[1],col:'#4ecbff'}]}
+  else sides=[{s:1,tag:'👍',txt:'Agree',col:'#2ee6a0'},{s:0,tag:'👎',txt:'Disagree',col:'#ff6b7a'}];
+  const pc=s=>tot?Math.round(c[s]/tot*100):0;
+  const bars=sides.map(o=>`<div class="wb${res.m===o.s?' win':''}" style="--c:${o.col}"><div class="wf" data-w="${pc(o.s)}"></div><div class="wl"><b>${o.tag}</b><span>${esc(o.txt)}</span></div><div class="wp"><span data-n="${pc(o.s)}">0</span>%<small>${c[o.s]} vote${c[o.s]===1?'':'s'}</small></div></div>`).join('');
+  let verdict;
+  if(!tot)verdict='🦗 Nobody voted!';
+  else if(t===1)verdict=res.m===-1?'🤝 A perfect tie! Everyone who guessed wins.':`🔮 ${res.gr} of ${tot} predicted the crowd correctly.`;
+  else verdict=res.m===-1?'🤝 A perfect split! Everyone gets points.':res.rb>=0?'':'🙌 '+pc(res.m)+'% '+(res.m===1?'agree':'disagree')+' on this one.';
+  const rebel=res.rb>=0?`<div class="tcard" id="tc"><div class="tt">🔥 REBEL BADGE</div><div class="ts">${esc(NET.name(res.rb))} stood alone against everyone!</div></div>`:'';
+  m.innerHTML='<div class="scr">'+qcard(t,qi,true)+bars+rebel+(verdict?`<div class="tcard" id="tv" style="transform:none;opacity:1;background:var(--cream)"><div class="ts">${verdict}</div></div>`:'')+gainHTML(g)+(NET.local?'':standHTML(g))+'</div>';
+  setTimeout(()=>{m.querySelectorAll('.wf').forEach(f=>{f.style.width=f.dataset.w+'%'});SFX.whoosh();
+    const t0=performance.now(),dur=1600,ns=[...m.querySelectorAll('[data-n]')];
+    (function f(now){const p=Math.min(1,(now-t0)/dur),e=1-Math.pow(1-p,3);ns.forEach(n=>{n.textContent=Math.round(+n.dataset.n*e)});if(p<1)raf=requestAnimationFrame(f);else fin()})(performance.now())},350);
+  function fin(){const tc=$('tc');if(tc){tc.classList.add('show');celebrate(tc,60);return}
+    const w=m.querySelector('.wb.win');if(w)celebrate(w,50)}}
+
+/* ---------- final screen ---------- */
+function showEnd(g){if(endKey===g.sd)return;endKey=g.sd;cancelAnimationFrame(raf);tmr=null;cur=null;NET.uncover();
+  const ord=g.sc.map((s,i)=>i).sort((a,b)=>g.sc[b]-g.sc[a]||a-b),me=NET.local?-1:NET.mySlot;
+  const hts=[150,110,80],dl=[.9,.5,.2],med=['🥇','🥈','🥉'];
+  const pod=[1,0,2].filter(k=>ord[k]!=null).map(k=>{const i=ord[k];return `<div class="pd" style="--c:${NET.color(i)};--h:${hts[k]}px;--d:${dl[k]}s"><div class="md">${med[k]}</div><div class="pn">${esc(NET.name(i))}</div><div class="ps">${g.sc[i]}</div><div class="bl">${k+1}</div></div>`}).join('');
+  let rest='';for(let k=3;k<ord.length;k++){const i=ord[k];rest+=`<div class="${i===me?'me':''}"><b>${k+1}</b><span style="color:${NET.color(i)}">●</span><span>${esc(NET.name(i))}</span><span class="s">${g.sc[i]}</span></div>`}
+  const defs=[['🧠','Mind reader','mm','votes with the crowd'],['🔥','Rebel','mn','picks against the crowd'],['⭐','Crowd favourite','rv','votes received']];
+  const aw=defs.map(([ic,tt,k,u])=>{const a=g[k],mx=Math.max(0,...a);if(mx<=0)return '';const w=[];a.forEach((v,i)=>{if(v===mx)w.push(NET.name(i))});
+    return `<div><div class="ai">${ic}</div><div class="at">${tt}</div><div class="an">${esc(joinNames(w))}</div><div class="au">${mx} ${u}</div></div>`}).join('');
+  const can=!NET.online||NET.isHost;
+  const win=ord[0],winTxt=NET.local||me<0?NET.name(win)+' wins!':win===me?'You win! 🎉':NET.name(win)+' wins!';
+  const e=$('end');e.innerHTML=`<div class="in"><h1>${esc(winTxt)}</h1><div class="podium">${pod}</div>${rest?`<div class="rest">${rest}</div>`:''}${aw?`<div class="aw">${aw}</div>`:''}<div class="acts">${can?'<button type="button" class="big" id="again">Play again</button>':'<button type="button" class="big" disabled>Waiting for host…</button>'}<button type="button" class="big alt" id="menu">Menu</button></div></div>`;
+  e.style.display='block';e.scrollTop=0;
+  if($('again'))$('again').onclick=()=>NET.again();$('menu').onclick=()=>NET.menu();
+  setTimeout(()=>{if(endKey===g.sd){burst(innerWidth/2,innerHeight*.35,90,1.4);SFX.win();rain(3200)}},700)}
+
+NET.setup({id:'sabsezyada',name:'Sabse Zyada',tag:'Most likely to, would you rather and hot takes. How well do you know your friends?',
+  min:3,max:50,local:true,localMax:4,rate:5,soloLabel:'Solo · you + 6 bots',localLabel:'2–4 players · one device',
+  start,onInput,onState,onMenu,onBecomeHost});
+})();
+</script></body></html>

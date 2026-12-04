@@ -1,0 +1,737 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Khazana Quiz</title>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
+<style>
+:root{--rh:26px;--cream:#fff4d6;--br:#4a2208;--gold:#ffc83d;--nx-acc:#e0661a}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;min-width:0}
+html,body{margin:0;height:100%;overflow:hidden;font-family:'Nunito',system-ui,sans-serif;font-weight:800;color:var(--br);background:#fb8500;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;overscroll-behavior:none}
+button{font-family:inherit;font-weight:inherit;color:inherit;touch-action:manipulation}
+#bg{position:fixed;inset:0;background:radial-gradient(circle at 15% 0,#ffe27a 0,#ffb703 38%,#fb8500 100%)}
+#bg::after{content:"";position:absolute;inset:0;background-image:repeating-linear-gradient(45deg,rgba(255,255,255,.08) 0 22px,transparent 22px 44px),repeating-linear-gradient(-45deg,rgba(255,255,255,.08) 0 22px,transparent 22px 44px)}
+#bunt{position:fixed;left:0;right:0;top:0;height:26px;z-index:11;pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='26'%3E%3Cpath d='M0 1h160' stroke='%234a2208' stroke-width='3'/%3E%3Cpath d='M4 2h24l-12 22z' fill='%23e63975'/%3E%3Cpath d='M44 2h24l-12 22z' fill='%2317a2b8'/%3E%3Cpath d='M84 2h24l-12 22z' fill='%23fff4d6'/%3E%3Cpath d='M124 2h24l-12 22z' fill='%237b4fd1'/%3E%3C/svg%3E") repeat-x}
+#fx{position:fixed;inset:0;z-index:35;pointer-events:none}
+#game{position:fixed;inset:0;z-index:10;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr);grid-template-areas:"hd" "lb" "mn";padding:28px 10px 10px;gap:8px}
+#game[hidden]{display:none}
+#hd{grid-area:hd;display:flex;align-items:center;gap:8px;padding-right:84px}
+.pill{background:rgba(74,34,8,.92);color:#ffe9a8;border-radius:16px;padding:2px 12px;display:flex;align-items:center;gap:8px;box-shadow:0 4px 0 rgba(0,0,0,.25);font:800 clamp(17px,4.4vmin,28px)/1.25 'Baloo 2',sans-serif;white-space:nowrap}
+#cb{flex:1 1 0;justify-content:flex-start}#cb.pulse{animation:pop .3s}
+.coin{width:1.15em;height:1.15em;border-radius:50%;flex:none;background:radial-gradient(circle at 35% 30%,#fff3a8,#ffc83d 45%,#d98a00);box-shadow:inset 0 0 0 .13em #b97a00,inset 0 0 0 .25em #ffe58a}
+#tm{flex:0 0 auto;background:#fff4d6;border-radius:18px;padding:0 14px;text-align:center;box-shadow:0 5px 0 rgba(0,0,0,.25);position:relative;overflow:hidden}
+#tmv{font:800 clamp(26px,7vmin,48px)/1.1 'Baloo 2',sans-serif;font-variant-numeric:tabular-nums;display:block}
+#tmb{display:block;height:5px;margin:0 -14px;background:linear-gradient(90deg,#17a2b8,#ffc83d,#e63975);transform-origin:left}
+#tm.low #tmv{color:#d62839;animation:pulse .5s infinite alternate}
+#rk{flex:1 1 0;justify-content:flex-end;gap:6px}
+#snd{background:rgba(255,255,255,.15);border:0;border-radius:10px;font-size:16px;width:32px;height:32px;padding:0;cursor:pointer;color:#fff}
+#lb{grid-area:lb;background:rgba(255,244,214,.93);border-radius:16px;padding:6px 8px;box-shadow:0 5px 0 rgba(0,0,0,.2)}
+#lb h3{display:none;margin:2px 4px 6px;font:800 14px 'Baloo 2';letter-spacing:.1em;text-transform:uppercase;opacity:.65}
+#lbr{position:relative;transition:height .3s}
+.lr{position:absolute;left:0;right:0;height:calc(var(--rh) - 3px);display:flex;align-items:center;gap:6px;padding:0 8px;border-radius:10px;background:rgba(74,34,8,.07);transition:transform .5s cubic-bezier(.3,1.3,.5,1);font-size:clamp(12px,2.9vmin,15px);will-change:transform}
+.lr.me{background:#ffc83d;box-shadow:inset 0 0 0 2px #b97a00}
+.lr b.rk{width:1.6em;text-align:center;flex:none}
+.lr:nth-child(n) b.rk{color:inherit}
+.lr .dt{width:.8em;height:.8em;border-radius:50%;flex:none;box-shadow:0 0 0 2px #fff}
+.lr .nm{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lr .sc{font-variant-numeric:tabular-nums;flex:none}
+.lr.up{animation:flash .6s}
+#mn{grid-area:mn;position:relative;display:flex;flex-direction:column;gap:8px;min-height:0}
+#tk{flex:none;min-height:calc(2 * clamp(20px,4.2vmin,26px) + 2px);display:flex;flex-direction:column;gap:2px;overflow:hidden}
+#tk div{align-self:flex-start;max-width:100%;background:rgba(74,34,8,.88);color:#ffe9a8;border-radius:99px;padding:1px 12px;font-size:clamp(12px,2.7vmin,16px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;animation:drop .35s both}
+#tk div.hit{background:#d62839;color:#fff}
+#qc{flex:0 0 auto;position:relative;overflow:hidden;background:var(--cream);border-radius:20px;padding:8px 14px 12px;box-shadow:0 6px 0 rgba(0,0,0,.2);min-height:clamp(74px,19vh,150px);display:flex;flex-direction:column;justify-content:center;text-align:center}
+#qc.good{background:#c9f5d0}#qc.bad{background:#ffd0d0}
+#cat{font-size:clamp(10px,2.2vmin,13px);letter-spacing:.12em;text-transform:uppercase;opacity:.6}
+#qt{font:800 clamp(18px,4.5vmin,36px)/1.15 'Baloo 2',sans-serif;overflow-wrap:anywhere}
+#qt.long{font-size:clamp(15px,3.3vmin,26px)}
+#qb{position:absolute;left:0;bottom:0;height:7px;background:#d62839;width:0}
+#qb.go{animation:drain 2s linear forwards}
+@keyframes drain{from{width:100%}to{width:0}}
+#ans{flex:1 1 0;min-height:0;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:10px;padding-bottom:7px}
+#ans[hidden],#pots[hidden],#pk[hidden],#tu[hidden],#watch[hidden]{display:none}
+.ab{display:flex;align-items:center;gap:10px;padding:6px 12px;border:0;border-radius:18px;color:#fff;font:800 clamp(15px,3.7vmin,28px)/1.1 'Baloo 2',sans-serif;text-align:left;cursor:pointer;box-shadow:0 7px 0 rgba(0,0,0,.28);transition:transform .08s,box-shadow .08s,opacity .2s;overflow:hidden;text-shadow:0 2px 0 rgba(0,0,0,.2)}
+.ab:active{transform:translateY(5px);box-shadow:0 2px 0 rgba(0,0,0,.28)}
+.ab i{flex:none;width:1.7em;height:1.7em;border-radius:50%;background:rgba(255,255,255,.28);display:grid;place-items:center;font-style:normal;font-size:.85em}
+.ab span{overflow-wrap:anywhere;min-width:0}
+.ab.long span{font-size:.78em}
+.c0{background:#d62839}.c1{background:#0f8fa3}.c2{background:#7b4fd1}.c3{background:#1e9a4a}
+.ab.ok{background:#14b84b;outline:4px solid #fff;animation:pop .4s}
+.ab.no{background:#555;animation:shake .4s}
+.ab.dim{opacity:.4}
+#pots{flex:1 1 0;min-height:0;display:flex;align-items:stretch;justify-content:space-around;gap:10px;position:relative;padding-bottom:6px}
+#pots .pp{position:absolute;top:-2px;left:0;right:0;text-align:center;font:800 clamp(18px,4.6vmin,32px) 'Baloo 2';color:#fff;text-shadow:0 3px 0 rgba(74,34,8,.55);z-index:2;pointer-events:none}
+.pot{flex:1 1 0;max-width:230px;position:relative;background:none;border:0;padding:0;cursor:pointer;display:flex;align-items:flex-end;margin-top:clamp(24px,5vmin,40px);animation:bob 1.6s ease-in-out infinite}
+.pot:nth-child(3){animation-delay:-.5s}.pot:nth-child(4){animation-delay:-1s}
+.pot svg{width:100%;height:100%;display:block;filter:drop-shadow(0 6px 0 rgba(0,0,0,.18));transition:transform .15s}
+.pot:hover svg{transform:scale(1.06) rotate(-3deg)}
+.pot .nb{position:absolute;left:50%;bottom:6%;transform:translateX(-50%);font:800 clamp(18px,4.6vmin,32px) 'Baloo 2';color:#fff;text-shadow:0 2px 0 rgba(74,34,8,.7);pointer-events:none}
+.pot.shake{animation:potshake .42s both}
+.pot.smashed{animation:none}.pot.smashed svg,.pot.smashed .nb{visibility:hidden}
+.pot.ghost{opacity:.55;animation:none;filter:grayscale(.3)}
+.pot.ghost.smashed{opacity:1}
+.pot .gl{position:absolute;left:50%;top:38%;transform:translate(-50%,-50%) scale(.6);font:800 clamp(18px,5vmin,34px) 'Baloo 2';color:#fff;text-shadow:0 3px 0 rgba(74,34,8,.7);opacity:0;white-space:nowrap;transition:all .35s cubic-bezier(.3,1.5,.5,1);pointer-events:none}
+.pot.ghost .gl{opacity:.9;transform:translate(-50%,-50%) scale(1)}
+.shard{position:absolute;left:50%;top:55%;width:36%;aspect-ratio:1;margin:-18% 0 0 -18%;background:linear-gradient(135deg,#d9763a,#8a3a14);transition:transform .9s cubic-bezier(.15,.8,.3,1),opacity .9s;pointer-events:none;border:2px solid #5a230c}
+#pres{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%) scale(.3);opacity:0;pointer-events:none;text-align:center;z-index:3;transition:transform .45s cubic-bezier(.3,1.6,.5,1),opacity .2s;background:linear-gradient(135deg,#17a34a,#0f8fa3);color:#fff;border-radius:24px;padding:6px 26px 10px;box-shadow:0 8px 0 rgba(0,0,0,.3),0 0 0 4px #fff;max-width:96%}
+#pres.show{transform:translate(-50%,-50%) scale(1);opacity:1}
+#pres.bad{background:linear-gradient(135deg,#d62839,#7a1030)}
+#pres.big{background:linear-gradient(135deg,#ff8a00,#e63975)}
+#pres b{display:block;font:800 clamp(30px,9vmin,64px)/1.05 'Baloo 2';text-shadow:0 4px 0 rgba(0,0,0,.25)}
+#pres small{display:block;font:800 clamp(13px,3.2vmin,20px) 'Baloo 2'}
+#pk{position:absolute;inset:0;z-index:6;display:grid;place-items:center;background:rgba(74,34,8,.55);backdrop-filter:blur(3px);border-radius:20px;padding:8px}
+#pk .box{background:var(--cream);border-radius:20px;padding:12px;width:min(420px,100%);max-height:100%;overflow:auto;box-shadow:0 8px 0 rgba(0,0,0,.25);touch-action:pan-y}
+#pk h4{margin:0 0 8px;font:800 clamp(18px,4vmin,26px) 'Baloo 2';text-align:center}
+#pk button{display:flex;align-items:center;gap:8px;width:100%;min-height:46px;margin-bottom:6px;border:0;border-radius:14px;background:#ffd98a;font-size:17px;padding:0 12px;cursor:pointer;box-shadow:0 4px 0 rgba(0,0,0,.2)}
+#pk button:active{transform:translateY(3px)}
+#pk button .nm{flex:1;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#pk button em{font-style:normal;color:#b3261e}
+#tu{position:absolute;inset:0;z-index:7;display:grid;place-items:center;background:rgba(74,34,8,.5);border-radius:20px;font:800 clamp(40px,14vmin,100px) 'Baloo 2';color:#fff;text-shadow:0 5px 0 rgba(0,0,0,.35);animation:pop .4s}
+#watch{position:absolute;left:0;right:0;bottom:12px;text-align:center;font:800 clamp(18px,4vmin,26px) 'Baloo 2';color:#fff;text-shadow:0 2px 0 rgba(74,34,8,.5)}
+@keyframes pop{0%{transform:scale(.7)}60%{transform:scale(1.08)}100%{transform:scale(1)}}
+@keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-9px)}40%{transform:translateX(8px)}60%{transform:translateX(-5px)}80%{transform:translateX(4px)}}
+@keyframes pulse{to{transform:scale(1.12)}}
+@keyframes bob{50%{transform:translateY(-8px) rotate(1.5deg)}}
+@keyframes potshake{0%{transform:rotate(0)}20%{transform:rotate(-9deg) scale(1.05)}40%{transform:rotate(9deg) scale(1.1)}60%{transform:rotate(-7deg) scale(1.12)}80%{transform:rotate(7deg) scale(1.15)}100%{transform:rotate(0) scale(1.18)}}
+@keyframes drop{from{opacity:0;transform:translateY(-10px) scale(.9)}}
+@keyframes flash{0%,100%{filter:none}50%{filter:brightness(1.3)}}
+@keyframes rise{from{transform:scaleY(0)}}
+@keyframes fall{from{opacity:0;transform:translateY(-40px) scale(.6)}}
+.ov{position:fixed;inset:0;z-index:30;display:grid;place-items:center;background:rgba(60,25,5,.62);backdrop-filter:blur(4px);padding:12px}
+.ov[hidden]{display:none}
+.card{background:var(--cream);border-radius:24px;padding:18px;width:min(560px,100%);max-height:94vh;overflow:auto;touch-action:pan-y;box-shadow:0 14px 0 rgba(0,0,0,.25);text-align:center}
+.stt{font:800 clamp(26px,6vmin,38px)/1.1 'Baloo 2'}
+.sub{margin:2px 0 12px;opacity:.75;font-size:15px}
+#sg{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-bottom:12px}
+.sb{display:flex;align-items:center;gap:8px;text-align:left;border:0;border-radius:14px;background:#ffe6a8;padding:8px 10px;min-height:52px;cursor:pointer;box-shadow:0 4px 0 rgba(0,0,0,.18);font-size:15px;line-height:1.15}
+.sb .e{font-size:26px;flex:none}.sb small{display:block;opacity:.6;font-size:12px;font-weight:600}
+.sb.on{background:#fb8500;color:#fff;box-shadow:0 4px 0 #a34c00,0 0 0 3px #fff inset}.sb.on small{opacity:.9}
+.sb:disabled{cursor:default}
+.lbl{font-size:14px;opacity:.7;margin:2px 0 6px}
+.seg{display:flex;gap:8px;justify-content:center;margin-bottom:14px}
+.seg button{flex:1;max-width:120px;min-height:46px;border:0;border-radius:14px;background:#ffe6a8;font:800 18px 'Baloo 2';cursor:pointer;box-shadow:0 4px 0 rgba(0,0,0,.18)}
+.seg button.on{background:#17a2b8;color:#fff}
+.big,.btn{min-height:50px;border:0;border-radius:16px;padding:0 22px;font:800 20px 'Baloo 2';cursor:pointer;background:linear-gradient(135deg,#ff8a00,#e63975);color:#fff;box-shadow:0 5px 0 rgba(0,0,0,.25)}
+.big:active,.btn:active{transform:translateY(3px)}
+.big:disabled,.btn:disabled{opacity:.5;cursor:default}
+.btn.s{background:#e9d9ae;color:var(--br)}.sm{border:0;border-radius:10px;background:#e9d9ae;padding:6px 12px;font-size:14px;cursor:pointer}
+#myp{margin-bottom:12px;text-align:left}
+#myt{width:100%;height:140px;border-radius:12px;border:2px solid #d9c48a;padding:8px;font:600 14px/1.35 ui-monospace,Menlo,monospace;background:#fffdf5;color:var(--br);user-select:text;-webkit-user-select:text;touch-action:auto;resize:vertical}
+#mys{font-size:13px;margin:4px 0 6px;min-height:18px}#mys.err{color:#b3261e}
+.podium{display:flex;align-items:flex-end;justify-content:center;gap:8px;height:clamp(150px,30vh,230px);margin:6px 0 10px}
+.pd{width:30%;max-width:130px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;line-height:1.1}
+.pd .md{font-size:clamp(24px,5vmin,36px);animation:fall .5s both;animation-delay:var(--d)}
+.pd .pn{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px}
+.pd .ps{font:800 16px 'Baloo 2'}
+.pd .bl{width:100%;height:var(--h);background:linear-gradient(180deg,var(--c),color-mix(in srgb,var(--c) 55%,#000));border-radius:12px 12px 0 0;transform-origin:bottom;animation:rise .8s cubic-bezier(.3,1.3,.5,1) both;animation-delay:var(--d);display:grid;place-items:center;font:800 28px 'Baloo 2';color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.3)}
+.rl{list-style:none;margin:0 0 12px;padding:0;display:grid;gap:4px;max-height:30vh;overflow:auto;touch-action:pan-y}
+.rl li{display:flex;align-items:center;gap:8px;background:#ffe6a8;border-radius:10px;padding:5px 10px;font-size:14px;text-align:left}
+.rl li.me{background:#ffc83d;box-shadow:inset 0 0 0 2px #b97a00}
+.rl .nm{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rl small{opacity:.7;font-weight:600}
+.rl .sc{font:800 16px 'Baloo 2';min-width:3em;text-align:right}
+.row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+@media (min-aspect-ratio:5/4){
+ #game{grid-template-columns:minmax(0,1fr) clamp(190px,26vw,270px);grid-template-rows:auto minmax(0,1fr);grid-template-areas:"hd lb" "mn lb";padding-top:30px}
+ #hd{padding-right:0}#lb{align-self:start;margin-top:42px}#lb h3{display:block}
+}
+@media (max-height:700px){:root{--rh:23px}}
+@media (max-height:420px){#tk{min-height:0}#tk div:nth-child(n+2){display:none}#qc{min-height:60px}}
+body.loc #nxh-t{display:none}
+@media (max-aspect-ratio:5/4){#nxh-t{display:none}}
+@media (prefers-reduced-motion:reduce){.pot{animation:none}}
+</style></head><body>
+<div id="bg"></div><div id="bunt"></div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><radialGradient id="pgr" cx=".35" cy=".3" r=".95"><stop offset="0" stop-color="#f6ac72"/><stop offset=".55" stop-color="#cf6a2e"/><stop offset="1" stop-color="#7d3414"/></radialGradient></defs></svg>
+<div id="game" hidden>
+ <div id="hd"><div id="cb" class="pill"><span class="coin"></span><b id="coins">0</b></div><div id="tm"><b id="tmv">0:00</b><i id="tmb"></i></div><div id="rk" class="pill"><span id="rkv"></span><button id="snd" type="button" aria-label="Sound on or off">🔊</button></div></div>
+ <aside id="lb"><h3>Leaderboard</h3><div id="lbr"></div></aside>
+ <main id="mn">
+  <div id="tk" aria-live="polite"></div>
+  <div id="qc"><div id="cat"></div><div id="qt"></div><i id="qb"></i></div>
+  <div id="ans"></div>
+  <div id="pots" hidden></div>
+  <div id="pk" hidden></div>
+  <div id="tu" hidden>TIME!</div>
+  <div id="watch" hidden>Watching the race</div>
+ </main>
+</div>
+<div id="setup" class="ov" hidden></div>
+<div id="endv" class="ov" hidden></div>
+<canvas id="fx"></canvas>
+<script src="../kit/net.js"></script>
+<script>
+'use strict';
+const BANK={
+ // General Knowledge
+ gk:[
+  ['What is the capital of Australia?','Canberra','Sydney','Melbourne','Perth'],
+  ['Which is the largest planet in our Solar System?','Jupiter','Saturn','Neptune','Earth'],
+  ['Which river flows through the city of Cairo?','Nile','Congo','Niger','Zambezi'],
+  ['Who is credited with inventing the telephone?','Alexander Graham Bell','Thomas Edison','Isaac Newton','Guglielmo Marconi'],
+  ['In which city is the Eiffel Tower located?','Paris','Rome','London','Berlin'],
+  ['Which is the largest ocean on Earth?','Pacific Ocean','Atlantic Ocean','Indian Ocean','Arctic Ocean'],
+  ['What is the capital of Japan?','Tokyo','Kyoto','Osaka','Seoul'],
+  ['Which is the tallest animal in the world?','Giraffe','Elephant','Ostrich','Camel'],
+  ['Which planet is known as the Red Planet?','Mars','Venus','Mercury','Saturn'],
+  ['What is the capital of Canada?','Ottawa','Toronto','Vancouver','Montreal'],
+  ['The Great Wall is located in which country?','China','Japan','Mongolia','India'],
+  ['Which inventor is famous for developing a practical electric light bulb?','Thomas Edison','Alexander Graham Bell','Guglielmo Marconi','Orville Wright'],
+  ['The Wright brothers built the first successful what?','Aeroplane','Car','Submarine','Telescope'],
+  ['Which is the largest continent by area?','Asia','Africa','Europe','North America'],
+  ['Which is the largest hot desert in the world?','Sahara','Gobi','Kalahari','Thar'],
+  ['What is the capital of Egypt?','Cairo','Alexandria','Giza','Luxor'],
+  ['The Statue of Liberty stands in which country?','United States','France','United Kingdom','Canada'],
+  ['Which star is closest to Earth?','The Sun','Proxima Centauri','Sirius','Polaris'],
+  ['Who was the first person to walk on the Moon?','Neil Armstrong','Yuri Gagarin','John Glenn','Alan Shepard'],
+  ['Mount Everest lies on the border of Nepal and which country?','China','India','Bhutan','Pakistan'],
+  ['What is the capital of Brazil?','Brasilia','Rio de Janeiro','Sao Paulo','Buenos Aires'],
+  ['How many continents are there on Earth?','7','5','6','8'],
+  ['Which animal is called the Ship of the Desert?','Camel','Horse','Donkey','Elephant'],
+  ['Which is the largest mammal in the world?','Blue whale','African elephant','Giraffe','Great white shark'],
+  ['The Colosseum is an ancient arena in which city?','Rome','Athens','Paris','Madrid'],
+  ['Which is the smallest planet in our Solar System?','Mercury','Mars','Venus','Neptune'],
+  ['Who invented the movable-type printing press in Europe?','Johannes Gutenberg','Galileo Galilei','Isaac Newton','Christopher Columbus'],
+  ['Which river flows through London?','River Thames','River Seine','River Danube','River Rhine'],
+  ['What is the capital of Russia?','Moscow','St Petersburg','Kyiv','Minsk'],
+  ['The Great Pyramids of Giza are in which country?','Egypt','Mexico','Sudan','Iraq'],
+  ['Which is the fastest land animal?','Cheetah','Lion','Horse','Leopard'],
+  ['Machu Picchu, the ancient Inca city, is in which country?','Peru','Mexico','Chile','Brazil'],
+  ['Which planet is famous for its bright rings?','Saturn','Mars','Venus','Mercury'],
+  ['What is the capital of Spain?','Madrid','Barcelona','Lisbon','Seville'],
+  ['What is the name of Earth\'s natural satellite?','The Moon','Phobos','Titan','Europa'],
+  ['The Sydney Opera House is in which country?','Australia','New Zealand','United Kingdom','South Africa']
+ ],
+ // India
+ india:[
+  ['What is the capital of India?','New Delhi','Mumbai','Kolkata','Chennai'],
+  ['Which is the national animal of India?','Tiger','Lion','Elephant','Leopard'],
+  ['Which is the national bird of India?','Peacock','Parrot','Sparrow','Eagle'],
+  ['Who was the first Prime Minister of India?','Jawaharlal Nehru','Sardar Patel','Mahatma Gandhi','Lal Bahadur Shastri'],
+  ['In which city is the Taj Mahal located?','Agra','Delhi','Jaipur','Lucknow'],
+  ['What is the capital of Maharashtra?','Mumbai','Pune','Nagpur','Nashik'],
+  ['What is the capital of Tamil Nadu?','Chennai','Madurai','Coimbatore','Hyderabad'],
+  ['What is the capital of Karnataka?','Bengaluru','Mysuru','Hubballi','Chennai'],
+  ['What is the capital of Rajasthan?','Jaipur','Jodhpur','Udaipur','Ajmer'],
+  ['What is the capital of West Bengal?','Kolkata','Darjeeling','Howrah','Siliguri'],
+  ['Which Indian festival is known as the Festival of Lights?','Diwali','Holi','Eid','Baisakhi'],
+  ['Which river flows through the city of Varanasi?','Ganga','Yamuna','Narmada','Godavari'],
+  ['On which date did India gain independence?','15 August 1947','26 January 1950','2 October 1947','15 August 1950'],
+  ['On which date is Republic Day celebrated in India?','26 January','15 August','2 October','14 November'],
+  ['The Dandi March led by Gandhi was a protest against which law?','Salt law','Land tax','Tea tax','Income tax'],
+  ['Who wrote the Indian national anthem Jana Gana Mana?','Rabindranath Tagore','Bankim Chandra Chatterjee','Sarojini Naidu','Subramania Bharati'],
+  ['Which is the national flower of India?','Lotus','Rose','Marigold','Jasmine'],
+  ['Who chaired the Drafting Committee of the Indian Constitution?','B. R. Ambedkar','Jawaharlal Nehru','Sardar Patel','Rajendra Prasad'],
+  ['Who was the first President of India?','Rajendra Prasad','S. Radhakrishnan','Zakir Husain','Jawaharlal Nehru'],
+  ['In which city is the Red Fort located?','Delhi','Agra','Jaipur','Lucknow'],
+  ['What is the capital of Kerala?','Thiruvananthapuram','Kochi','Kozhikode','Thrissur'],
+  ['What is the capital of Gujarat?','Gandhinagar','Ahmedabad','Surat','Vadodara'],
+  ['What is the capital of Odisha?','Bhubaneswar','Cuttack','Puri','Rourkela'],
+  ['The Gateway of India is located in which city?','Mumbai','Delhi','Kolkata','Chennai'],
+  ['Which festival is known as the Festival of Colours?','Holi','Diwali','Dussehra','Pongal'],
+  ['The Jallianwala Bagh massacre of 1919 took place in which city?','Amritsar','Lahore','Delhi','Ludhiana'],
+  ['In which year was the Quit India Movement launched?','1942','1930','1919','1947'],
+  ['In which year did the Indian Constitution come into effect?','1950','1947','1949','1952'],
+  ['Which is the largest Indian state by area?','Rajasthan','Madhya Pradesh','Maharashtra','Uttar Pradesh'],
+  ['The Hawa Mahal is a famous palace in which city?','Jaipur','Jodhpur','Udaipur','Agra'],
+  ['How many spokes are there in the Ashoka Chakra on the Indian flag?','24','12','16','32'],
+  ['Onam is a harvest festival mainly celebrated in which state?','Kerala','Punjab','Assam','Gujarat'],
+  ['Which queen of Jhansi fought the British in the Revolt of 1857?','Rani Lakshmibai','Razia Sultana','Ahilyabai Holkar','Chand Bibi'],
+  ['What is the capital of Assam?','Dispur','Shillong','Imphal','Itanagar'],
+  ['In which city was Mahatma Gandhi born?','Porbandar','Ahmedabad','Delhi','Mumbai'],
+  ['Who led the Indian National Army (Azad Hind Fauj)?','Subhas Chandra Bose','Bhagat Singh','Lala Lajpat Rai','Bal Gangadhar Tilak']
+ ],
+ // Science
+ science:[
+  ['What is the chemical formula of water?','H2O','CO2','O2','NaCl'],
+  ['Which gas do plants take in for photosynthesis?','Carbon dioxide','Oxygen','Nitrogen','Hydrogen'],
+  ['Which force pulls objects towards the Earth?','Gravity','Friction','Magnetism','Buoyancy'],
+  ['What is the SI unit of force?','Newton','Joule','Watt','Pascal'],
+  ['At normal pressure, water boils at what temperature?','100 degrees Celsius','50 degrees Celsius','0 degrees Celsius','212 degrees Celsius'],
+  ['Which organ pumps blood around the human body?','Heart','Lungs','Liver','Kidney'],
+  ['Which part of the cell is called its powerhouse?','Mitochondria','Nucleus','Ribosome','Cell wall'],
+  ['What is the chemical symbol for gold?','Au','Ag','Gd','Go'],
+  ['Which travels faster, sound or light?','Light','Sound','They travel equally fast','It depends on the day'],
+  ['What is the pH of pure water?','7','0','14','1'],
+  ['Which layer of the Earth do we live on?','Crust','Mantle','Outer core','Inner core'],
+  ['How many bones are there in an adult human body?','206','106','306','256'],
+  ['Which vitamin do we get from sunlight?','Vitamin D','Vitamin A','Vitamin C','Vitamin K'],
+  ['What is the SI unit of electric current?','Ampere','Volt','Ohm','Watt'],
+  ['Which is the most abundant gas in Earth\'s atmosphere?','Nitrogen','Oxygen','Carbon dioxide','Hydrogen'],
+  ['What is the process of a liquid turning into a gas called?','Evaporation','Condensation','Freezing','Melting'],
+  ['Which part of a plant absorbs water from the soil?','Roots','Leaves','Flowers','Stem'],
+  ['What is the chemical symbol for sodium?','Na','S','So','N'],
+  ['Which blood cells carry oxygen around the body?','Red blood cells','White blood cells','Platelets','Plasma'],
+  ['What is the hardest natural substance?','Diamond','Iron','Quartz','Granite'],
+  ['What is the energy of a moving object called?','Kinetic energy','Potential energy','Thermal energy','Chemical energy'],
+  ['Which type of lens is thicker in the middle than at the edges?','Convex lens','Concave lens','Plane lens','Cylindrical lens'],
+  ['Which instrument is used to measure temperature?','Thermometer','Barometer','Hygrometer','Anemometer'],
+  ['Iron rusts when exposed to oxygen and what else?','Water','Argon','Helium','Neon'],
+  ['What are animals that eat only plants called?','Herbivores','Carnivores','Omnivores','Scavengers'],
+  ['How many chambers does the human heart have?','4','2','3','5'],
+  ['What causes day and night on Earth?','Rotation of Earth on its axis','Revolution of Earth around the Sun','The Moon blocking the Sun','The Sun moving around Earth'],
+  ['Which metal is liquid at room temperature?','Mercury','Iron','Sodium','Copper'],
+  ['Which acid is found in lemons?','Citric acid','Hydrochloric acid','Sulphuric acid','Nitric acid'],
+  ['A seesaw is an example of which simple machine?','Lever','Pulley','Wedge','Screw'],
+  ['Sound cannot travel through which of these?','A vacuum','Water','Steel','Air'],
+  ['Which pigment makes plant leaves green?','Chlorophyll','Melanin','Haemoglobin','Carotene'],
+  ['What is the chemical name of common table salt?','Sodium chloride','Sodium carbonate','Potassium chloride','Calcium chloride'],
+  ['Lightning is caused by the discharge of what?','Static electricity','Magnetic force','Sound waves','Heat from the Sun'],
+  ['Which pigment gives human skin its colour?','Melanin','Keratin','Haemoglobin','Collagen'],
+  ['What is the change of a solid into a liquid called?','Melting','Freezing','Condensation','Sublimation']
+ ],
+ // English
+ english:[
+  ['Which is the correct spelling?','Necessary','Neccessary','Necesary','Neccesary'],
+  ['Which is the correct spelling?','Separate','Seperate','Separete','Seprate'],
+  ['Which is the correct spelling?','Definitely','Definately','Definitly','Defenitely'],
+  ['Which is the correct spelling?','Receive','Recieve','Receeve','Riceive'],
+  ['Which is the correct spelling?','Environment','Enviroment','Environmant','Envirenment'],
+  ['Which is the correct spelling?','Beautiful','Beutiful','Beautifull','Beautyful'],
+  ['Which is the correct spelling?','Library','Libary','Liberry','Lybrary'],
+  ['Which is the correct spelling?','Government','Goverment','Governmant','Govenment'],
+  ['Which is the correct spelling?','Calendar','Calender','Calandar','Calendur'],
+  ['Which is the correct spelling?','Occasion','Ocassion','Occassion','Occasoin'],
+  ['Which is the correct spelling?','Embarrass','Embarass','Embarras','Embarrase'],
+  ['Which is the correct spelling?','Weird','Wierd','Weerd','Wiard'],
+  ['Which is the correct spelling?','Tomorrow','Tommorow','Tomorow','Tommorrow'],
+  ['Which is the correct spelling?','Knowledge','Knowlege','Knowladge','Nolege'],
+  ['Which word means the same as happy?','Joyful','Gloomy','Angry','Weary'],
+  ['Which word is the opposite of ancient?','Modern','Old','Aged','Historic'],
+  ['Which word means the same as big?','Enormous','Tiny','Narrow','Faint'],
+  ['Which word is the opposite of generous?','Selfish','Kind','Giving','Charitable'],
+  ['Which word means the same as brave?','Courageous','Timid','Lazy','Clever'],
+  ['Which word is the opposite of victory?','Defeat','Triumph','Success','Win'],
+  ['What does the word abundant mean?','Plentiful','Scarce','Rare','Tiny'],
+  ['Which word means the same as rapid?','Quick','Slow','Steady','Gentle'],
+  ['Which word is the opposite of expand?','Shrink','Grow','Stretch','Widen'],
+  ['What does nocturnal mean?','Active at night','Active during the day','Living in water','Eating only plants'],
+  ['What is an infant?','A baby','A teenager','An elderly person','An adult'],
+  ['Which word means the same as begin?','Commence','Conclude','Delay','Cancel'],
+  ['What is the plural of child?','Children','Childs','Childrens','Childes'],
+  ['What is the plural of mouse (the animal)?','Mice','Mouses','Mices','Mousen'],
+  ['What is the past tense of go?','Went','Goed','Gone','Going'],
+  ['What is the past tense of buy?','Bought','Buyed','Boughten','Buyt'],
+  ['What is the plural of leaf?','Leaves','Leafs','Leafes','Leavs'],
+  ['Choose the word that fits: ___ going to the park.','They\'re','Their','There','Thare'],
+  ['What is the past tense of swim?','Swam','Swimmed','Swum','Swame'],
+  ['Which word sounds the same as knight?','Night','Nit','Neat','Kite'],
+  ['What is the plural of tooth?','Teeth','Tooths','Teeths','Toothes'],
+  ['What is the past tense of write?','Wrote','Writed','Wrate','Writen']
+ ],
+ // Sports
+ sports:[
+  ['How many players are in a cricket team on the field?','11','9','12','10'],
+  ['How many legal balls are bowled in a standard cricket over?','6','5','8','10'],
+  ['How often is the FIFA Men\'s World Cup held?','Every 4 years','Every 2 years','Every 3 years','Every 5 years'],
+  ['How many rings are there in the Olympic symbol?','5','4','6','7'],
+  ['Which cricketer is nicknamed the Master Blaster?','Sachin Tendulkar','Virat Kohli','Rahul Dravid','Sourav Ganguly'],
+  ['In which year did India win its first Cricket World Cup?','1983','1975','1992','2011'],
+  ['On which surface is the Wimbledon tennis tournament played?','Grass','Clay','Hard court','Carpet'],
+  ['Major Dhyan Chand was a legend of which sport?','Hockey','Cricket','Football','Kabaddi'],
+  ['How many players of one team are on the mat at a time in kabaddi?','7','11','5','9'],
+  ['In which country did the ancient Olympic Games begin?','Greece','Italy','Egypt','India'],
+  ['Which country hosted the 2008 Summer Olympics?','China','Greece','United Kingdom','Brazil'],
+  ['How many players per team are on the field in field hockey?','11','7','9','12'],
+  ['How many players per team are on court in basketball?','5','6','7','11'],
+  ['Usain Bolt, the famous sprinter, comes from which country?','Jamaica','United States','Kenya','Nigeria'],
+  ['How many stumps are there at each end of a cricket pitch?','3','2','4','5'],
+  ['Lionel Messi plays for which national team?','Argentina','Brazil','Spain','Portugal'],
+  ['Sir Donald Bradman, a cricket legend, was from which country?','Australia','England','India','South Africa'],
+  ['Neeraj Chopra won an Olympic gold medal in which event?','Javelin throw','Shot put','High jump','Discus throw'],
+  ['How many Grand Slam tournaments are held in tennis each year?','4','3','5','6'],
+  ['What is the distance of a full marathon?','42.195 km','21.1 km','36 km','50 km'],
+  ['Which sport is played with a shuttlecock?','Badminton','Tennis','Squash','Table tennis'],
+  ['In tennis, what does the score love mean?','Zero points','Match point','A foul','A tied score'],
+  ['A red card in football means the player is what?','Sent off the field','Given a warning','Substituted','Awarded a penalty'],
+  ['Which medal is awarded for first place at the Olympics?','Gold','Silver','Bronze','Platinum'],
+  ['In cricket, what does a duck mean?','Dismissed for zero runs','Hitting a six','Bowling a maiden over','Dropping a catch'],
+  ['Which of these is a Winter Olympic sport?','Skiing','Archery','Judo','Cycling'],
+  ['Where can a football goalkeeper handle the ball?','Inside own penalty area','Anywhere on the pitch','Only in the centre circle','Only outside the box'],
+  ['Who captained India to victory in the 2011 Cricket World Cup?','MS Dhoni','Kapil Dev','Sourav Ganguly','Rahul Dravid'],
+  ['Who captained India to its 1983 Cricket World Cup win?','Kapil Dev','Sunil Gavaskar','MS Dhoni','Mohammad Azharuddin'],
+  ['How many players per team are on court in volleyball?','6','5','7','8'],
+  ['Mary Kom is a famous Indian champion in which sport?','Boxing','Wrestling','Shooting','Archery'],
+  ['P. V. Sindhu is a famous Indian player in which sport?','Badminton','Tennis','Hockey','Squash'],
+  ['Which country hosted the 2022 FIFA World Cup?','Qatar','Russia','Brazil','Germany'],
+  ['On which surface is the French Open played?','Clay','Grass','Hard court','Wood'],
+  ['Breaststroke is a stroke used in which sport?','Swimming','Cycling','Rowing','Gymnastics'],
+  ['In cricket, what does LBW stand for?','Leg Before Wicket','Long Ball Wide','Left Behind Wicket','Leg Beyond Wicket']
+ ]
+};
+const PREVIEW=/[?&]preview\b/.test(location.search);
+const esc=NET.esc,$=id=>document.getElementById(id);
+const SETS=[{id:'gk',n:'General Knowledge',ic:'🌍'},{id:'india',n:'India',ic:'🐅'},{id:'maths',n:'Maths',ic:'➗',proc:1},{id:'science',n:'Science',ic:'🔬'},{id:'english',n:'English',ic:'🔤'},{id:'sports',n:'Sports',ic:'🏏'},{id:'my',n:'My own questions',ic:'✍️'}];
+const SETN=id=>(SETS.find(s=>s.id===id)||SETS[0]).n;
+const BOTN=['Asha','Ravi','Meera','Kabir','Tara','Dev','Isha','Zoya','Arjun','Nina','Rohan','Diya'];
+const EXAMPLE='Which planet is closest to the Sun? | Mercury | Venus | Earth | Mars\nWhat is 7 x 8? | 56 | 54 | 63 | 48\nWho wrote the Indian national anthem? | Rabindranath Tagore | Mahatma Gandhi | Subhas Bose | Sarojini Naidu\nWhich gas do we breathe in to live? | Oxygen | Carbon dioxide | Helium | Nitrogen\nWhat is the capital of France? | Paris | Lyon | Rome | Madrid';
+const LSG=k=>{try{return localStorage.getItem(k)}catch(e){return null}},LSS=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+/* ---------- deterministic question generation (same on every device) ---------- */
+function rng(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const mix=(a,b,c)=>{let h=(a|0)^Math.imul((b|0)+0x9e3779b9,0x85ebca6b);h=Math.imul(h^h>>>13,0xc2b2ae35)^((c|0)+0x27d4eb2f);h=Math.imul(h^h>>>15,0x2c1b3c6d);return h^h>>>12};
+function shuf(a,R){a=a.slice();for(let i=a.length-1;i>0;i--){const j=R()*(i+1)|0;const t=a[i];a[i]=a[j];a[j]=t}return a}
+const gcd=(a,b)=>b?gcd(b,a%b):a;
+function mathQ(R,n){
+  const d=Math.min(4,n/6|0),I=(a,b)=>a+(R()*(b-a+1)|0);let q,ans,st=1;
+  switch(I(0,9)){
+  case 0:{const a=I(12,60+d*60),b=I(11,50+d*50);q=a+' + '+b+' = ?';ans=a+b;break}
+  case 1:{const a=I(40,120+d*80),b=I(11,a-10);q=a+' − '+b+' = ?';ans=a-b;break}
+  case 2:{const a=I(3,12+d),b=I(3,12+d);q=a+' × '+b+' = ?';ans=a*b;st=a;break}
+  case 3:{const b=I(2,12),c=I(3,12+d*2);q=(b*c)+' ÷ '+b+' = ?';ans=c;break}
+  case 4:{const p=[10,20,25,50,5,15,30,40,75][I(0,8)],sp=100/gcd(p,100),base=sp*I(1,Math.max(1,300/sp|0));q='What is '+p+'% of '+base+'?';ans=base*p/100;break}
+  case 5:{const a=I(2,9),x=I(2,12),b=I(1,20);if(R()<.5){q='Solve for x:  '+a+'x + '+b+' = '+(a*x+b)}else{q='Solve for x:  '+a+'x − '+b+' = '+(a*x-b)}ans=x;break}
+  case 6:{const a=I(2,9),c=I(2,12+d);q='If x ÷ '+a+' = '+c+', what is x?';ans=a*c;st=a;break}
+  case 7:{const a=I(4,14+d);if(R()<.55){q=a+'² = ?';ans=a*a;st=a}else{q='√'+(a*a)+' = ?';ans=a}break}
+  case 8:{const l=I(4,20+d*3),w=I(3,l-1);if(R()<.5){q='Perimeter of a rectangle '+l+' cm by '+w+' cm (in cm)?';ans=2*(l+w)}else{q='Area of a rectangle '+l+' cm by '+w+' cm (in cm²)?';ans=l*w;st=l}break}
+  default:{const den=I(2,6),num=I(1,den-1),base=den*I(2,12);q=num+'/'+den+' of '+base+' = ?';ans=base/den*num}
+  }
+  const set=new Set();[1,-1,2,-2,3,-3,10,-10,5,-5,st,-st,Math.max(2,Math.round(ans*.1))].forEach(x=>{const v=ans+x;if(v!==ans&&v>=0)set.add(v)});
+  const w=shuf([...set],R).slice(0,3);let p=ans+11;while(w.length<3){if(!w.includes(p))w.push(p);p++}
+  return [q,String(ans),String(w[0]),String(w[1]),String(w[2])];
+}
+const PC={};let PCs=-1;
+function bankFor(g){const b=g.set==='my'?g.cq:BANK[g.set];return b&&b.length?b:BANK.gk}
+function getQ(g,slot,n){
+  if(PCs!==g.sd){PCs=g.sd;for(const k in PC)delete PC[k]}
+  const R=rng(mix(g.sd,slot+1,n+1));let row;
+  if(g.set==='maths')row=mathQ(R,n);
+  else{const b=bankFor(g),L=b.length,ep=n/L|0,key=slot+'_'+ep;let p=PC[key];if(!p)p=PC[key]=shuf(Array.from({length:L},(_,i)=>i),rng(mix(g.sd,slot+101,ep+7)));row=b[p[n%L]]}
+  const o=shuf([0,1,2,3],R);return{q:row[0],o:o.map(i=>row[i+1]),a:o.indexOf(0)};
+}
+function parseMine(text){
+  const ok=[],bad=[];let over=false;
+  String(text||'').split('\n').forEach((ln,i)=>{if(!ln.trim())return;
+    const p=ln.split('|').map(s=>s.trim());
+    const dist=new Set(p.slice(1).map(s=>s.toLowerCase())).size===4;
+    if(p.length===5&&p.every(Boolean)&&ln.length<=160&&dist){if(ok.length<60)ok.push(p);else over=true}else bad.push(i+1)});
+  return{ok,bad,over};
+}
+/* ---------- helpers ---------- */
+const ord=a=>a.map((_,i)=>i).sort((x,y)=>a[y]-a[x]||x-y);
+const fmtT=ms=>{const s=Math.ceil(Math.max(0,ms)/1000);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+/* ---------- audio ---------- */
+let ac=null,muted=false;
+function A(){if(!ac){try{ac=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(ac&&ac.state==='suspended')ac.resume().catch(()=>{});return ac}
+addEventListener('pointerdown',()=>A(),{passive:true});addEventListener('keydown',()=>A(),{passive:true});
+function tone(f,d,ty,v,t0){if(muted||!ac)return;try{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+(t0||0);o.type=ty||'sine';o.frequency.value=f;g.gain.setValueAtTime(v||.12,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+d+.02)}catch(e){}}
+function noise(d,v){if(muted||!ac)return;try{const n=ac.sampleRate*d|0,b=ac.createBuffer(1,n,ac.sampleRate),a=b.getChannelData(0);for(let i=0;i<n;i++)a[i]=(Math.random()*2-1)*(1-i/n);const s=ac.createBufferSource(),g=ac.createGain(),f=ac.createBiquadFilter();f.type='lowpass';f.frequency.value=1800;s.buffer=b;g.gain.value=v||.25;s.connect(f);f.connect(g);g.connect(ac.destination);s.start()}catch(e){}}
+const SND={ok(){tone(660,.1,'sine',.14);tone(990,.18,'sine',.14,.08)},no(){tone(170,.3,'sawtooth',.09)},smash(){noise(.35,.3);tone(120,.2,'triangle',.18)},
+ coin(){tone(1320,.08,'square',.05);tone(1760,.12,'square',.05,.06)},big(){[523,659,784,1047,1319].forEach((f,i)=>tone(f,.22,'triangle',.13,i*.08))},
+ bad(){tone(220,.2,'sawtooth',.1);tone(150,.35,'sawtooth',.1,.15)},tick(){tone(880,.07,'square',.05)},win(){[523,659,784,1047].forEach((f,i)=>tone(f,.28,'triangle',.14,i*.14))},swap(){tone(500,.1,'sine',.12);tone(800,.1,'sine',.12,.1);tone(500,.1,'sine',.12,.2)}};
+/* ---------- particles ---------- */
+const fx=$('fx'),fc=fx.getContext('2d');let FW=0,FH=0,PT=[],fraf=0,lastF=0;
+function fsz(){const d=Math.min(2,devicePixelRatio||1);FW=innerWidth;FH=innerHeight;fx.width=FW*d;fx.height=FH*d;fc.setTransform(d,0,0,d,0,0)}
+fsz();addEventListener('resize',()=>{fsz();lbH()});
+const CONF=['#e63975','#17a2b8','#ffc83d','#7b4fd1','#1e9a4a','#fb8500','#fff'];
+function kick(){if(!fraf){lastF=performance.now();fraf=requestAnimationFrame(fxLoop)}}
+function add(o){PT.push(o);if(PT.length>420)PT.shift();kick()}
+function coinBurst(x,y,n,pw){pw=pw||1;for(let i=0;i<n;i++){const a=Math.random()*6.283,s=(3+Math.random()*8)*pw;add({k:'c',x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-5*pw,r:6+Math.random()*5,sp:Math.random()*6,w:.2+Math.random()*.3,l:1,d:.011+Math.random()*.01})}}
+function shards(x,y,n){for(let i=0;i<n;i++){const a=Math.random()*6.283,s=2+Math.random()*7;add({k:'s',x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-4,r:4+Math.random()*7,a:Math.random()*6,w:(Math.random()-.5)*.4,l:1,d:.012+Math.random()*.012})}}
+function confetti(x,y,n,pw){pw=pw||1;for(let i=0;i<n;i++){const a=Math.random()*6.283,s=(2+Math.random()*7)*pw;add({k:'f',x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-3*pw,r:3+Math.random()*5,a:Math.random()*6,w:(Math.random()-.5)*.3,c:CONF[Math.random()*CONF.length|0],l:1,d:.008+Math.random()*.012})}}
+function smoke(x,y,n){for(let i=0;i<n;i++)add({k:'m',x:x+(Math.random()-.5)*40,y,vx:(Math.random()-.5)*2,vy:-1-Math.random()*2,r:12+Math.random()*16,l:1,d:.018})}
+function fly(x,y,n){const b=$('cb').getBoundingClientRect(),tx=b.left+28,ty=b.top+b.height/2;for(let i=0;i<n;i++)add({k:'y',sx:x,sy:y,x,y,tx,ty,t:-i*.07,r:8,sp:Math.random()*6,arc:60+Math.random()*80,l:1,d:0})}
+let rainT=0;function rain(ms){clearInterval(rainT);const e=Date.now()+ms;rainT=setInterval(()=>{if(Date.now()>e){clearInterval(rainT);return}confetti(Math.random()*FW,-10,5,.5)},150)}
+function coinPath(p){fc.save();fc.translate(p.x,p.y);fc.scale(Math.max(.15,Math.abs(Math.cos(p.sp))),1);fc.beginPath();fc.arc(0,0,p.r,0,6.283);fc.fillStyle='#ffc83d';fc.fill();fc.lineWidth=2;fc.strokeStyle='#b97a00';fc.stroke();fc.beginPath();fc.arc(0,0,p.r*.55,0,6.283);fc.strokeStyle='#ffe58a';fc.stroke();fc.restore()}
+function fxLoop(t){const dt=Math.min(2.5,(t-lastF)/16.67);lastF=t;fc.clearRect(0,0,FW,FH);
+  PT=PT.filter(p=>{
+    if(p.k==='y'){p.t+=dt*.028;if(p.t<0)return true;const e=p.t*p.t*(3-2*p.t);p.x=p.sx+(p.tx-p.sx)*e;p.y=p.sy+(p.ty-p.sy)*e-Math.sin(e*Math.PI)*p.arc;p.sp+=.3*dt;if(p.t>=1){cbPulse();SND.coin();return false}coinPath(p);return true}
+    p.l-=p.d*dt;if(p.l<=0||p.y>FH+40)return false;
+    p.vx*=.985;p.vy=p.vy*.985+(p.k==='m'?-.01:.26)*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;
+    fc.globalAlpha=Math.max(0,Math.min(1,p.l*1.8));
+    if(p.k==='c'){p.sp+=p.w*dt;coinPath(p)}
+    else if(p.k==='m'){fc.fillStyle='#3a2a2a';fc.globalAlpha=Math.max(0,p.l*.6);fc.beginPath();fc.arc(p.x,p.y,p.r*(2-p.l),0,6.283);fc.fill()}
+    else{p.a+=p.w*dt;fc.save();fc.translate(p.x,p.y);fc.rotate(p.a);fc.fillStyle=p.k==='s'?'#a8481c':p.c;if(p.k==='s'){fc.beginPath();fc.moveTo(-p.r,p.r*.6);fc.lineTo(p.r,0);fc.lineTo(-p.r*.3,-p.r);fc.closePath();fc.fill();fc.strokeStyle='#5a230c';fc.lineWidth=1.5;fc.stroke()}else fc.fillRect(-p.r,-p.r/2,p.r*2,p.r);fc.restore()}
+    fc.globalAlpha=1;return true});
+  fc.globalAlpha=1;fraf=PT.length?requestAnimationFrame(fxLoop):0}
+function cbPulse(){const e=$('cb');e.classList.remove('pulse');void e.offsetWidth;e.classList.add('pulse')}
+/* ---------- host-local data ---------- */
+const H={pend:[],pst:[],nx:[],acc:[],end:0,run:false,lp:0};
+let G=null;
+function initH(g){const n=g.n,now=performance.now();H.pend=Array(n).fill(0);H.pst=Array(n).fill(null);H.nx=Array.from({length:n},()=>now+(PREVIEW?400+Math.random()*1500:1500+Math.random()*4500));H.acc=Array.from({length:n},()=>.55+Math.random()*.3);H.lp=0}
+const POTS=[['c',14,10],['c',14,20],['c',12,30],['c',10,50],['c',6,75],['c',4,100],['d',4],['t',1.5],['S',10],['w',3],['b',8]];
+const POTTOT=POTS.reduce((s,p)=>s+p[1],0);
+const tgts=(g,i,f)=>{const a=[];for(let j=0;j<g.n;j++)if(j!==i&&f(g.c[j]))a.push(j);return a};
+function rollType(g,i){
+  const my=g.c[i];
+  for(let t=0;t<10;t++){let r=Math.random()*POTTOT,p=POTS[0];for(const x of POTS){r-=x[1];if(r<=0){p=x;break}}
+    const c=p[0];
+    if((c==='d'||c==='t'||c==='b')&&my<20)continue;
+    if(c==='S'&&!tgts(g,i,v=>v>0).length)continue;
+    if(c==='w'&&!tgts(g,i,v=>v>0&&v!==my).length)continue;
+    return p}
+  return POTS[2];
+}
+function ev(code,actor,amt,tgt){const g=G;g.ev.push([++g.es,code,actor,amt,tgt==null?-1:tgt]);if(g.ev.length>8)g.ev.shift()}
+function doAnswer(i,n,c){const g=G;if(!(n>=g.k[i]))return false;H.pend[i]=0;const q=getQ(g,i,n);g.k[i]=n+1;if(c===q.a){g.ok[i]++;H.pend[i]=n+1;return true}return false}
+function autoSteal(i){const g=G,s=H.pst[i];if(!s)return;
+  const ts=tgts(g,i,v=>v>0);let t=-1;
+  if(ts.length){if(NET.isBot(i)&&Math.random()<.65)t=ts.slice().sort((a,b)=>g.c[b]-g.c[a])[0];else t=ts[Math.random()*ts.length|0]}
+  applySteal(i,t)}
+function applySteal(i,t){const g=G,s=H.pst[i];if(!s)return;H.pst[i]=null;
+  if(t<0||t===i||t>=g.n||g.c[t]<=0){g.r[i]=[s.id,'s',0,-1];return}
+  const a=Math.min(g.c[t],Math.max(1,Math.floor(g.c[t]*s.pct/100)));g.c[t]-=a;g.c[i]+=a;g.r[i]=[s.id,'s',a,t];ev('s',i,a,t)}
+function doPick(i,d){const g=G,n=d.n|0;
+  if(H.pend[i]!==n+1&&n>=g.k[i])doAnswer(i,n,d.c|0);
+  if(H.pend[i]!==n+1)return false;
+  H.pend[i]=0;const id=++g.pk[i],p=rollType(g,i),my=g.c[i];let r;
+  switch(p[0]){
+  case 'c':{const a=p[2];g.c[i]+=a;r=[id,'c',a,-1];if(a>=50)ev('c',i,a);break}
+  case 'd':{g.c[i]+=my;r=[id,'d',my,-1];ev('d',i,my);break}
+  case 't':{g.c[i]+=my*2;r=[id,'t',my*2,-1];ev('t',i,my*2);break}
+  case 'b':{const a=Math.floor(my*.25);g.c[i]-=a;r=[id,'b',a,-1];ev('b',i,a);break}
+  case 'w':{const ts=tgts(g,i,v=>v>0&&v!==my),j=ts[Math.random()*ts.length|0],o=g.c[j];g.c[j]=my;g.c[i]=o;r=[id,'w',o-my,j];ev('w',i,o-my,j);break}
+  default:{H.pst[i]={id,pct:10+(Math.random()*16|0)};r=[id,'S',H.pst[i].pct,-1];g.r[i]=r;if(NET.isBot(i)&&!(g.mode==='local'))autoSteal(i);return true}
+  }
+  g.r[i]=r;return true}
+function onInput(slot,d){const g=G;if(!g||g.ph!=='play'||!d||typeof d!=='object'||!H.run)return;
+  if(slot<0||slot>=g.n)return;if(g.mode==='local'&&slot!==g.turn)return;
+  let pot=false;
+  if(d.p!==undefined){if(!Number.isInteger(d.n)||d.n<0||!(d.p>=1&&d.p<=3))return;pot=doPick(slot,d)}
+  else if(d.s!==undefined){if(!H.pst[slot])return;const t=d.s|0;if(t>=0&&t<g.n&&t!==slot&&g.c[t]>0)applySteal(slot,t);else autoSteal(slot);pot=true}
+  else if(d.c!==undefined){if(!Number.isInteger(d.n)||d.n<0||!(d.c>=0&&d.c<=3))return;doAnswer(slot,d.n,d.c)}
+  else return;
+  NET.publish(g,pot&&g.n<=12)}
+function botStep(g,i,now){let ch=false;
+  if(H.pst[i]){autoSteal(i);ch=true}
+  if(H.pend[i]){doPick(i,{n:H.pend[i]-1,p:1+(Math.random()*3|0)});ch=true}
+  if(now<(H.nx[i]||0))return ch;
+  H.nx[i]=now+3000+Math.random()*4000;
+  const n=g.k[i],q=getQ(g,i,n),right=Math.random()<(H.acc[i]||.6),c=right?q.a:(q.a+1+(Math.random()*3|0))%4;
+  doAnswer(i,n,c);if(H.pend[i])doPick(i,{n:H.pend[i]-1,p:1+(Math.random()*3|0)});return true}
+function hostTick(g){const now=performance.now();g.tl=Math.max(0,Math.round(H.end-now));let ch=false;
+  if(g.mode!=='local')for(let i=0;i<g.n;i++)if(NET.isBot(i)&&botStep(g,i,now))ch=true;
+  if(g.tl<=0){endRun(g);return}
+  if(ch||now-H.lp>900){H.lp=now;NET.publish(g,false)}}
+setInterval(()=>{const g=G;if(!g||!NET.isHost||g.ph!=='play'||!H.run)return;hostTick(g)},250);
+function endRun(g){H.run=false;
+  if(g.mode==='local'&&g.turn<g.n-1){const who=NET.name(g.turn),sc=g.c[g.turn];g.turn++;g.ph='wait';g.tl=60000;NET.publish(g,true);setTimeout(()=>coverTurn(g.turn,who+' collected '+sc+' coins.'),1200)}
+  else{g.ph='done';g.tl=0;NET.publish(g,true)}}
+function coverTurn(t,prev){const nm=NET.name(t);NET.cover(t===0?nm+' goes first':nm+"'s turn",startRun,'Start',t===0?'Everyone gets a 60-second run. Collect the most coins!':prev+' Hand the device to '+nm+'.')}
+function startRun(){const g=G;if(!g||g.ph!=='wait')return;g.ph='play';g.tl=60000;H.end=performance.now()+60000;H.run=true;H.lp=performance.now();NET.publish(g,true)}
+/* ---------- setup ---------- */
+const S={set:'gk',dur:300,text:LSG('khz-my')||''};
+function start({players,solo,local}){
+  const g={ph:'setup',sid:Math.random()*1e9|0,set:S.set,dur:S.dur,n:players.length,tl:0,c:[],k:[],ok:[],pk:[],r:[],ev:[],es:0,turn:0,sd:0};
+  if(local){g.mode='local'}
+  else if(solo){g.mode='solo';const nm=players[0].n.toLowerCase(),names=shuf(BOTN.filter(x=>x.toLowerCase()!==nm),Math.random).slice(0,5);
+    g.n=6;g.__pl=[players[0]].concat(names.map(n=>({n,bot:1})))}
+  else g.mode='online';
+  G=g;
+  if(PREVIEW&&solo&&!local)setTimeout(()=>{if(G===g&&g.ph==='setup')beginMatch()},40);
+  return g}
+function beginMatch(){const g=G,n=g.n;
+  g.sd=(Math.random()*2e9|0)+1;g.set=S.set;g.cq=S.set==='my'?parseMine(S.text).ok:undefined;
+  g.dur=g.mode==='local'?60:S.dur;g.tl=g.dur*1000;
+  g.c=Array(n).fill(0);g.k=Array(n).fill(0);g.ok=Array(n).fill(0);g.pk=Array(n).fill(0);g.r=Array(n).fill(0);g.ev=[];g.es=0;g.turn=0;
+  if(PREVIEW)for(let i=1;i<n;i++)g.c[i]=[0,140,60,210,90,35][i%6];
+  initH(g);
+  if(g.mode==='local'){g.ph='wait';NET.publish(g,true);coverTurn(0)}
+  else{g.ph='play';H.end=performance.now()+g.dur*1000;H.run=true;H.lp=performance.now();NET.publish(g,true)}
+  if(PREVIEW)setTimeout(()=>{if(L.st==='ask')answer(L.q.a)},1100)}
+let setupKey='';
+function showSetup(g){
+  const can=NET.isHost,key=g.sid+':'+can+':'+g.mode,el=$('setup');
+  $('game').hidden=true;$('endv').hidden=true;el.hidden=false;document.body.classList.toggle('loc',g.mode==='local');
+  if(!can){S.set=g.set;S.dur=g.dur}
+  if(key!==setupKey){setupKey=key;
+    el.innerHTML=`<div class="card"><div class="stt">🏺 Khazana Quiz</div><p class="sub">${can?(g.mode==='local'?'Pick a question set. Each player gets a 60-second personal run.':'Pick a question set and a match length.'):'The host is choosing a question set…'}</p><div id="sg"></div>
+    <div id="myp" hidden><textarea id="myt" spellcheck="false" placeholder="Question? | right answer | wrong 1 | wrong 2 | wrong 3"></textarea><div id="mys"></div><div class="row"><button class="sm" id="myx" type="button">Load example</button></div></div>
+    <div id="lenw"><div class="lbl">Match length</div><div class="seg" id="sl"></div></div>
+    ${can?'<button class="big" id="sgo" type="button">Start treasure race</button>':'<p class="sub" style="margin:0">Waiting for the host to start…</p>'}</div>`;
+    const t=$('myt');t.value=S.text||'';
+    t.oninput=()=>{S.text=t.value;LSS('khz-my',S.text);paintSetup(g)};
+    $('myx').onclick=()=>{t.value=EXAMPLE;t.oninput()};
+    if(can)$('sgo').onclick=()=>{if(S.set==='my'&&parseMine(S.text).ok.length<5)return;el.hidden=true;beginMatch()};
+  }
+  paintSetup(g)}
+function paintSetup(g){
+  const can=NET.isHost,my=parseMine(S.text);
+  $('sg').innerHTML=SETS.map(s=>`<button type="button" class="sb${S.set===s.id?' on':''}" data-s="${s.id}" ${can?'':'disabled'}><span class="e">${s.ic}</span><span>${s.n}<small>${s.id==='my'?my.ok.length+' valid questions':s.proc?'fresh every game':BANK[s.id].length+' questions'}</small></span></button>`).join('');
+  $('sg').querySelectorAll('.sb').forEach(b=>b.onclick=()=>{if(!can)return;S.set=b.dataset.s;G.set=S.set;paintSetup(G);NET.publish(G)});
+  $('myp').hidden=S.set!=='my';
+  const ms=$('mys'),n=my.ok.length;
+  ms.className=(n<5||my.bad.length)?'err':'';
+  ms.textContent=n+' valid question'+(n===1?'':'s')+(n<5?' (need at least 5)':'')+(my.bad.length?'. Check line'+(my.bad.length>1?'s ':' ')+my.bad.slice(0,8).join(', ')+' (needs 5 parts, max 160 characters)':'')+(my.over?'. Only the first 60 are used':'');
+  $('lenw').hidden=g.mode==='local';
+  $('sl').innerHTML=[3,5,8].map(m=>`<button type="button" class="${S.dur===m*60?'on':''}" data-m="${m}" ${can?'':'disabled'}>${m} min</button>`).join('');
+  $('sl').querySelectorAll('button').forEach(b=>b.onclick=()=>{if(!can)return;S.dur=b.dataset.m*60;G.dur=S.dur;paintSetup(G);NET.publish(G)});
+  const go=$('sgo');if(go)go.disabled=S.set==='my'&&n<5}
+/* ---------- client play state ---------- */
+const L={key:'',st:'idle',me:-1,n:0,q:null,T:[],base:0};
+let endAt=0,disp=0,lastEv=0,feed=[],lbRows={},LBH=26,lastLow=-1;
+const meSlot=g=>g.mode==='local'?g.turn:NET.mySlot;
+const nm=(i,lc)=>(G&&G.mode!=='local'&&i===L.me)?(lc?'you':'You'):NET.name(i);
+function T(f,ms){const id=setTimeout(()=>{L.T=L.T.filter(x=>x!==id);f()},ms);L.T.push(id);return id}
+function clearT(){L.T.forEach(clearTimeout);L.T=[]}
+const timeUp=()=>!!G&&G.ph==='play'&&endAt-performance.now()<=0;
+function lbH(){LBH=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--rh'))||26;lbRows.__k='';if(G&&G.ph!=='setup')renderBoard(G)}
+function onState(g){
+  if(!g)return;G=g;
+  if(g.ph==='setup'){L.key='';L.st='idle';showSetup(g);return}
+  $('setup').hidden=true;setupKey='';$('game').hidden=false;document.body.classList.toggle('loc',g.mode==='local');
+  if(g.ph==='done'){showEnd(g);return}
+  $('endv').hidden=true;endKey='';
+  if(g.ph==='wait'){endAt=0;clearT();L.key='';L.st='idle';$('tu').hidden=true;$('pk').hidden=true;renderBoard(g);return}
+  endAt=performance.now()+g.tl;
+  syncPlay(g);renderBoard(g);renderFeed(g)}
+function syncPlay(g){const me=meSlot(g);L.me=me;
+  if(me<0||me>=g.n){if(L.key!=='watch'){L.key='watch';L.st='watch';clearT();$('ans').hidden=true;$('pots').hidden=true;$('pk').hidden=true;$('qt').textContent='Spectating';$('cat').textContent=SETN(g.set);$('watch').hidden=false;lastEv=g.es}return}
+  $('watch').hidden=true;
+  const key=g.sd+':'+me+':'+g.mode;
+  if(L.key!==key){L.key=key;clearT();L.n=g.k[me]||0;L.st='idle';disp=g.c[me]||0;lastEv=g.es;feed=[];paintFeed();nextQ()}
+  if(L.st==='await'||L.st==='await2')checkResult(g)}
+function nextQ(){clearT();const g=G;if(!g||L.me<0)return;
+  L.q=getQ(g,L.me,L.n);L.st='ask';
+  $('pots').hidden=true;$('pk').hidden=true;$('ans').hidden=false;
+  const qc=$('qc');qc.className='';$('qb').className='';
+  $('cat').textContent=SETN(g.set)+(g.mode==='local'?' · '+NET.name(L.me)+"'s run":'');
+  const qt=$('qt');qt.textContent=L.q.q;qt.className=L.q.q.length>90?'long':'';
+  $('ans').innerHTML=L.q.o.map((o,i)=>`<button type="button" class="ab c${i}${o.length>34?' long':''}" data-i="${i}"><i>${i+1}</i><span>${esc(o)}</span></button>`).join('');
+  $('ans').querySelectorAll('.ab').forEach(b=>b.addEventListener('pointerdown',e=>{e.preventDefault();answer(+b.dataset.i)}))}
+function sendIn(d){NET.send(d,NET.local?L.me:undefined)}
+function answer(i){if(L.st!=='ask'||timeUp())return;
+  const q=L.q,ok=i===q.a,n=L.n;L.n++;L.ch=i;L.qn=n;
+  const bs=$('ans').querySelectorAll('.ab');bs.forEach((b,k)=>{b.classList.add(k===q.a?'ok':k===i?'no':'dim')});
+  const qc=$('qc');
+  if(ok){L.st='right';qc.className='good';$('qt').textContent='✓ Correct!';SND.ok();const r=bs[i].getBoundingClientRect();coinBurst(r.left+r.width/2,r.top+r.height/2,14,.7);
+    sendIn({n,c:i});T(showPots,520)}
+  else{L.st='frozen';qc.className='bad';$('qt').className='long';$('qt').textContent='✗ Right answer: '+q.o[q.a];SND.no();
+    const b=$('qb');b.className='';void b.offsetWidth;b.className='go';
+    sendIn({n,c:i});T(nextQ,2000)}}
+function showPots(){if(L.st!=='right')return;L.st='pots';
+  $('ans').hidden=true;const p=$('pots');p.hidden=false;
+  p.innerHTML='<div class="pp">Smash a treasure pot!</div>'+[0,1,2].map(i=>`<button type="button" class="pot" data-p="${i}" aria-label="Pot ${i+1}">${POTSVG}<span class="nb">${i+1}</span><span class="gl"></span></button>`).join('')+'<div id="pres"><b></b><small></small></div>';
+  p.querySelectorAll('.pot').forEach(b=>b.addEventListener('pointerdown',e=>{e.preventDefault();pickPot(+b.dataset.p)}));
+  $('qt').textContent='Pick a pot!'}
+const POTSVG='<svg viewBox="0 0 120 130" preserveAspectRatio="xMidYMax meet"><ellipse cx="60" cy="123" rx="36" ry="6" fill="rgba(0,0,0,.28)"/><path d="M46 22C42 16 44 12 50 12H70C76 12 78 16 74 22L71 34C104 44 106 82 100 100C95 116 80 122 60 122C40 122 25 116 20 100C14 82 16 44 49 34Z" fill="url(#pgr)" stroke="#5a230c" stroke-width="3" stroke-linejoin="round"/><ellipse cx="60" cy="13" rx="19" ry="6" fill="#9c4a1f" stroke="#5a230c" stroke-width="3"/><ellipse cx="60" cy="13" rx="12" ry="3" fill="#3a1606"/><path d="M24 66Q60 80 96 66" fill="none" stroke="#ffd166" stroke-width="6" stroke-linecap="round"/><path d="M22 88Q60 102 98 88" fill="none" stroke="#f4f1de" stroke-width="3" stroke-dasharray="2 8" stroke-linecap="round"/><circle cx="60" cy="74" r="6" fill="#e63975" stroke="#5a230c" stroke-width="2"/><ellipse cx="42" cy="58" rx="7" ry="14" fill="#fff" opacity=".22" transform="rotate(18 42 58)"/></svg>';
+function pickPot(j){if(L.st!=='pots'||timeUp())return;
+  L.st='await';L.tries=0;L.pj=j;L.res=null;L.broke=false;L.smashed=false;L.base=G.pk[L.me]||0;L.msg={p:j+1,n:L.qn,c:L.ch};
+  const pots=$('pots').querySelectorAll('.pot');pots.forEach((b,k)=>{if(k===j)b.classList.add('shake');else b.classList.add('ghost')});  T(()=>{L.broke=true;tryReveal()},430);
+  T(retry,3000);
+  sendIn(L.msg)}
+function retry(){if(L.st!=='await'&&L.st!=='await2'&&L.st!=='steal')return;
+  if(L.st==='await'&&!L.res){sendIn(L.msg);T(retry,3000);L.tries=(L.tries||0)+1;if(L.tries>3){L.tries=0;nextQ()}}
+  else if(L.st==='await2'){sendIn(L.msg2);T(retry,3000)}}
+function checkResult(g){const r=g.r[L.me];if(!r||!(r[0]>L.base))return;
+  if(L.st==='await'){L.res=r;tryReveal()}
+  else if(L.st==='await2'&&r[1]==='s'){L.res=r;tryReveal()}}
+function tryReveal(){if(!L.broke||!L.res)return;const r=L.res;
+  if(L.st==='await'){
+    if(r[1]==='S'){smash(r);L.st='steal';showPicker(r)}
+    else{smash(r);L.st='show';reveal(r);T(nextQ,r[1]==='c'?1500:2100)}}
+  else if(L.st==='await2'){L.st='show';reveal(r);T(nextQ,2300)}}
+function potCenter(){const b=$('pots').querySelectorAll('.pot')[L.pj],r=b.getBoundingClientRect();return[r.left+r.width/2,r.top+r.height*.55,b]}
+function smash(r){if(L.smashed)return;L.smashed=true;const[x,y,b]=potCenter();b.classList.remove('shake');b.classList.add('smashed');SND.smash();
+  const sh=[];for(let i=0;i<7;i++){const s=document.createElement('i');s.className='shard';const a=Math.random()*6.283,d=60+Math.random()*90;s.style.clipPath=`polygon(${[0,1,2].map(()=>(Math.random()*100|0)+'% '+(Math.random()*100|0)+'%').join(',')})`;b.appendChild(s);sh.push([s,Math.cos(a)*d,Math.sin(a)*d-50])}
+  requestAnimationFrame(()=>sh.forEach(([s,dx,dy])=>{s.style.transform=`translate(${dx}px,${dy}px) rotate(${Math.random()*540}deg)`;s.style.opacity=0}));
+  shards(x,y,16);
+  const others=shuf(['+10','+20','+30','+50','×2','+75','Bandit!','Steal!'],Math.random).slice(0,2);
+  let k=0;$('pots').querySelectorAll('.pot').forEach((p,i)=>{if(i!==L.pj){p.querySelector('.gl').textContent=others[k++]}})}
+function resText(r){const a=r[2],t=r[3];
+  switch(r[1]){
+  case 'c':return['+'+a,'coins!',''];
+  case 'd':return['DOUBLE!','+'+a+' coins','big'];
+  case 't':return['TRIPLE!!','+'+a+' coins','big'];
+  case 'b':return['BANDIT!','−'+a+' coins','bad'];
+  case 's':return a>0?['STOLEN!','+'+a+' from '+NET.name(t),'big']:['No loot','nobody had coins to steal','bad'];
+  case 'w':return['SWAP!','with '+NET.name(t)+' ('+(a>=0?'+':'−')+Math.abs(a)+')',a>=0?'big':'bad'];
+  default:return['STEAL!','pick a victim','big']}}
+function reveal(r){const[h,s,c]=resText(r),p=$('pres');if(!p)return;p.className=c;p.querySelector('b').textContent=h;p.querySelector('small').textContent=s;void p.offsetWidth;p.classList.add('show');
+  const[x,y]=potCenter(),a=r[2];
+  if(r[1]==='c'){coinBurst(x,y,10+Math.min(20,a/4|0),.8);fly(x,y,Math.min(14,3+a/10|0));a>=50?SND.big():SND.coin()}
+  else if(r[1]==='d'||r[1]==='t'){coinBurst(x,y,40,1.2);confetti(x,y,30,1);fly(x,y,14);SND.big()}
+  else if(r[1]==='b'){smoke(x,y,10);SND.bad();shake($('mn'))}
+  else if(r[1]==='s'){if(a>0){coinBurst(x,y,24,1);fly(x,y,Math.min(14,4+a/12|0));SND.big()}else SND.bad()}
+  else if(r[1]==='w'){confetti(x,y,26,1);SND.swap();if(a>=0)fly(x,y,8)}}
+function shake(el){el.style.animation='none';void el.offsetWidth;el.style.animation='shake .4s'}
+function showPicker(r){const g=G,pk=$('pk'),list=ord(g.c).filter(i=>i!==L.me&&g.c[i]>0).slice(0,6);
+  $('qt').textContent='Choose who to rob!';
+  if(!list.length){stealTo(-1);return}
+  pk.hidden=false;
+  pk.innerHTML=`<div class="box"><h4>Steal ${r[2]}% from…</h4>${list.map((i,k)=>`<button type="button" data-t="${i}"><b>${k+1}</b><span class="nm">${esc(NET.name(i))}</span><span>${g.c[i]}</span><em>−${Math.max(1,Math.floor(g.c[i]*r[2]/100))}</em></button>`).join('')}</div>`;
+  L.list=list;
+  pk.querySelectorAll('button').forEach(b=>b.addEventListener('pointerdown',e=>{e.preventDefault();stealTo(+b.dataset.t)}));
+  T(()=>{if(L.st==='steal')stealTo(list[0])},8000)}
+function stealTo(t){if(L.st!=='steal')return;L.st='await2';$('pk').hidden=true;L.msg2={s:t,n:L.qn};L.res=null;
+  T(retry,3000);sendIn(L.msg2)}
+addEventListener('keydown',e=>{if(e.target&&/INPUT|TEXTAREA/.test(e.target.tagName))return;const k=e.key;
+  if(L.st==='ask'&&/^[1-4]$/.test(k))answer(+k-1);
+  else if(L.st==='pots'&&/^[1-3]$/.test(k))pickPot(+k-1);
+  else if(L.st==='steal'&&/^[1-6]$/.test(k)){const t=L.list&&L.list[+k-1];if(t!=null)stealTo(t)}
+  else if(L.st==='show'&&(k==='Enter'||k===' ')){e.preventDefault();nextQ()}});
+/* ---------- leaderboard, ticker, header ---------- */
+function mkRow(i){const el=document.createElement('div');el.className='lr';el.innerHTML='<b class="rk"></b><i class="dt"></i><span class="nm"></span><b class="sc">0</b>';return{el,rk:el.children[0],dt:el.children[1],nm:el.children[2],sc:el.children[3],v:0,t:0}}
+function renderBoard(g){
+  const me=meSlot(g),order=ord(g.c),top=order.slice(0,5),list=top.map((i,k)=>[i,k]);
+  if(me>=0&&me<g.n&&!top.includes(me))list.push([me,order.indexOf(me)]);
+  const used={},box=$('lbr');box.style.height=list.length*LBH+'px';
+  list.forEach(([i,rk],pos)=>{used[i]=1;let r=lbRows[i];
+    if(!r){r=lbRows[i]=mkRow(i);r.v=g.c[i];box.appendChild(r.el);r.el.style.transform='translateY('+pos*LBH+'px)';r.rkn=-1}
+    r.el.style.transform='translateY('+pos*LBH+'px)';r.t=g.c[i];
+    if(r.rkn!==rk){if(r.rkn>rk){r.el.classList.remove('up');void r.el.offsetWidth;r.el.classList.add('up')}r.rkn=rk;r.rk.textContent=rk+1;r.rk.style.color=rk===0?'#d98a00':'';}
+    r.dt.style.background=NET.color(i);const n=nm(i);if(r.nm.textContent!==n)r.nm.textContent=n;r.el.classList.toggle('me',i===me)});
+  for(const k in lbRows){if(k==='__k')continue;if(!used[k]){lbRows[k].el.remove();delete lbRows[k]}}
+  const rk=me>=0&&me<g.n?'#'+(order.indexOf(me)+1)+(g.n>1?' / '+g.n:''):'';
+  $('rkv').textContent=g.mode==='local'?NET.name(g.turn)+(g.ph==='play'?"'s run":''):rk;
+  if(me>=0&&me<g.n&&g.ph!=='wait')$('coins').dataset.t=g.c[me];else $('coins').dataset.t=g.mode==='local'?(g.c[g.turn]||0):Math.max(0,...g.c)}
+function evTxt(e){const[,c,a,amt,t]=e;
+  switch(c){
+  case 'c':return nm(a)+' found a pot of +'+amt;
+  case 'd':return nm(a)+' DOUBLED '+(a===L.me&&G.mode!=='local'?'your':'their')+' coins (+'+amt+')!';
+  case 't':return nm(a)+' TRIPLED '+(a===L.me&&G.mode!=='local'?'your':'their')+' coins (+'+amt+')!!';
+  case 'b':return 'A bandit robbed '+nm(a,1)+' of '+amt+'!';
+  case 's':return nm(a)+' stole '+amt+' from '+nm(t,1)+'!';
+  case 'w':return nm(a)+' swapped coins with '+nm(t,1)+'!';
+  default:return ''}}
+function renderFeed(g){let ch=false;
+  g.ev.forEach(e=>{if(e[0]<=lastEv)return;lastEv=e[0];
+    const hit=(e[1]==='s'||e[1]==='w')&&e[4]===L.me&&g.mode!=='local';
+    feed.push({txt:evTxt(e),cls:hit?'hit':'',at:performance.now()});if(feed.length>3)feed.shift();ch=true;
+    if(hit){SND.bad();shake($('cb'))}});
+  if(ch)paintFeed()}
+function paintFeed(){$('tk').innerHTML=feed.map(f=>`<div class="${f.cls}">${esc(f.txt)}</div>`).join('')}
+/* ---------- end screen ---------- */
+let endKey='';
+function showEnd(g){
+  L.st='over';clearT();endAt=0;$('tu').hidden=true;
+  const key=g.sd+':'+NET.isHost;
+  if(key===endKey)return;endKey=key;
+  const o=ord(g.c),me=NET.mySlot,meO=g.mode==='local'?-1:me;
+  const win=o[0],title=g.n===1?'Final haul':(meO===win?'You win! 🎉':NET.name(win)+' wins! 🎉');
+  const cols=['#ffc83d','#c0c6cf','#cd7f32'],med=['🥇','🥈','🥉'];
+  const top=o.slice(0,3),orderD=top.length===3?[1,0,2]:top.length===2?[1,0]:[0];
+  const hh=[100,70,50];
+  const pod=orderD.map(k=>{const i=top[k];return `<div class="pd"><div class="md" style="--d:${.9-k*.3}s">${med[k]}</div><div class="pn">${esc(NET.name(i))}</div><div class="ps">${g.c[i]}</div><div class="bl" style="--h:${hh[k]}%;--c:${cols[k]};--d:${.6-k*.2}s">${k+1}</div></div>`}).join('');
+  const acc=i=>{const k=g.k[i];return k?g.ok[i]+'/'+k+' · '+Math.round(g.ok[i]/k*100)+'%':'–'};
+  const rows=o.map((i,k)=>`<li class="${i===meO?'me':''}"><b>${k+1}</b><span class="nm">${esc(NET.name(i))}</span><small>${acc(i)}</small><span class="sc">${g.c[i]}</span></li>`).join('');
+  const can=NET.isHost;
+  const el=$('endv');el.hidden=false;
+  el.innerHTML=`<div class="card"><div class="stt">${esc(title)}</div><p class="sub">${esc(SETN(g.set))} · ${g.mode==='local'?'60 seconds each':Math.round(g.dur/60)+' minute race'} · coins and accuracy</p><div class="podium">${pod}</div><ol class="rl" style="padding:0">${rows}</ol>
+  <div class="row">${can?'<button class="btn" id="eagain" type="button">Play again</button>':'<button class="btn" disabled type="button">Waiting for host…</button>'}<button class="btn s" id="emenu" type="button">Menu</button></div></div>`;
+  if(can)$('eagain').onclick=()=>{el.hidden=true;endKey='';NET.again()};
+  $('emenu').onclick=()=>{el.hidden=true;endKey='';NET.menu()};
+  SND.win();setTimeout(()=>{const r=$('endv').querySelector('.podium').getBoundingClientRect();confetti(r.left+r.width/2,r.top+20,60,1.3);rain(2600)},700)}
+/* ---------- main frame loop ---------- */
+let lastSec=-1;
+function frame(){requestAnimationFrame(frame);
+  const g=G,now=performance.now();
+  if(g&&!$('game').hidden){
+    const playing=g.ph==='play',left=playing?endAt-now:(g.ph==='wait'?(g.dur||60)*1000:0);
+    const tv=$('tmv'),txt=fmtT(left);if(tv.textContent!==txt)tv.textContent=txt;
+    $('tm').classList.toggle('low',playing&&left<=10000&&left>0);
+    $('tmb').style.transform='scaleX('+Math.max(0,Math.min(1,left/((g.dur||60)*1000)))+')';
+    if(playing&&left<=10000&&left>0){const s=Math.ceil(left/1000);if(s!==lastSec){lastSec=s;SND.tick()}}
+    $('tu').hidden=!(playing&&left<=0&&L.me>=0);
+    const ce=$('coins'),t=+ce.dataset.t||0;
+    if(disp!==t){const d=t-disp;disp+=Math.abs(d)<1?d:d*.12;if(Math.abs(t-disp)<1)disp=t;ce.textContent=Math.round(disp)}else if(ce.textContent!==String(t))ce.textContent=t;
+    for(const k in lbRows){if(k==='__k')continue;const r=lbRows[k],d=r.t-r.v;if(d){r.v+=Math.abs(d)<1?d:d*.15;r.sc.textContent=Math.round(r.v)}}
+    if(feed.length&&now-feed[0].at>7000){feed.shift();paintFeed()}}}
+requestAnimationFrame(frame);
+$('snd').onclick=()=>{muted=!muted;$('snd').textContent=muted?'🔇':'🔊'};
+function onMenu(){H.run=false;G=null;clearT();L.key='';L.st='idle';setupKey='';endKey='';feed=[];paintFeed();
+  ['game','setup','endv'].forEach(i=>$(i).hidden=true);document.body.classList.remove('loc');
+  for(const k in lbRows){if(k!=='__k')lbRows[k].el.remove();delete lbRows[k]}}
+function onBecomeHost(){const g=NET.state;if(!g)return;G=g;
+  if(g.ph==='play'){if(!H.pend.length||H.pend.length!==g.n){initH(g)}H.end=performance.now()+g.tl;H.run=true}}
+NET.setup({id:'khazana',name:'Khazana Quiz',tag:'A treasure race of questions. Answer, smash a pot, steal the loot!',min:1,max:50,rate:5,local:true,localMax:4,
+  soloLabel:'Play vs 5 bots',localLabel:'2–4 players · one device',start,onInput,onState,onMenu,onBecomeHost});
+lbH();
+</script></body></html>

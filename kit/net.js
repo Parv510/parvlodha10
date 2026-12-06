@@ -10,6 +10,16 @@ const LS=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
 const SS=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const N=window.NET={isHost:true,online:false,mySlot:0,pl:[],state:null,esc,started:false};
+/* Online host in a background tab: browsers pause requestAnimationFrame there, which froze the game for every player.
+   While this tab is hidden and hosting an online game, frames are also driven by a worker timer (~30/s), whichever fires first. */
+(function(){const nr=window.requestAnimationFrame&&window.requestAnimationFrame.bind(window),nc=window.cancelAnimationFrame&&window.cancelAnimationFrame.bind(window);if(!nr||!window.Worker||!window.Blob)return;
+  const pend=new Map();let seq=0,w=null,on=false;const need=()=>document.hidden&&N.online&&N.isHost&&N.started;
+  const tick=()=>{if(!need()){if(w&&on){w.postMessage(0);on=false}return}const now=performance.now(),cbs=[...pend.values()];pend.clear();cbs.forEach(o=>{nc(o.r);try{o.cb(now)}catch(e){setTimeout(()=>{throw e})}})};
+  const run=()=>{if(on||!need())return;if(!w){try{w=new Worker(URL.createObjectURL(new Blob(['let t=0;onmessage=e=>{clearInterval(t);t=e.data?setInterval(()=>postMessage(0),33):0}'],{type:'text/javascript'})));w.onmessage=tick}catch(e){w=null;return}}w.postMessage(1);on=true};
+  window.requestAnimationFrame=function(cb){const id=++seq,o={cb};o.r=nr(t=>{pend.delete(id);cb(t)});pend.set(id,o);if(document.hidden)run();return id};
+  window.cancelAnimationFrame=function(id){const o=pend.get(id);if(o){nc(o.r);pend.delete(id)}else nc(id)};
+  document.addEventListener('visibilitychange',()=>{if(document.hidden&&pend.size)run()});N._bg=()=>{if(document.hidden&&pend.size)run()};
+})();
 let lastX={},cfg,lobby=null,rm=null,myPeer=null,joinT=0,lastIn={},inSeq=0,stSeq=0,lastSt=-1,hostPeer=null,ph='menu',lastNet=0,netT=null,code='',unsub=[];
 const css=`.nx *,.nx{box-sizing:border-box}.nx input{max-width:100%;letter-spacing:normal}.nx button{text-transform:none;letter-spacing:normal}
 .nx{position:fixed;inset:0;z-index:50;display:grid;place-items:center;background:rgba(8,8,14,.72);backdrop-filter:blur(6px);padding:16px;font:16px/1.5 Inter,system-ui,sans-serif;color:#15161b}
@@ -137,7 +147,7 @@ function roomView(force){
   $('nx-copy').onclick=()=>{try{navigator.clipboard.writeText(location.href.split('#')[0]+'#r-'+code).then(()=>msg('Invite link copied.'),()=>msg('Code: '+code.toUpperCase()))}catch(e){msg('Code: '+code.toUpperCase())}};
   $('nx-back').onclick=()=>{leave();menu()};
 }
-function startGame(){if(N.started)return;N.started=true;siteRoom(null);N.mySlot=N.pl.findIndex(s=>s.p===myPeer);const g=cfg.start({players:N.pl.map(p=>({n:p.n,p:p.p})),solo:false});if(g.__pl){N.pl=g.__pl.map((x,i)=>Object.assign({},N.pl[i]||{},x));delete g.__pl}$('nx').hidden=true;hud();N.publish(g,true)}
+function startGame(){if(N.started)return;N.started=true;setTimeout(()=>N._bg&&N._bg(),0);siteRoom(null);N.mySlot=N.pl.findIndex(s=>s.p===myPeer);const g=cfg.start({players:N.pl.map(p=>({n:p.n,p:p.p})),solo:false});if(g.__pl){N.pl=g.__pl.map((x,i)=>Object.assign({},N.pl[i]||{},x));delete g.__pl}$('nx').hidden=true;hud();N.publish(g,true)}
 N.publish=function(g,now){
   N.state=g;cfg.onState&&cfg.onState(g);
   if(!N.online||!N.isHost||!rm)return;
@@ -253,7 +263,9 @@ N.site=function(status,opts){opts=opts||{};
       ps.forEach(p=>{const v=p.presence&&p.presence.inv;if(!me||!v||v.to!==me.peer||seenInv[v.k])return;seenInv[v.k]=1;if(Date.now()-v.k<120000)inviteCard(p.presence.n,v,base)});
       siteSubs.forEach(f=>{try{f(ps.filter(p=>p.presence&&p.presence.j))}catch(e){}})});
     return r}).catch(()=>null);
+  siteP.then(r=>{if(r)return;siteP=null;siteTry=(siteTry||0)+1;if(siteTry<6)setTimeout(()=>{if(!siteP)N.site(status,opts)},3000*siteTry)});
   return siteP};
+let siteTry=0;
 const FOLDER=(location.pathname.replace(/\/index\.html$/,'').replace(/\/$/,'').split('/').pop()||'');let lastRoomKey='';
 let curRoom=null;
 function siteRoom(v){const k=JSON.stringify(v);if(k===lastRoomKey)return;lastRoomKey=k;curRoom=v;if(siteRm)siteRm.presence({rm:v});else if(siteP)siteP.then(r=>{if(r&&lastRoomKey===k)r.presence({rm:v})})}

@@ -506,7 +506,7 @@ function renderPeople(){const ps=people.slice().sort((a,b)=>(b.isMe-a.isMe)||Str
 function roomOf(p){const r=p.presence.rm;if(!r||typeof r!=='object'||!/^[a-z]{4}$/.test(r.c))return null;const g=G.find(x=>x.f===r.g);if(!g||g.raw||+r.n>=+r.m)return null;return{g:g.f,game:g.n,c:r.c,n:+r.n|0,m:+r.m|0}}
 $('people').addEventListener('click',e=>{const b=e.target.closest('.join');if(!b)return;if(!signedIn()){FB&&!user&&!LS('nx-guest')?openAuth():openLogin(false);return}const g=G.find(x=>x.f===b.dataset.g);if(!g)return;played(g);location.href=g.f+'/index.html#r-'+b.dataset.c+'&go'});
 NET.onSite(ps=>{people=ps;renderPeople()});
-NET.site('Home',{base:''}).then(r=>{if(!r)$('onSub').textContent='The online list works when the site is opened from its web address.'});
+NET.site('Home',{base:''}).then(r=>{if(!r)$('onSub').textContent=location.protocol.startsWith('http')?'Could not connect yet. Trying again…':'The online list works when the site is opened from its web address.'});
 $('onBtn').onclick=()=>$('side').classList.add('on');$('sideX').onclick=()=>$('side').classList.remove('on');
 
 /* join by code: we don't know which game, so ask for it */

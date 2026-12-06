@@ -1,0 +1,9 @@
+Face detection files for Colour Studio. The website loads them from here first (internet copy as backup), and the Claude
+artifact build ships them because an artifact may not fetch from other sites.
+
+- vision_bundle.mjs, wasm/vision_wasm_internal.js, wasm/vision_wasm_internal.wasm:
+  MediaPipe Tasks Vision 1.2.3, https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.2.3 (Apache License 2.0, Google LLC)
+- face_landmarker.task (shipped in the artifact as face_landmarker.js, base64, because artifacts cannot serve .task files): MediaPipe Face Landmarker model, float16 v1,
+  https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task (Apache License 2.0, Google LLC)
+
+When js/colour.js moves to a new MediaPipe version, download the matching files here too, and bump VERSION in sw.js.

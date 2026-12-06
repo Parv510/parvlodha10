@@ -1,5 +1,5 @@
 // Service worker for Colour Studio. Bump VERSION when files without ?v= change.
-const VERSION = "v4";
+const VERSION = "v5";
 const PRE = "colour-pre-" + VERSION;   // precached shell
 const RUN = "colour-run-" + VERSION;   // runtime cache
 
@@ -90,8 +90,8 @@ self.addEventListener("fetch", (e) => {
   if (url.origin === self.location.origin) {
     if (req.mode === "navigate" || url.pathname.endsWith(".html")) {
       e.respondWith(networkFirst(req));
-    } else if (url.searchParams.has("v")) {
-      e.respondWith(cacheFirst(req));
+    } else if (url.searchParams.has("v") || url.pathname.includes("/vendor/")) {
+      e.respondWith(cacheFirst(req));   // vendor/: the face model and its runtime (about 18 MB); bump VERSION when they change
     } else {
       e.respondWith(swr(req, false));
     }

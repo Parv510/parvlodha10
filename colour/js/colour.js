@@ -34,16 +34,28 @@ function mix(a, b, t){ const A=hex2rgb(a), B=hex2rgb(b); return rgb2hex(...A.map
 function shade(hex, dL){ const l = hex2lab(hex); return lab2hex({L:Math.max(0,Math.min(100,l.L+dL)), a:l.a, b:l.b}); }
 
 /* ---------- Face detection (MediaPipe Face Landmarker, loaded on demand) ---------- */
+// The website carries its own copy of these files in vendor/mediapipe (same version), so face finding does not
+// depend on outside sites and works offline once loaded. The internet copy is the backup, and the only source when
+// index.html is opened as a file (browsers do not let a file page load modules from its folder).
 const MP_URL = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.2.3';
 const MODEL_URL = 'https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task';
+const OWN_MP = /^https?:$/.test(location.protocol) ? new URL('vendor/mediapipe', document.baseURI).href : null;
+const MP_SOURCES = [OWN_MP && {lib: OWN_MP, model: `${OWN_MP}/face_landmarker.task`}, {lib: MP_URL, model: MODEL_URL}].filter(Boolean);
+async function modelOption(src){ return {modelAssetPath: src.model}; }
 let landmarkerPromise = null, forceCPU = false;
 function getLandmarker(){
   if (!landmarkerPromise) landmarkerPromise = (async () => {
-    const vision = await import(`${MP_URL}/vision_bundle.mjs`);
-    const files = await vision.FilesetResolver.forVisionTasks(`${MP_URL}/wasm`);
-    const make = delegate => vision.FaceLandmarker.createFromOptions(files, {baseOptions:{modelAssetPath: MODEL_URL, delegate}, runningMode:'IMAGE', numFaces:1});
-    if (forceCPU) return await make('CPU');
-    try { return await make('GPU'); } catch (e) { return await make('CPU'); }
+    let lastErr;
+    for (const src of MP_SOURCES) {
+      try {
+        const vision = await import(`${src.lib}/vision_bundle.mjs`);
+        const files = await vision.FilesetResolver.forVisionTasks(`${src.lib}/wasm`);
+        const make = async delegate => vision.FaceLandmarker.createFromOptions(files, {baseOptions:{...(await modelOption(src)), delegate}, runningMode:'IMAGE', numFaces:1});
+        if (forceCPU) return await make('CPU');
+        try { return await make('GPU'); } catch (e) { return await make('CPU'); }
+      } catch (e) { lastErr = e; console.warn('Face model: could not load from', src.lib, e); }
+    }
+    throw lastErr;
   })().catch(e => { landmarkerPromise = null; throw e; });
   return landmarkerPromise;
 }

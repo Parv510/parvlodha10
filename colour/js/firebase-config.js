@@ -4,7 +4,9 @@
    Set to null to turn online saving off; the site then saves on this computer only. */
 window.FIREBASE_CONFIG = {
   apiKey: "AIzaSyBCcNLrBosNTS06lF3YkVTl_w0APZDfXpk",
-  authDomain: "parv-studying.firebaseapp.com",
+  // On parvlodha.com the Google sign-in step runs on the site itself (the files in /__/auth/ there), so the
+  // sign-in survives browsers that block cross-site storage. Anywhere else it runs on Firebase's own address.
+  authDomain: /^(www\.)?parvlodha\.com$/.test(location.hostname) ? location.hostname : "parv-studying.firebaseapp.com",
   projectId: "parv-studying",
   storageBucket: "parv-studying.firebasestorage.app",
   messagingSenderId: "844333245669",

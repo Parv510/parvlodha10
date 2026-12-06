@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#4B2A7B">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/icons/favicon-32.png">
+<link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Colour Studio">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<title>Version 2.0 Colour Studio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..700;1,6..96,400&family=Hanken+Grotesk:wght@400;500;600;700&family=Baskervville:ital@0;1&family=Libre+Baskerville:ital@0;1&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/shell.css?v=45">
+<link rel="stylesheet" href="css/report.css?v=45">
+</head>
+<body>
+
+<!-- ============ Left menu ============ -->
+<aside class="rail">
+  <div class="rail-brand">
+    <img src="assets/logo.png" alt="" class="logo" id="appLogo">
+    <div><b id="appName">Version 2.0 Colour Studio</b><span id="appTag">Client colour blueprints</span></div>
+  </div>
+  <nav class="rail-nav" aria-label="Main">
+    <button id="navHome" class="on"><i class="ic ic-people"></i>Clients</button>
+    <button id="navNew"><i class="ic ic-plus"></i>New client</button>
+    <button id="navSettings"><i class="ic ic-sliders"></i>Settings</button>
+    <button id="navHelp"><i class="ic ic-help"></i>Help</button>
+    <button id="installBtn" hidden><i class="ic ic-install"></i>Install app</button>
+  </nav>
+  <div class="rail-client" id="railClient" hidden>
+    <span class="rc-label">Open now</span>
+    <b id="rcName"></b><span id="rcSeason"></span>
+    <div class="strip" id="rcStrip"></div>
+    <div class="rc-go"><button data-go="analysis">Analysis</button><button data-go="report">Report</button></div>
+  </div>
+  <div class="rail-cloud" id="railCloud">
+    <span class="cl-dot" id="cloudDot"></span>
+    <div><b id="cloudState">Saved on this computer</b><span id="cloudSub">Sign in to keep clients online too</span></div>
+    <button id="cloudBtn">Sign in</button>
+  </div>
+  <div class="rail-foot">
+    <span id="madeBy">Made by Parv Lodha</span>
+    <a id="featureLink" href="#">Want a feature? Email me</a>
+  </div>
+</aside>
+
+<main class="wrap">
+  <!-- ============ Clients (home) ============ -->
+  <section id="home">
+    <div class="pagehead">
+      <div><h1>Clients</h1><p class="muted" id="homeCount">Every client you analyse hangs here, in their own colours.</p></div>
+      <div class="spacer"></div>
+      <input id="savedSearch" placeholder="Search by name or season" class="search" aria-label="Search clients">
+      <button class="btn primary" id="homeNew">New client</button>
+    </div>
+    <div id="savedList" class="savedList"></div>
+  </section>
+
+  <!-- ============ 1. Client details ============ -->
+  <section id="intake" hidden>
+    <ol class="steps"><li class="on">Details</li><li>Analysis</li><li>Report</li></ol>
+    <div class="intake-grid">
+      <div class="card intake">
+        <h1>New client</h1>
+        <p class="muted">Add the client's name and a face photo. Photos stay in this browser and are never uploaded.</p>
+        <div class="form">
+          <label class="field"><span>Client name <em>*</em></span><input id="fName" placeholder="e.g. Neha Mittal" autocomplete="off"></label>
+
+          <div class="field"><span>Face photo <em>*</em></span>
+            <div class="photoPick">
+              <div class="thumb" id="faceThumb"><span>No photo yet</span></div>
+              <div class="stack">
+                <button class="btn" id="faceUpload">Upload photo</button>
+                <button class="btn" id="faceCamera">Take photo</button>
+                <small class="muted">Front-facing, in daylight, bare face.</small>
+              </div>
+            </div>
+          </div>
+
+          <div class="field"><span>Session photo <small class="muted">(optional, for the welcome pages)</small></span>
+            <div class="photoPick">
+              <div class="thumb" id="sessionThumb"><span>Optional</span></div>
+              <div class="stack">
+                <button class="btn" id="sessionUpload">Upload photo</button>
+                <button class="btn small ghost" id="sessionClear" hidden>Remove</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="actions"><button class="btn primary big" id="startAnalysis">Analyse colours</button><span class="status" id="intakeStatus"></span></div>
+        </div>
+      </div>
+
+      <div class="card about">
+        <h2>About the client</h2>
+        <p class="muted">Optional. These answers personalise the Colour Story page.</p>
+        <div class="form">
+          <label class="field"><span>Work and roles</span><input id="fWork" placeholder="e.g. a social worker, a counsellor and a teacher"></label>
+          <div class="field"><span>Personality</span><div class="chips" id="fWords"></div></div>
+          <div class="field"><span>Style</span><div class="chips" id="fLikes"></div></div>
+          <label class="field"><span>Favourite fabrics or textiles</span><input id="fTextiles" placeholder="e.g. Bagh, Maheshwari, Chanderi"></label>
+          <label class="field"><span>Occasions they dress for</span><input id="fOccasions" placeholder="e.g. teaching, pujas, weddings, travel"></label>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 2. Analysis ============ -->
+  <section id="analysis" hidden>
+    <ol class="steps"><li class="done">Details</li><li class="on">Analysis</li><li data-go="report">Report</li></ol>
+    <div class="clientbar">
+      <div class="cname" id="aName"></div>
+      <span class="savedmark" id="savedMark"></span>
+      <div class="spacer"></div>
+      <button class="btn" id="saveClient">Save client</button>
+      <button class="btn" id="askClaudeA">Ask Claude</button>
+      <button class="btn primary" id="toReport">Create blueprint report</button>
+    </div>
+    <div class="grid">
+      <div>
+        <div class="card">
+          <div class="photo" id="photo"><canvas id="cv"></canvas></div>
+          <p class="hint" id="detectNote"></p>
+          <div id="lighting" class="lighting"></div>
+          <div class="swatches" id="detected"></div>
+          <p class="hint">Not quite right? Drag the dots on the photo, or click a colour to pick it yourself.</p>
+          <div class="actions"><button class="btn small" id="newPhoto">Use another photo</button><button class="btn small" id="newCamera">Retake with camera</button></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="tabs" id="tabs">
+          <button data-tab="season" class="on">Season</button>
+          <button data-tab="compare">Compare photos</button>
+          <button data-tab="outfit">Outfit checker</button>
+          <button data-tab="shop">Shopping colours</button>
+          <button data-tab="notes">Notes &amp; links</button>
+        </div>
+        <div id="tab-season" class="tab"></div>
+        <div id="tab-compare" class="tab" hidden></div>
+        <div id="tab-outfit" class="tab" hidden></div>
+        <div id="tab-shop" class="tab" hidden></div>
+        <div id="tab-notes" class="tab" hidden></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 3. Report ============ -->
+  <section id="report" hidden>
+    <div class="reportbar">
+      <button class="btn" id="backToAnalysis">Analysis</button>
+      <div class="rb-title"><b id="rName"></b><span id="rSeason"></span></div>
+      <div class="spacer"></div>
+      <label class="switch"><input type="checkbox" id="editMode" checked><span></span>Edit</label>
+      <button class="btn" id="slidesBtn">Slides</button>
+      <button class="btn" id="shuffle" title="New outfit colours, pairings and wording">New variation</button>
+      <button class="btn" id="askClaudeR">Ask Claude</button>
+      <button class="btn" id="saveReport">Save</button>
+      <button class="btn" id="canvaBtn">Edit in Canva</button>
+      <button class="btn primary" id="printReport">Download PDF</button>
+    </div>
+    <p class="palnote" id="palNote" hidden></p>
+    <p class="hint center" id="reportHint">Click any text to rewrite it. Click any picture to change it or find one on Pinterest. Each slide has tools in its top corner.</p>
+    <div id="slides" class="slides"></div>
+  </section>
+</main>
+
+<!-- Camera -->
+<div class="modal" id="camModal" hidden>
+  <div class="modal-card cam">
+    <div class="row-between"><h3 id="camTitle">Take a photo</h3><button class="btn small ghost x" id="camClose" aria-label="Close">✕</button></div>
+    <div class="camview"><video id="camVideo" playsinline autoplay muted></video><div class="faceguide"></div></div>
+    <p class="hint">Face a window, look straight at the camera, and keep the hairline in view.</p>
+    <div class="actions center"><button class="btn primary big" id="camSnap">Capture</button><button class="btn" id="camFlip">Switch camera</button></div>
+    <p class="status err" id="camErr"></p>
+  </div>
+</div>
+
+<!-- Settings -->
+<div class="modal" id="setModal" hidden>
+  <div class="modal-card wide">
+    <div class="row-between"><h3>Settings</h3><button class="btn small ghost x" id="setClose" aria-label="Close">✕</button></div>
+    <div class="tabs" id="setTabs"></div>
+    <div id="setBody" class="setbody"></div>
+    <div class="actions"><button class="btn primary" id="setSave">Save settings</button><button class="btn ghost" id="setReset">Reset everything to the original</button></div>
+  </div>
+</div>
+
+<!-- Ask Claude -->
+<div class="modal" id="claudeModal" hidden>
+  <div class="modal-card wide">
+    <div class="row-between"><h3>Ask Claude about <span id="clName"></span></h3><button class="btn small ghost x" data-close aria-label="Close">✕</button></div>
+    <p class="hint">Claude opens in a new tab with this client's season, colours and details written in. The conversation is saved in your Claude account. Photos are not sent.</p>
+    <div class="tasks" id="clTasks"></div>
+    <label class="field"><span>Your question for Claude</span><textarea id="clQuestion" rows="3" placeholder="Pick a quick task above, or type what you need help with"></textarea></label>
+    <div class="actions"><button class="btn primary" id="clOpen">Open in Claude</button><button class="btn" id="clCopy">Copy client brief</button><button class="btn" id="clFile">Download client file</button></div>
+    <div class="whole">
+      <h4>Edit the whole report with Claude</h4>
+      <p class="hint">Sends every piece of text in this report to Claude. Ask for any changes in that chat, then paste Claude’s reply below to put the changes into the report.</p>
+      <div class="actions"><button class="btn" id="clWhole">Send the whole report to Claude</button></div>
+      <label class="field"><span>Claude’s reply</span><textarea id="clBack" rows="4" placeholder="Paste Claude’s reply here. Lines that start with a code such as [welcome.p1] are put into the report."></textarea></label>
+      <div class="actions"><button class="btn primary" id="clApply">Apply Claude’s changes</button><span class="status" id="clApplied"></span></div>
+    </div>
+    <label class="field linkfield"><span>Claude chat link for this client</span>
+      <div class="inline"><input id="clLink" placeholder="Paste the chat's web address here to come back to it later"><button class="btn" id="clSaved">Open saved chat</button></div></label>
+  </div>
+</div>
+
+<!-- Edit in Canva -->
+<div class="modal" id="canvaModal" hidden>
+  <div class="modal-card wide">
+    <div class="row-between"><h3>Edit <span id="cvName"></span>’s report in Canva</h3><button class="btn small ghost x" data-close aria-label="Close">✕</button></div>
+    <ol class="cvsteps">
+      <li><b>Make the presentation file.</b> Every visible slide goes in, with titles and paragraphs as editable text.<label class="chk" style="margin-top:10px"><input type="checkbox" id="cvEditable" checked> Editable text. Untick to get an exact picture of each slide instead (nothing to edit, but it looks exactly like the PDF).</label><div class="actions"><button class="btn primary" id="cvMake">Make the Canva file</button><span class="status" id="cvStatus"></span></div><div class="bar" id="cvBar" hidden><i></i></div></li>
+      <li><b>Open Canva and import it.</b> Drag the downloaded file onto the Canva home page, or choose Create a design, then Import file. Canva saves it in your account as a presentation you can edit.<div class="actions"><button class="btn" id="cvOpenCanva">Open Canva</button></div></li>
+      <li><b>Keep the link.</b> Paste the Canva design’s web address here. Next time, <b>Open saved design</b> takes you straight back to this client’s presentation.<div class="inline"><input id="cvLink" placeholder="https://www.canva.com/design/…"><button class="btn" id="cvSaved">Open saved design</button></div></li>
+    </ol>
+  </div>
+</div>
+
+<!-- Slides list -->
+<div class="modal" id="slidesModal" hidden>
+  <div class="modal-card">
+    <div class="row-between"><h3>Slides in this report</h3><button class="btn small ghost x" data-close aria-label="Close">✕</button></div>
+    <p class="hint">Untick a slide to leave it out of the PDF. Click a name to jump to it.</p>
+    <div id="slidesList" class="slideslist"></div>
+  </div>
+</div>
+
+<!-- Help -->
+<div class="modal" id="helpModal" hidden>
+  <div class="modal-card wide">
+    <div class="row-between"><h3>How to use this site</h3><button class="btn small ghost x" data-close aria-label="Close">✕</button></div>
+    <div id="helpBody" class="helpbody"></div>
+  </div>
+</div>
+
+<!-- Pinterest photo finder -->
+<div class="modal" id="pinModal" hidden>
+  <div class="modal-card wide pinfind">
+    <div class="row-between"><h3>Find a picture on Pinterest</h3><button class="btn small ghost x" data-close aria-label="Close">✕</button></div>
+    <p class="hint">For <b id="pfWhat"></b></p>
+    <h4>Suggested searches</h4>
+    <p class="hint">Made from this client’s season, colours and answers. Click one to search Pinterest in a new tab.</p>
+    <div class="pfchips" id="pfChips"></div>
+    <div class="inline pfrow"><input id="pfOwn" placeholder="Or type your own search"><button class="btn" id="pfSearch" type="button">Search Pinterest</button></div>
+    <h4>Use a pin or a board</h4>
+    <p class="hint">Paste the address of a pin, a public board or a profile. The pictures appear below, with the best colour matches for this client first. Click one to put it in the report.</p>
+    <div class="inline pfrow"><input id="pfLink" placeholder="https://www.pinterest.com/pin/… or a board address"><button class="btn primary" id="pfShow" type="button">Show pictures</button><button class="btn" id="pfBoard" type="button" hidden>Client’s board</button></div>
+    <p class="status" id="pfStatus"></p>
+    <div class="pfhead" id="pfPinsHead" hidden><b id="pfPinsTitle"></b><button class="btn small" id="pfFill" type="button">Fill every picture on this slide</button></div>
+    <div class="pfgrid" id="pfGrid"></div>
+    <p class="hint">You can also right-click any picture on Pinterest, choose “Copy image”, come back and press ⌘V while this window is open.</p>
+    <div class="whole">
+      <h4>Ask Claude for picture ideas</h4>
+      <p class="hint">Sends the list of pictures in this report to Claude, with the client’s colours. Paste Claude’s reply below, and its searches appear first for each picture.</p>
+      <div class="actions"><button class="btn" id="pfAsk" type="button">Ask Claude for picture ideas</button></div>
+      <label class="field"><span>Claude’s reply</span><textarea id="pfBack" rows="3" placeholder="Paste Claude’s reply here. Lines start with a code such as [pr2.0]."></textarea></label>
+      <div class="actions"><button class="btn primary" id="pfApply" type="button">Add Claude’s searches</button><span class="status" id="pfAiStatus"></span></div>
+    </div>
+  </div>
+</div>
+
+<!-- Install the app -->
+<div class="modal" id="installHelp" hidden>
+  <div class="modal-card">
+    <div class="row-between"><h3>Install Colour Studio</h3><button class="btn small ghost x" data-close aria-label="Close">✕</button></div>
+    <p class="hint">Installed, it opens from your home screen or dock in its own window, like any other app. Your clients stay saved the same way.</p>
+    <dl class="installsteps">
+      <dt>iPhone and iPad (Safari)</dt><dd>Tap the Share button <span aria-hidden="true">(the square with an arrow)</span>, then <b>Add to Home Screen</b>, then <b>Add</b>.</dd>
+      <dt>Android (Chrome)</dt><dd>Tap the menu <span aria-hidden="true">(⋮)</span>, then <b>Install app</b> or <b>Add to Home screen</b>.</dd>
+      <dt>Mac or Windows (Chrome or Edge)</dt><dd>Click the install icon at the right end of the address bar, or open the menu and choose <b>Install Colour Studio</b>.</dd>
+      <dt>Mac (Safari)</dt><dd>Choose <b>File</b>, then <b>Add to Dock</b>.</dd>
+    </dl>
+  </div>
+</div>
+
+<!-- Small pop-up menus -->
+<div id="slotMenu" class="menu" hidden>
+  <button data-act="upload">Upload from computer</button>
+  <button data-act="paste">Paste copied picture</button>
+  <button data-act="link">Use a picture link</button>
+  <button data-act="pin">Find on Pinterest</button>
+  <button data-act="restore">Put the original back</button>
+</div>
+<div id="addMenu" class="menu" hidden>
+  <button data-type="board">Inspiration board (6 pictures)</button>
+  <button data-type="pic">Picture and text</button>
+  <button data-type="text">Text only</button>
+</div>
+
+<!-- Pocket palette (printed on its own) -->
+<div id="pocket" class="pocket" hidden></div>
+
+<input type="file" id="fileAny" accept="image/*" hidden>
+<input type="file" id="fileBackup" accept="application/json,.json" hidden>
+<div id="toast" class="toast" hidden></div>
+
+<script src="seasons.js?v=45"></script>
+<script src="content/spring.js?v=45"></script>
+<script src="content/summer.js?v=45"></script>
+<script src="content/autumn.js?v=45"></script>
+<script src="content/winter.js?v=45"></script>
+<script src="js/colour.js?v=45"></script>
+<script src="js/store.js?v=45"></script>
+<script src="js/palettes.js?v=45"></script>
+<script src="js/art.js?v=45"></script>
+<script src="js/deck.js?v=45"></script>
+<script src="js/report.js?v=45"></script>
+<script src="js/help.js?v=45"></script>
+<script src="js/app.js?v=45"></script>
+<script src="js/studio.js?v=45"></script>
+<script src="js/pinfinder.js?v=45"></script>
+<script src="js/paletteui.js?v=45"></script>
+<script src="js/install.js?v=45"></script>
+<script src="js/canva.js?v=45"></script>
+<script src="js/firebase-config.js?v=45"></script>
+<script src="js/cloud.js?v=45"></script>
+</body>
+</html>

@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Glow Answers: highlight text, get the answer. Made by Parv Lodha</title>
+<meta name="description" content="Glow Answers is a free Chrome extension. Highlight any text on a page, click the little logo, and the answer appears right there. Made by Parv Lodha.">
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+<style>
+  :root { --paper: #FFFCF2; --sheet: #FFFFFF; --ink: #1B2430; --pencil: #5C6675; --rule: #E9E1C8; --marker: #FFD84A; --pen: #2F5BEA; --red: #D8483F; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--paper); color: var(--ink); font: 17px/1.65 Charter, "Iowan Old Style", Georgia, serif; }
+  a { color: var(--pen); }
+  :focus-visible { outline: 3px solid var(--pen); outline-offset: 3px; border-radius: 6px; }
+  main { max-width: 760px; margin: 0 auto; padding: 40px 22px 64px; }
+  .brand { display: flex; align-items: center; gap: 12px; font-weight: 700; font-size: 20px; text-decoration: none; color: var(--ink); }
+  .brand img { width: 40px; height: 40px; }
+  h1 { overflow-wrap: break-word; font-size: clamp(32px, 6vw, 50px); line-height: 1.15; margin: 34px 0 16px; letter-spacing: -0.01em; }
+  h1 mark { background: linear-gradient(100deg, transparent 0 2%, var(--marker) 2% 97%, transparent 97%); color: inherit; padding: 0 6px; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+  .lead { font-size: 19px; max-width: 36em; margin: 0 0 26px; }
+  .get { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 20px; margin-bottom: 8px; }
+  .btn { display: inline-flex; align-items: center; gap: 10px; height: 54px; padding: 0 24px; border-radius: 12px; background: var(--ink); color: #fff; font: 600 17px/1 system-ui, sans-serif; text-decoration: none; }
+  .btn:hover { background: #2A3A55; }
+  .btn svg { width: 20px; height: 20px; }
+  .small { font: 14px/1.5 system-ui, sans-serif; color: var(--pencil); margin: 0; }
+  figure { margin: 36px 0 8px; }
+  figure img { display: block; width: 100%; height: auto; border-radius: 12px; border: 1px solid var(--rule); box-shadow: 0 18px 40px -24px rgba(27,36,48,.45); }
+  figcaption { font: 13px/1.5 system-ui, sans-serif; color: var(--pencil); margin-top: 8px; }
+  h2 { font-size: 26px; line-height: 1.25; margin: 52px 0 14px; }
+  .does { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr)); gap: 14px; padding: 0; margin: 0; list-style: none; }
+  .does li { background: var(--sheet); border: 1px solid var(--rule); border-radius: 10px; padding: 16px 18px; font-size: 16px; line-height: 1.55; }
+  .does b { display: block; font-size: 17px; margin-bottom: 4px; }
+  ol.steps { padding: 0; margin: 0; counter-reset: s; list-style: none; }
+  ol.steps li { counter-increment: s; display: grid; grid-template-columns: 44px 1fr; gap: 6px; margin-bottom: 14px; }
+  ol.steps li::before { content: counter(s); font-weight: 700; font-size: 30px; line-height: 1; color: var(--pencil); text-align: right; padding-right: 8px; }
+  code { font: 15px/1.4 ui-monospace, Menlo, monospace; background: #F3EEDC; padding: 1px 6px; border-radius: 5px; }
+  .note { border-left: 3px solid var(--red); padding: 2px 0 2px 14px; margin: 18px 0 0; font-size: 16px; }
+  .maker { display: grid; grid-template-columns: 76px 1fr; gap: 18px; align-items: start; background: var(--sheet); border: 1px solid var(--rule); border-radius: 14px; padding: 22px; }
+  .avatar { width: 76px; height: 76px; border-radius: 50%; background: var(--ink); color: var(--marker); display: grid; place-items: center; font-weight: 700; font-size: 28px; }
+  .maker h3 { margin: 0 0 6px; font-size: 21px; }
+  .maker p { margin: 0 0 10px; font-size: 16px; }
+  footer { margin-top: 56px; padding-top: 18px; border-top: 1px solid var(--rule); font: 14px/1.6 system-ui, sans-serif; color: var(--pencil); display: flex; flex-wrap: wrap; gap: 8px 22px; }
+  @media (max-width: 520px) { .maker { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<main>
+  <a class="brand" href="./"><img src="logo.svg" alt="">Glow Answers</a>
+
+  <h1>Highlight anything on a page. <mark>Get the answer right there.</mark></h1>
+  <p class="lead">Glow Answers is a free add-on for Chrome. Highlight a question, a hard word or a math problem, click the little logo that pops up, and the answer appears next to it. No copying, no new tab.</p>
+
+  <div class="get">
+    <a class="btn" href="glow-answers.zip" download>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11"/><path d="M7 10l5 5 5-5"/><path d="M5 20h14"/></svg>
+      Download Glow Answers
+    </a>
+    <p class="small">Free. Version 1.6.0, for Chrome on a computer.<br>Coming to the Chrome Web Store soon.</p>
+  </div>
+
+  <figure>
+    <img src="screenshot.png" width="1280" height="800" alt="A study page with a question highlighted and the Glow Answers card open below it, explaining why a puddle dries faster on a hot day.">
+    <figcaption>The answer in this picture is a sample.</figcaption>
+  </figure>
+
+  <h2>What it does</h2>
+  <ul class="does">
+    <li><b>Answers what you highlight</b>A question gets an answer, a word gets a meaning, a hard paragraph gets explained in simple words.</li>
+    <li><b>Four ways to answer</b>Switch between Answer, Explain simply, Define and Step by step, then ask a follow-up in the card.</li>
+    <li><b>Screenshot a question</b>Press Alt+Shift+S, drag a box over a picture or a problem, and get the answer.</li>
+    <li><b>Free answers</b>Make a free account and get up to 1,000 answers a day, while the free daily allowance lasts.</li>
+  </ul>
+
+  <h2>How to add it to Chrome</h2>
+  <ol class="steps">
+    <li><span>Click <b>Download Glow Answers</b> above, then open the file. It unzips into a folder called <b>Glow Answers</b>.</span></li>
+    <li><span>In Chrome, go to <code>chrome://extensions</code>.</span></li>
+    <li><span>Turn on <b>Developer mode</b> (the switch in the top right corner).</span></li>
+    <li><span>Click <b>Load unpacked</b> and choose the <b>Glow Answers</b> folder.</span></li>
+    <li><span>Click the puzzle-piece icon in Chrome's toolbar and pin Glow Answers.</span></li>
+    <li><span>Click the Glow Answers icon, then the person icon, and make your free account. Then highlight something on any page.</span></li>
+  </ol>
+  <p class="note">Keep the Glow Answers folder where it is after adding it. If you move or delete it, Chrome turns the extension off.</p>
+
+  <h2>Who made it</h2>
+  <div class="maker">
+    <div class="avatar" aria-hidden="true">PL</div>
+    <div>
+      <h3>Made by Parv Lodha</h3>
+      <p>Parv Lodha is a student who likes building free things for the internet. Glow Answers started as a simple idea: understanding what you read should not mean opening ten tabs.</p>
+      <p>Parv also made <a href="https://parvlodha.com/">Parv Studying</a>, a site full of games to play with friends.</p>
+    </div>
+  </div>
+
+  <footer>
+    <span>Glow Answers is free to use. Made by Parv Lodha.</span>
+    <a href="privacy.html">Privacy policy</a>
+    <a href="https://parvlodha.com/">parvlodha.com</a>
+  </footer>
+</main>
+</body>
+</html>

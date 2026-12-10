@@ -67,7 +67,7 @@ function menu(){
   const m=(location.hash||'').match(/^#r-([a-z]{4})/);if(m)$('nx-code').value=m[1].toUpperCase();
   if($('nx-solo'))$('nx-solo').onclick=()=>{save();solo()};
   $('nx-new').onclick=()=>{save();const a='abcdefghjkmnpqrstuvwxyz';let c='';for(let i=0;i<4;i++)c+=a[Math.random()*a.length|0];go(c)};
-  $('nx-join').onclick=()=>{save();const c=$('nx-code').value.trim().toLowerCase();if(!/^[a-z]{4}$/.test(c)){msg('Type the 4-letter code your friend sees.');return}go(c)};
+  $('nx-join').onclick=()=>{save();const c=$('nx-code').value.trim().toLowerCase();if(!/^[a-z]{4}$/.test(c)){msg('Type the 4-letter code your friend sees.');return}go(c,true)};
   $('nx-code').onkeydown=e=>{if(e.key==='Enter')$('nx-join').click()};
 }
 function save(){const n=name();SS('nx-name',n)}
@@ -89,9 +89,10 @@ function solo(){
   $('nx').hidden=true;N.started=true;hud();
   const g=cfg.start({players:N.pl.slice(),solo:true});N.pl=g.__pl||N.pl;delete g.__pl;N.publish(g);
 }
-async function go(c){
-  msg('Connecting…');
-  try{ rm=await lobby.join(cfg.id+'-'+c); }catch(e){ msg('Could not reach the room. Try again in a moment.'); return; }
+let going=false;
+async function go(c,must){
+  if(going)return;going=true;msg('Connecting…');
+  try{ rm=await (must&&lobby.peer?lobby.join(cfg.id+'-'+c,{mustExist:true}):lobby.join(cfg.id+'-'+c)); }catch(e){ msg(e&&e.code==='no_room'?'No room with the code '+c.toUpperCase()+' yet. Check it with your friend, or create a room.':e&&e.code==='blocked'?'Found the room, but the two devices could not link up. One network is blocking game connections: try the same Wi-Fi, or switch between Wi-Fi and mobile data.':'Could not connect. Check your internet and try again.'); return; }finally{going=false}
   code=c;N.online=true;N.local=false;ph='room';rvKey='';joinT=Date.now();lastIn={};lastSt=-1;stSeq=0;N.started=false;N.state=null;
   try{location.hash='r-'+c}catch(e){}
   rm.presence({n:name(),j:joinT,in:null,st:null,s:null}).catch(()=>{});
@@ -214,23 +215,49 @@ function cmenu(){let m=$('nx-cm');if(m){m.remove();return}m=document.createEleme
   Object.keys(CH).forEach(k=>{const b=document.createElement('button');b.textContent=CH[k][0];b.style.cssText='min-height:40px;border:0;border-radius:10px;background:#ffd60a;color:#111;font:700 14px Inter;padding:0 12px';b.onclick=()=>runCheat(k);m.appendChild(b)});document.body.appendChild(m)}
 
 /* Off claude.ai (e.g. GitHub Pages): rooms over WebRTC with PeerJS. The room creator relays everyone's presence. */
-function peerLobby(){return new Promise(res=>{if(window.Peer)return res(mkLobby());const sc=document.createElement('script');sc.src='https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js';sc.onload=()=>res(mkLobby());sc.onerror=()=>res(null);document.head.appendChild(sc)})}
-function mkLobby(){return{join:name=>new Promise((ok,bad)=>{const hid='parvarcade-'+name;let me=null,hostConn=null,conns=new Map(),pres={},subs=[],snap=[],myId='',isHost=false,dead=false;
+function peerLobby(){return new Promise(res=>{if(window.Peer)return res(mkLobby());
+  const srcs=['https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js','https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js'];
+  const load=i=>{if(i>=srcs.length)return res(null);const sc=document.createElement('script');sc.src=srcs[i];sc.onload=()=>res(window.Peer?mkLobby():null);sc.onerror=()=>load(i+1);document.head.appendChild(sc)};load(0)})}
+/* join(name,{mustExist}) : mustExist only joins a room somebody already opened (rejects with code 'no_room').
+   Every step that can hang has a timeout and is tried again, so a slow or blocked connection never leaves the player on "Connecting…" forever. */
+/* PeerJS's built-in relay (TURN) servers no longer exist, and looking them up only slows connecting down, so list working STUN servers here.
+   window.__peerOpts can replace this (for example to add a relay server). */
+const peerOpts=()=>window.__peerOpts||{config:{iceServers:[{urls:['stun:stun.l.google.com:19302','stun:stun1.l.google.com:19302']},{urls:'stun:stun.cloudflare.com:3478'}]}};
+function mkLobby(){return{peer:true,join:(name,jo)=>new Promise((ok,bad)=>{const hid='parvarcade-'+name,must=!!(jo&&jo.mustExist);
+  let me=null,hostConn=null,conns=new Map(),pres={},subs=[],snap=[],myId='',isHost=false,dead=false,done=false,tries=0,blocked=false;
   const fire=()=>{snap=Object.keys(pres).map(id=>Object.freeze({peer:id,by:null,isMe:id===myId,sameTab:id===myId,kind:'viewer',guest:false,presence:pres[id],updatedAt:Date.now()}));const ch={peers:snap,joined:[],left:[],updated:[]};subs.forEach(f=>setTimeout(()=>f(ch),0))};
   let bt=null;const bcast=()=>{if(bt)return;bt=setTimeout(()=>{bt=null;const m=JSON.stringify({t:'all',p:pres});conns.forEach(c=>{try{c.send(m)}catch(e){}})},33)};
+  const drop=p=>{if(!p)return;p._x=1;try{p.destroy()}catch(e){}};
   const R={name,peers:()=>snap,onPeers(f){subs.push(f);setTimeout(fire,0);return()=>{subs=subs.filter(x=>x!==f)}},emit:()=>Promise.resolve(),on:()=>()=>{},connected:()=>!dead,onConnection(f){setTimeout(()=>f(!dead));return()=>{}},
     presence(patch){const p=Object.assign({},pres[myId]||{});for(const k in patch){if(patch[k]===null)delete p[k];else p[k]=patch[k]}pres[myId]=p;fire();
       if(isHost)bcast();else if(hostConn&&hostConn.open){try{hostConn.send(JSON.stringify({t:'me',p}))}catch(e){}}return Promise.resolve()},
-    leave(){dead=true;try{me&&me.destroy()}catch(e){}return Promise.resolve()}};
-  const asHost=()=>{me=new Peer(hid,window.__peerOpts||{});me.on('open',id=>{const mine=pres[myId];myId=id;isHost=true;pres={};pres[myId]=mine||{};fire();ok(R)});
-    me.on('connection',c=>{c.on('data',d=>{let m;try{m=JSON.parse(d)}catch(e){return}if(m.t==='me'&&m.p&&typeof m.p==='object'){pres[c.peer]=m.p;fire();bcast()}});c.on('open',()=>{conns.set(c.peer,c);bcast()});c.on('close',()=>{conns.delete(c.peer);delete pres[c.peer];fire();bcast()})});
-    me.on('error',e=>{if(e.type==='unavailable-id'){try{me.destroy()}catch(x){}asGuest()}else if(!myId)bad({code:'upstream_error'})})};
-  const asGuest=()=>{me=new Peer(window.__peerOpts||{});me.on('open',id=>{const mine=pres[myId];myId=id;pres={};pres[myId]=mine||{};hostConn=me.connect(hid,{reliable:true});
-      hostConn.on('open',()=>{fire();try{hostConn.send(JSON.stringify({t:'me',p:pres[myId]}))}catch(e){}ok(R)});
-      hostConn.on('data',d=>{let m;try{m=JSON.parse(d)}catch(e){return}if(m.t==='all'&&m.p){const mine=pres[myId];pres=m.p;pres[myId]=mine;fire()}});
-      hostConn.on('close',()=>{pres={[myId]:pres[myId]};fire();if(!dead)setTimeout(()=>{try{me.destroy()}catch(e){}asHost()},800+Math.random()*1500)})});
-    me.on('error',e=>{if(e.type==='peer-unavailable'){try{me.destroy()}catch(x){}asHost()}else if(!myId)bad({code:'upstream_error'})})};
-  asHost();setTimeout(()=>{if(!myId)bad({code:'upstream_error'})},12000)})}}
+    leave(){dead=true;drop(me);return Promise.resolve()}};
+  const fail=c=>{if(done||dead)return;dead=true;drop(me);bad({code:c||'upstream_error'})};
+  const settle=()=>{tries=0;if(!done){done=true;ok(R)}};
+  const take=id=>{const mine=pres[myId];myId=id;pres={};pres[myId]=mine||{}};
+  /* start over (as host, or as guest when the room must already exist) after ms, unless something else already did */
+  const again=ms=>{const p=me;if(dead||!p||p._r)return;p._r=1;if(!done&&++tries>(blocked?2:5))return fail(blocked?'blocked':'');
+    setTimeout(()=>{if(dead||me!==p)return;drop(p);(must&&!done)?asGuest():asHost()},ms+Math.min(tries,8)*400)};
+  /* the link to the matchmaking server can drop (wifi blip, phone sleep): reconnect so new players can still find the room */
+  const keep=p=>{p.on('disconnected',()=>{setTimeout(()=>{if(!dead&&me===p&&!p.destroyed&&p.disconnected){try{p.reconnect()}catch(e){}}},2500)});
+    p.on('close',()=>{if(!dead&&me===p&&!p._x)again(1000)})};
+  const asHost=()=>{const p=me=new Peer(hid,peerOpts());let up=false;keep(p);
+    p.on('open',id=>{if(me!==p||up)return;up=true;take(id);isHost=true;hostConn=null;conns=new Map();fire();settle()});
+    p.on('connection',c=>{c.on('data',d=>{let m;try{m=JSON.parse(d)}catch(e){return}if(m.t==='me'&&m.p&&typeof m.p==='object'){pres[c.peer]=m.p;fire();bcast()}});
+      c.on('open',()=>{conns.set(c.peer,c);bcast()});
+      c.on('close',()=>{if(conns.get(c.peer)===c)conns.delete(c.peer);delete pres[c.peer];fire();bcast()})});
+    p.on('error',e=>{if(me!==p||up)return;if(e&&e.type==='unavailable-id'){drop(p);asGuest()}else again(700)})};
+  const asGuest=()=>{const p=me=new Peer(peerOpts());let c=null,up=false;keep(p);
+    const t=setTimeout(()=>{if(me===p&&!up){if(p.open&&c)blocked=true;again(0)}},10000);
+    p.on('open',id=>{if(me!==p||c)return;take(id);isHost=false;c=hostConn=p.connect(hid,{reliable:true});
+      c.on('open',()=>{if(me!==p)return;up=true;clearTimeout(t);fire();try{c.send(JSON.stringify({t:'me',p:pres[myId]}))}catch(e){}settle()});
+      c.on('data',d=>{let m;try{m=JSON.parse(d)}catch(e){return}if(m.t==='all'&&m.p){const mine=pres[myId];pres=m.p;pres[myId]=mine;fire()}});
+      c.on('close',()=>{if(me!==p)return;clearTimeout(t);pres={[myId]:pres[myId]};fire();again(up?800+Math.random()*1500:300)})});
+    p.on('error',e=>{if(me!==p)return;const ty=e&&e.type;
+      if(ty==='peer-unavailable'){clearTimeout(t);if(must&&!done)return fail('no_room');again(200+Math.random()*600)}
+      else if(!up&&!p.open)again(700)})};
+  addEventListener('pagehide',e=>{if(!e.persisted&&!dead){dead=true;drop(me)}});
+  must?asGuest():asHost();setTimeout(()=>fail(blocked?'blocked':''),25000)})}}
 /* Room service for games with their own online code: resolves to an object with join(name) (claude.ai room or PeerJS). */
 N.getLobby=function(){return (window.claude&&typeof claude.use==='function')?claude.use('room'):(location.protocol.startsWith('http')&&!window.__noPeer?peerLobby():Promise.resolve(null))};
 N.setup=function(c){cfg=c;ui();menu();

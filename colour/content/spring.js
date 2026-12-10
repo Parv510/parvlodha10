@@ -714,8 +714,8 @@ REPORT_CONTENT['Light Spring'] = {
     "note": "A gentle matte brown for the crease."
    },
    {
-    "brand": "Urban Decay",
-    "shade": "Naked (Virgin)",
+    "brand": "MAC",
+    "shade": "Nylon",
     "use": "Festive",
     "note": "A pale gold shimmer for the centre of the lid."
    },
@@ -1468,7 +1468,7 @@ REPORT_CONTENT['Warm Spring'] = {
     "brand": "NARS",
     "shade": "Taj Mahal",
     "use": "Signature",
-    "note": "A warm, glowing coral with a hint of shimmer."
+    "note": "A warm burnt orange with golden shimmer; sweep on lightly."
    },
    {
     "brand": "NARS",
@@ -1497,10 +1497,10 @@ REPORT_CONTENT['Warm Spring'] = {
     "note": "Warm bronze-gold shimmer that flatters golden skin."
    },
    {
-    "brand": "Urban Decay",
-    "shade": "Naked (Sidecar)",
+    "brand": "MAC",
+    "shade": "Goldmine",
     "use": "Festive",
-    "note": "A champagne-gold shimmer for the lid."
+    "note": "A rich gold shimmer for the lid."
    },
    {
     "brand": "MAC",
@@ -1509,10 +1509,10 @@ REPORT_CONTENT['Warm Spring'] = {
     "note": "A soft, warm brown to define the crease."
    },
    {
-    "brand": "Urban Decay",
-    "shade": "Naked (Half Baked)",
+    "brand": "MAC",
+    "shade": "Amber Lights",
     "use": "Evening",
-    "note": "Golden shimmer that glows under evening light."
+    "note": "A copper-gold shimmer that glows under evening light."
    }
   ],
   "lipstick": [
@@ -2257,7 +2257,7 @@ REPORT_CONTENT['Bright Spring'] = {
     "brand": "NARS",
     "shade": "Taj Mahal",
     "use": "Signature",
-    "note": "A vivid, glowing coral that suits clear colouring."
+    "note": "A vivid burnt orange with golden shimmer for clear colouring."
    },
    {
     "brand": "NARS",
@@ -2269,7 +2269,7 @@ REPORT_CONTENT['Bright Spring'] = {
     "brand": "NARS",
     "shade": "Amour",
     "use": "Festive",
-    "note": "A bright, flattering pink for evenings."
+    "note": "A bright, warm coral-pink for evenings."
    },
    {
     "brand": "NARS",
@@ -2298,10 +2298,10 @@ REPORT_CONTENT['Bright Spring'] = {
     "note": "Warm bronze-gold shimmer for weddings."
    },
    {
-    "brand": "Urban Decay",
-    "shade": "Naked (Half Baked)",
+    "brand": "MAC",
+    "shade": "Amber Lights",
     "use": "Evening",
-    "note": "A golden shimmer that catches evening light."
+    "note": "A copper-gold shimmer that glows under evening light."
    }
   ],
   "lipstick": [

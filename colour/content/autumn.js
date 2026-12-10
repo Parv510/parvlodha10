@@ -200,7 +200,7 @@ REPORT_CONTENT['Soft Autumn'] = {
     ],
     eyeshadow: [
       {brand: 'MAC', shade: 'Soft Brown', use: 'Daily', note: 'Matte shade for gently defining the crease.'},
-      {brand: 'MAC', shade: 'Texture', use: 'Daily', note: 'A soft matte for blending a seamless base.'},
+      {brand: 'MAC', shade: 'Texture', use: 'Daily', note: 'Warm light brown with a soft satin sheen for the crease.'},
       {brand: 'MAC', shade: 'Satin Taupe', use: 'Signature', note: 'Smoky taupe with a soft sheen for evenings.'},
       {brand: 'MAC', shade: 'Woodwinked', use: 'Festive', note: 'Golden-bronze shimmer to wear with zari and gold.'}
     ],
@@ -213,7 +213,6 @@ REPORT_CONTENT['Soft Autumn'] = {
       {brand: 'MAC', shade: 'Mehr', use: 'Occasions'},
       {brand: 'MAC', shade: 'Taupe', use: 'Evening'},
       {brand: 'MAC', shade: 'Mocha', use: 'Evening'},
-      {brand: 'Maybelline', shade: 'Touch of Spice', use: 'Festive'},
       {brand: 'MAC', shade: 'Chili', use: 'Your red'}
     ]
   },
@@ -422,12 +421,12 @@ REPORT_CONTENT['Warm Autumn'] = {
   products: {
     blush: [
       {brand: 'MAC', shade: 'Melba', use: 'Daily', note: 'Peachy-orange flush that suits golden skin.'},
-      {brand: 'MAC', shade: 'Warm Soul', use: 'Signature', note: 'Terracotta-brown shade for a sun-kissed look.'},
-      {brand: 'NARS', shade: 'Taj Mahal', use: 'Festive', note: 'A warm, glowing shade for weddings and festive evenings.'},
+      {brand: 'MAC', shade: 'Warm Soul', use: 'Signature', note: 'Peachy beige with a soft golden glow for a sun-kissed look.'},
+      {brand: 'NARS', shade: 'Taj Mahal', use: 'Festive', note: 'Burnt orange with golden shimmer for weddings and festive evenings.'},
       {brand: 'NARS', shade: 'Orgasm', use: 'Occasions', note: 'Peachy glow with golden shimmer for evenings.'}
     ],
     eyeshadow: [
-      {brand: 'MAC', shade: 'Texture', use: 'Daily', note: 'Soft matte shade for a natural crease.'},
+      {brand: 'MAC', shade: 'Texture', use: 'Daily', note: 'Warm light brown satin for a natural crease.'},
       {brand: 'MAC', shade: 'Amber Lights', use: 'Signature', note: 'Amber shimmer for a warm lid.'},
       {brand: 'MAC', shade: 'Copper Sparkle', use: 'Festive', note: 'Coppery sparkle for weddings and festive evenings.'},
       {brand: 'MAC', shade: 'Woodwinked', use: 'Evening', note: 'Golden-bronze shimmer that suits your warmth.'}
@@ -440,7 +439,6 @@ REPORT_CONTENT['Warm Autumn'] = {
       {brand: 'MAC', shade: 'Kinda Sexy', use: 'Occasions'},
       {brand: 'MAC', shade: 'Mehr', use: 'Occasions'},
       {brand: 'MAC', shade: 'Taupe', use: 'Evening'},
-      {brand: 'Maybelline', shade: 'Touch of Spice', use: 'Daily'},
       {brand: 'MAC', shade: 'Lady Danger', use: 'Festive'},
       {brand: 'MAC', shade: 'Chili', use: 'Your red'}
     ]
@@ -650,15 +648,15 @@ REPORT_CONTENT['Deep Autumn'] = {
   products: {
     blush: [
       {brand: 'MAC', shade: 'Raizin', use: 'Daily', note: 'Deep, rich flush that sits well on depth.'},
-      {brand: 'MAC', shade: 'Warm Soul', use: 'Signature', note: 'Terracotta-brown shade for a sculpted look.'},
-      {brand: 'NARS', shade: 'Taj Mahal', use: 'Festive', note: 'A warm, glowing shade for weddings and festive evenings.'},
+      {brand: 'MAC', shade: 'Warm Soul', use: 'Signature', note: 'Peachy beige with a soft golden glow; build it up for depth.'},
+      {brand: 'NARS', shade: 'Taj Mahal', use: 'Festive', note: 'Burnt orange with golden shimmer for weddings and festive evenings.'},
       {brand: 'MAC', shade: 'Gingerly', use: 'Occasions', note: 'Warm, peachy-brown flush for lighter days.'}
     ],
     eyeshadow: [
       {brand: 'MAC', shade: 'Espresso', use: 'Daily', note: 'Deep matte brown for defining lashes and crease.'},
       {brand: 'MAC', shade: 'Saddle', use: 'Daily', note: 'Warm matte brown that blends easily.'},
-      {brand: 'MAC', shade: 'Embark', use: 'Signature', note: 'Deep, smoky shade for evenings.'},
-      {brand: 'Urban Decay', shade: 'Naked Heat palette', use: 'Evening', note: 'Warm bronzes and coppers that suit your depth.'}
+      {brand: 'MAC', shade: 'Embark', use: 'Signature', note: 'Deep red-brown matte for the outer corner in the evening.'},
+      {brand: 'MAC', shade: 'Woodwinked', use: 'Evening', note: 'Warm bronze-gold shimmer for evenings and festive looks.'}
     ],
     lipstick: [
       {brand: 'MAC', shade: 'Mocha', use: 'Daily'},

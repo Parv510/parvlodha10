@@ -273,6 +273,7 @@
 .prods{display:grid;gap:22px;margin:16px 0 22px}
 .prods.four{grid-template-columns:repeat(4,217px);gap:22px;margin:14px 0 38px}
 .prods.four.n5{grid-template-columns:repeat(5,167px)}
+.prods.four.n3{grid-template-columns:repeat(3,217px);gap:22px 80px}
 .prods.five{grid-template-columns:repeat(5,122px);gap:57px 77px;margin:32px 0 56px}
 .prods.lips4{grid-template-columns:repeat(4,150px);gap:44px 88px;margin:40px 0 44px}
 .prod .part{height:226px;display:flex;align-items:flex-end;justify-content:flex-start;margin-bottom:10px}

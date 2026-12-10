@@ -164,24 +164,31 @@ const PROTOTYPES = {
   'Soft Autumn':   [ 0.6, -0.1, -1.4], 'Warm Autumn':  [ 1.4, -0.5, -0.1], 'Deep Autumn':   [ 0.6, -1.4, -0.1],
   'Deep Winter':   [-0.6, -1.4,  0.4], 'Cool Winter':  [-1.4, -0.3,  0.7], 'Bright Winter': [-0.6, -0.3,  1.4],
 };
+/* Three readings from -2 to +2. Tuned on test/season-cases.js (run: node test/season-cases.js) */
 function scoreAxes(c){
   const sk = lch(c.skin), hr = lch(c.hair), ey = lch(c.eyes);
   const skinT = clampN((sk.h - 56)/12 + (c.skin.b - 20)/18);
   const hairT = hr.C < 6 ? (hr.L < 22 ? -0.2 : -1.0) : clampN((hr.C - 12)/7, -1.5, 2);
   const eyeT = ey.C < 5 ? -0.5 : (ey.h > 150 && ey.h < 320 ? -1.4 : (ey.h >= 95 ? 0.3 : 0.6));
-  const temperature = clampN(1.25*(0.55*skinT + 0.25*hairT + 0.2*eyeT));
-  const value = clampN((0.35*c.skin.L + 0.45*c.hair.L + 0.2*c.eyes.L - 56)/12);
-  const eyC = c.eyes.L < 30 ? 25 : ey.C, hrC = c.hair.L < 25 ? 25 : Math.min(hr.C, 30);
-  const chroma = (0.15*sk.C + 0.5*eyC + 0.35*hrC - 25)/7;
-  const contrast = (Math.max(Math.abs(c.skin.L - c.hair.L), Math.abs(c.skin.L - c.eyes.L)) - 38)/16;
-  const clarity = clampN(0.5*chroma + 0.5*contrast);
+  const temperature = clampN(1.55*(0.55*skinT + 0.25*hairT + 0.2*eyeT));
+  // Depth is led by the skin, so dark hair alone does not make every Indian or dark-haired client "Deep"
+  const value = clampN((0.54*c.skin.L + 0.18*c.hair.L + 0.28*c.eyes.L - 48)/10.5);
+  // Contrast: how far the darkest feature sits from the skin, as a share of the skin's lightness
+  const contrast = Math.max(c.skin.L - c.hair.L, c.skin.L - c.eyes.L, 0) / Math.max(c.skin.L, 30);
+  const contrastT = clampN((contrast - 0.77)/0.115);
+  // Colour strength of the features. A photo can't show how clear very dark eyes or hair are, so they count as average
+  const eyC = c.eyes.L < 28 ? 15 : ey.C, hrC = c.hair.L < 22 ? 15 : Math.min(hr.C, 25);
+  const chromaT = clampN((0.6*eyC + 0.25*hrC + 0.15*sk.C - 15)/7);
+  const w = clampN(0.65 - 0.25*value, 0.2, 0.75);   // contrast says more about deep colouring than about light colouring
+  const clarity = clampN(w*contrastT + (1-w)*chromaT);
   return {temperature, value, clarity};
 }
+const AXIS_WEIGHT = [1, 0.8, 0.87];   // temperature, value, clarity: how much a gap on each counts when matching a season
 function classify(axes){
   const v = [axes.temperature, axes.value, axes.clarity];
-  const ranked = Object.entries(PROTOTYPES).map(([name, p]) => ({name, d: Math.hypot(p[0]-v[0], p[1]-v[1], p[2]-v[2])})).sort((a,b)=>a.d-b.d);
-  ranked.forEach(r => r.match = Math.max(1, Math.round(100*(1 - r.d/3.2))));
-  return {season: ranked[0].name, ranked, close: ranked[1].d - ranked[0].d < 0.25};
+  const ranked = Object.entries(PROTOTYPES).map(([name, p]) => ({name, d: Math.hypot(...p.map((x, i) => AXIS_WEIGHT[i]*(x - v[i])))})).sort((a,b)=>a.d-b.d);
+  ranked.forEach(r => r.match = Math.max(1, Math.round(100*(1 - r.d/3))));
+  return {season: ranked[0].name, ranked, close: ranked[1].d - ranked[0].d < 0.22};
 }
 const DEFAULTS = {skin:{L:68,a:14,b:20}, eyes:{L:35,a:8,b:16}, hair:{L:30,a:6,b:10}};
 /* Combine auto-sampled colours with any colour picked by hand */

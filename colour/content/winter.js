@@ -688,12 +688,6 @@ REPORT_CONTENT['Deep Winter'] = {
         "note": "A dusty rose that settles softly into cool skin."
       },
       {
-        "brand": "NARS",
-        "shade": "Amour",
-        "use": "Festive",
-        "note": "A cool rose-pink with a fresh, clear finish."
-      },
-      {
         "brand": "Charlotte Tilbury",
         "shade": "Pillow Talk",
         "use": "Occasions",
@@ -705,25 +699,19 @@ REPORT_CONTENT['Deep Winter'] = {
         "brand": "MAC",
         "shade": "Satin Taupe",
         "use": "Daily",
-        "note": "A cool, frosted taupe for everyday definition."
+        "note": "A neutral frosted taupe for everyday definition."
       },
       {
         "brand": "MAC",
-        "shade": "Espresso",
+        "shade": "Charcoal Brown",
         "use": "Signature",
-        "note": "A deep matte brown to smudge along the lash line."
+        "note": "A deep grey-brown matte to smudge along the lash line."
       },
       {
         "brand": "MAC",
         "shade": "Carbon",
         "use": "Evening",
         "note": "A deep matte black for smoky evening eyes."
-      },
-      {
-        "brand": "Urban Decay",
-        "shade": "Naked Smoky palette",
-        "use": "Occasions",
-        "note": "Smoky greys and taupes for after dark."
       }
     ],
     "lipstick": [
@@ -1464,12 +1452,7 @@ REPORT_CONTENT['Cool Winter'] = {
   ],
   "products": {
     "blush": [
-      {
-        "brand": "NARS",
-        "shade": "Amour",
-        "use": "Signature",
-        "note": "A clear, cool rose-pink that looks fresh on you."
-      },
+      
       {
         "brand": "NARS",
         "shade": "Dolce Vita",
@@ -1494,7 +1477,7 @@ REPORT_CONTENT['Cool Winter'] = {
         "brand": "MAC",
         "shade": "Satin Taupe",
         "use": "Daily",
-        "note": "A cool frosted taupe for everyday eyes."
+        "note": "A neutral frosted taupe for everyday eyes."
       },
       {
         "brand": "MAC",
@@ -1504,15 +1487,9 @@ REPORT_CONTENT['Cool Winter'] = {
       },
       {
         "brand": "MAC",
-        "shade": "Espresso",
+        "shade": "Charcoal Brown",
         "use": "Evening",
-        "note": "A dark matte brown that stays cool and soft."
-      },
-      {
-        "brand": "Urban Decay",
-        "shade": "Naked Smoky palette",
-        "use": "Occasions",
-        "note": "Cool smoky shades for after dark."
+        "note": "A deep grey-brown matte to smudge along the lash line."
       }
     ],
     "lipstick": [
@@ -2253,12 +2230,7 @@ REPORT_CONTENT['Bright Winter'] = {
   ],
   "products": {
     "blush": [
-      {
-        "brand": "NARS",
-        "shade": "Amour",
-        "use": "Signature",
-        "note": "A clear, cool rose-pink that looks fresh on you."
-      },
+      
       {
         "brand": "MAC",
         "shade": "Dollymix",
@@ -2283,7 +2255,7 @@ REPORT_CONTENT['Bright Winter'] = {
         "brand": "MAC",
         "shade": "Satin Taupe",
         "use": "Daily",
-        "note": "A cool frosted taupe for everyday eyes."
+        "note": "A neutral frosted taupe for everyday eyes."
       },
       {
         "brand": "MAC",
@@ -2293,15 +2265,9 @@ REPORT_CONTENT['Bright Winter'] = {
       },
       {
         "brand": "MAC",
-        "shade": "Espresso",
+        "shade": "Charcoal Brown",
         "use": "Evening",
-        "note": "A dark matte brown that stays cool and soft."
-      },
-      {
-        "brand": "Urban Decay",
-        "shade": "Naked Smoky palette",
-        "use": "Occasions",
-        "note": "Cool smoky shades for after dark."
+        "note": "A deep grey-brown matte to smudge along the lash line."
       }
     ],
     "lipstick": [

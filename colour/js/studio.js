@@ -483,7 +483,7 @@ function cleanClient(c){
   return {id: c.id, name: str(c.name, 120).trim(), created: num(c.created) || Date.now(), updated: num(c.updated) || Date.now(), saved: true,
     answers: {work: str(a.work), words: list(a.words), likes: list(a.likes), textiles: str(a.textiles), occasions: str(a.occasions)},
     photos: {face, session: pic(c.photos.session) && /^data:/.test(c.photos.session) ? c.photos.session : null},
-    markers: markers && markers.length >= 3 ? markers : null, manual, season, seasonLocked: !!(season && c.seasonLocked), seed: num(c.seed) || Math.floor(Math.random() * 1e9),
+    markers: markers && markers.length >= 3 ? markers : null, manual, season, seasonLocked: !!(season && c.seasonLocked), scoreVer: num(c.scoreVer) || undefined, seed: num(c.seed) || Math.floor(Math.random() * 1e9),
     edits, images, notes: str(c.notes, 5000), links: {claude: isWeb(links.claude) ? links.claude : '', pinterest: isWeb(links.pinterest) ? links.pinterest : '', canva: window.CANVA && window.CANVA.CANVA_DESIGN.test(links.canva || '') ? links.canva : ''},
     hidden, marks, pinIdeas, palette: window.PALETTES.clean(c.palette) || undefined, order: order && order.length ? order : null, custom,
     thumb: pic(c.thumb) && /^data:/.test(c.thumb) ? c.thumb : null, detected: SEASONS[c.detected] ? c.detected : season, note: str(c.note, 300)};

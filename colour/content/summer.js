@@ -162,16 +162,16 @@ REPORT_CONTENT['Light Summer'] = {
   ],
   products: {
     blush: [
-      {brand: 'NARS', shade: 'Amour', use: 'Daily', note: 'Soft rosy pink for a fresh flush'},
+      {brand: 'MAC', shade: 'Well Dressed', use: 'Daily', note: 'Pale cool pink with a soft sheen for a fresh flush'},
       {brand: 'Charlotte Tilbury', shade: 'Pillow Talk', use: 'Signature', note: 'Cool rose glow, easy to blend'},
       {brand: 'MAC', shade: 'Blushbaby', use: 'Daily', note: 'Light, sheer pink for fair skin'},
       {brand: 'MAC', shade: 'Dainty', use: 'Evening', note: 'Soft neutral pink, builds gently'}
     ],
     eyeshadow: [
       {brand: 'MAC', shade: 'Shroom', use: 'Daily', note: 'Pale neutral lid shade'},
-      {brand: 'MAC', shade: 'Satin Taupe', use: 'Signature', note: 'Cool taupe for a soft smoky eye'},
-      {brand: 'Urban Decay', shade: 'Naked3 palette', use: 'Evening', note: 'Rosy neutrals that suit cool undertones'},
-      {brand: 'MAC', shade: 'Embark', use: 'Evening', note: 'Grey-brown depth for the outer corner'}
+      {brand: 'MAC', shade: 'Satin Taupe', use: 'Signature', note: 'Neutral taupe with a soft frosted sheen'},
+      {brand: 'Charlotte Tilbury', shade: 'Pillow Talk Luxury Palette', use: 'Evening', note: 'Four rosy neutrals for a soft, romantic eye'},
+      {brand: 'MAC', shade: 'Charcoal Brown', use: 'Evening', note: 'Soft grey-brown matte for the outer corner'}
     ],
     lipstick: [
       {brand: 'MAC', shade: 'Brave', use: 'Daily'},
@@ -180,7 +180,6 @@ REPORT_CONTENT['Light Summer'] = {
       {brand: 'MAC', shade: 'Kinda Sexy', use: 'Signature'},
       {brand: 'MAC', shade: 'Faux', use: 'Daily'},
       {brand: 'MAC', shade: 'Whirl', use: 'Evening'},
-      {brand: 'Charlotte Tilbury', shade: 'Walk of No Shame', use: 'Festive'},
       {brand: 'NARS', shade: 'Dolce Vita', use: 'Occasions'},
       {brand: 'MAC', shade: 'Russian Red', use: 'Your red'},
       {brand: 'MAC', shade: 'Ruby Woo', use: 'Occasions'}
@@ -359,16 +358,16 @@ REPORT_CONTENT['Cool Summer'] = {
   ],
   products: {
     blush: [
-      {brand: 'NARS', shade: 'Amour', use: 'Daily', note: 'Cool rosy pink with a natural finish'},
+      {brand: 'MAC', shade: 'Pink Swoon', use: 'Daily', note: 'Clear cool pink, matte, for a natural flush'},
       {brand: 'NARS', shade: 'Dolce Vita', use: 'Signature', note: 'Dusty rose that suits cool skin'},
-      {brand: 'NARS', shade: 'Sin', use: 'Evening', note: 'Deep berry shade, apply lightly'},
+      {brand: 'NARS', shade: 'Sin', use: 'Evening', note: 'Deep plum-berry with gold shimmer; apply lightly'},
       {brand: 'Charlotte Tilbury', shade: 'Pillow Talk', use: 'Daily', note: 'Pink-rose glow, easy to blend'}
     ],
     eyeshadow: [
-      {brand: 'MAC', shade: 'Satin Taupe', use: 'Signature', note: 'Cool taupe for a refined smoky eye'},
+      {brand: 'MAC', shade: 'Satin Taupe', use: 'Signature', note: 'Neutral frosted taupe for a refined smoky eye'},
       {brand: 'MAC', shade: 'Shroom', use: 'Daily', note: 'Pale neutral for the lid or brow bone'},
-      {brand: 'MAC', shade: 'Embark', use: 'Evening', note: 'Grey-brown depth for the outer corner'},
-      {brand: 'Urban Decay', shade: 'Naked3 palette', use: 'Evening', note: 'Rosy-cool neutrals for gentle drama'}
+      {brand: 'MAC', shade: 'Charcoal Brown', use: 'Evening', note: 'Soft grey-brown matte for the outer corner'},
+      {brand: 'Charlotte Tilbury', shade: 'Pillow Talk Luxury Palette', use: 'Evening', note: 'Rosy neutrals for gentle evening drama'}
     ],
     lipstick: [
       {brand: 'MAC', shade: 'Mehr', use: 'Daily'},
@@ -557,15 +556,13 @@ REPORT_CONTENT['Soft Summer'] = {
   products: {
     blush: [
       {brand: 'NARS', shade: 'Dolce Vita', use: 'Signature', note: 'Dusty rose that blends into the skin'},
-      {brand: 'NARS', shade: 'Amour', use: 'Daily', note: 'Soft rose for a natural flush'},
       {brand: 'MAC', shade: 'Dainty', use: 'Daily', note: 'Gentle neutral pink, buildable'},
-      {brand: 'NARS', shade: 'Sin', use: 'Evening', note: 'Muted berry, use with a light hand'}
+      {brand: 'NARS', shade: 'Sin', use: 'Evening', note: 'Deep plum-berry with shimmer; sheer it out with a light hand'}
     ],
     eyeshadow: [
       {brand: 'MAC', shade: 'Satin Taupe', use: 'Signature', note: 'Smoky taupe for a blended eye'},
       {brand: 'MAC', shade: 'Shroom', use: 'Daily', note: 'Soft neutral base for the lid'},
-      {brand: 'MAC', shade: 'Embark', use: 'Evening', note: 'Smoky grey-brown for the outer corner'},
-      {brand: 'Urban Decay', shade: 'Naked Ultimate Basics palette', use: 'Daily', note: 'Soft neutrals for blending'}
+      {brand: 'MAC', shade: 'Charcoal Brown', use: 'Evening', note: 'Smoky grey-brown matte for the outer corner'}
     ],
     lipstick: [
       {brand: 'MAC', shade: 'Faux', use: 'Signature'},

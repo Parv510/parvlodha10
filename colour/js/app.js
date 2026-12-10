@@ -192,11 +192,16 @@ async function openAnalysis(detect){
 }
 const seasonEdits = () => Object.keys(rec.edits || {}).filter(k => !k.startsWith('c_')).length;
 function clearSeasonEdits(){ const keep = {}; Object.keys(rec.edits || {}).forEach(k => { if (k.startsWith('c_')) keep[k] = rec.edits[k]; }); rec.edits = keep; }
+const SCORE_VER = 2;   // bump when CS.scoreAxes / CS.classify change
 function recompute(){
   V.auto = CS.sampleColours(V.photo, rec.markers);
   const r = CS.resolveColours(V.auto, rec.manual); V.colors = r.colors; V.missing = r.missing;
   V.axes = CS.scoreAxes(V.colors); V.result = CS.classify(V.axes);
   const prev = rec.season;
+  // A client analysed before the season scoring changed keeps the season they already have (shown as chosen by you,
+  // with the new suggestion one click away), so reopening an old client never rewrites their report.
+  if (rec.season && rec.scoreVer !== SCORE_VER && rec.season !== V.result.season) rec.seasonLocked = true;
+  rec.scoreVer = SCORE_VER;
   if (!rec.seasonLocked || !rec.season) rec.season = V.result.season;
   if (prev && prev !== rec.season && seasonEdits()) { clearSeasonEdits(); toast(`The season is now ${disp(rec.season)}: the report text was reset to match.`); }   // text written for another season no longer fits
   V.lighting = CS.lightingCheck(V.photo, rec.markers, V.colors);

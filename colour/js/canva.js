@@ -110,7 +110,7 @@ async function inlineImages(slide, notes){
     if (/^data:/.test(src)) continue;
     let data = null;
     if (/assets\/logo\.png$/.test(src)) {
-      if (!logoData) { try { await loadScript('assets/logo.js?v=47'); logoData = window.LOGO_DATA; } catch (e) {} }
+      if (!logoData) { try { await loadScript('assets/logo.js?v=48'); logoData = window.LOGO_DATA; } catch (e) {} }
       data = logoData;
     } else if (/^https:/.test(src)) {
       try { const r = await fetch(src, {mode: 'cors'}); if (!r.ok) throw 0; const b = await r.blob();

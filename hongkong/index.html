@@ -1,0 +1,815 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Seven Nights in Hong Kong</title>
+<meta name="claude:search" content="An animated family travel itinerary for seven nights in Hong Kong over Christmas and New Year, with a day-by-day plan, alternative choices for every day, vegetarian restaurants, hotels, flights, weather and a budget. It opens on a night harbour skyline with live fireworks and the Star Ferry crossing, and each day plays like a film scene. Also a trip planner, holiday itinerary or travel brochure.">
+<meta name="robots" content="noindex, nofollow">
+<meta name="description" content="Our family trip to Hong Kong: Christmas night to 2 January, New Year's Eve over Victoria Harbour. Planned by Parv.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://parvlodha.com/hongkong/">
+<meta property="og:title" content="Seven Nights in Hong Kong">
+<meta property="og:description" content="Our family trip: Christmas night to 2 January, New Year's Eve over Victoria Harbour. Planned by Parv.">
+<meta property="og:image" content="https://parvlodha.com/hongkong/share.jpg">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0B2E28">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400;0,6..96,600;1,6..96,400&family=Courier+Prime:wght@700&family=Figtree:wght@400;600;700&family=Noto+Serif+TC:wght@900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--night:#06201b;--green:#0B2E28;--deep:#041512;--red:#E8233A;--amber:#F4B24A;--jade:#CFE6D8;--paper:#EEF3EC;--panel:#DDE9E0;--ink:#10231F;--line:#B9CDBF;--mute:#4D645C;
+--disp:"Bodoni Moda","Didot",Georgia,serif;--body:"Figtree","Avenir Next",system-ui,sans-serif;--zh:"Noto Serif TC","Songti TC",serif;--mono:"Courier Prime","Courier New",monospace}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:64px}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 var(--body);overflow-x:clip}
+a{color:inherit}
+img,svg,canvas{max-width:100%}
+.scroll{overflow-x:auto}
+.wrap{max-width:1240px;margin:0 auto}
+.band{padding-block:clamp(36px,5vw,72px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+h2{font:400 clamp(34px,4.6vw,52px)/1.05 var(--disp);color:var(--green);margin:0 0 .3em}
+.zh{font-family:var(--zh)}
+button{font:inherit}
+:focus-visible{outline:3px solid var(--amber);outline-offset:3px}
+
+/* ---------- hero ---------- */
+.hero{position:relative;min-height:100svh;background:linear-gradient(180deg,#020d0b 0%,#0B2E28 50%,#0f3c34 66%,#041512 100%);color:var(--jade);overflow:hidden;display:flex;flex-direction:column}
+.hero canvas#fw{position:absolute;inset:0;width:100%;height:100%;z-index:0}
+.hero svg#city{position:absolute;left:0;right:0;bottom:0;width:100%;height:58%;z-index:1}
+.hero .in{position:relative;z-index:2;padding:clamp(28px,6vh,72px) max(5vw,16px) 0;max-width:1240px;margin:0 auto;width:100%}
+.hero h1{font:400 clamp(48px,9.4vw,124px)/1 var(--disp);color:#F4F9F5;margin:0;letter-spacing:-.01em}
+.hero h1 span{display:inline-block;animation:rise 1.1s cubic-bezier(.2,.7,.2,1) both}
+.hero h1 span:nth-child(2){animation-delay:.12s}.hero h1 span:nth-child(4){animation-delay:.24s}.hero h1 span:nth-child(5){animation-delay:.36s}.hero h1 span:nth-child(6){animation-delay:.48s}
+@keyframes rise{from{transform:translateY(.5em);opacity:0}to{transform:none;opacity:1}}
+.hero .sub{max-width:36em;font-size:clamp(16px,1.6vw,19px);margin:1.4em 0 0;color:var(--jade)}
+.neon{position:absolute;right:max(4vw,16px);top:clamp(24px,6vh,64px);writing-mode:vertical-rl;font:900 clamp(44px,7vw,96px)/1 var(--zh);color:var(--red);text-shadow:0 0 18px rgba(232,35,58,.65),0 0 4px rgba(255,160,160,.9);z-index:2;animation:flick 6s infinite}
+@keyframes flick{0%,18%,22%,60%,100%{opacity:1}19%,21%{opacity:.35}61%{opacity:.6}}
+.count{display:inline-flex;flex-wrap:wrap;gap:.2em 1em;align-items:baseline;margin-top:1.4em;padding:.55em 1.1em;border:1px solid rgba(244,178,74,.55);border-radius:999px;background:rgba(4,21,18,.55);font-size:15px;color:var(--jade)}
+.count b{font:700 20px var(--mono);color:var(--amber);font-variant-numeric:tabular-nums}
+.ctas{display:flex;flex-wrap:wrap;gap:12px;margin-top:1.4em}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 1.4em;border-radius:999px;font-weight:700;font-size:16px;text-decoration:none;border:0;cursor:pointer}
+.btn.red{background:var(--red);color:#fff;box-shadow:0 6px 24px rgba(232,35,58,.45)}
+.btn.ghost{background:transparent;color:var(--amber);border:2px solid var(--amber)}
+.btn.dark{background:var(--green);color:#fff}
+.hero .credit{position:relative;z-index:2;margin-top:auto;padding:0 max(5vw,16px) 84px;font-size:13px;color:#9fc4b6;max-width:1240px;width:100%;margin-inline:auto}
+.ferry{animation:sail 46s linear infinite}
+.junk{animation:sail2 70s linear infinite}
+@keyframes sail{from{transform:translateX(-340px)}to{transform:translateX(1700px)}}
+@keyframes sail2{from{transform:translateX(1700px)}to{transform:translateX(-300px)}}
+.tw1{animation:tw 3.4s ease-in-out infinite}.tw2{animation:tw 5.1s ease-in-out infinite 1s}.tw3{animation:tw 7.3s ease-in-out infinite 2s}
+@keyframes tw{0%,100%{opacity:1}50%{opacity:.25}}
+.shim{animation:shim 5s ease-in-out infinite alternate}
+@keyframes shim{from{transform:translateX(-14px)}to{transform:translateX(14px)}}
+
+/* ---------- nav ---------- */
+nav.scroll{display:flex;gap:4px;padding:8px max(5vw,16px);background:var(--deep);white-space:nowrap;position:relative;z-index:5}
+nav.scroll a{flex:none;color:var(--jade);text-decoration:none;font-size:14px;font-weight:600;padding:8px 12px;border-radius:999px}
+nav.scroll a:hover{background:rgba(207,230,216,.12)}
+nav.scroll a[href^="#day"]{color:var(--amber)}
+@media(min-width:900px){nav.scroll{position:sticky;top:0}}
+
+/* ---------- reused document content ---------- */
+.paper{background:var(--paper)}
+.lede{font-size:clamp(16px,1.5vw,18px);color:var(--mute);max-width:52em;margin:0 0 1.2em}
+.small{font-size:13.5px;color:var(--mute)}
+.star{color:#B7791F;font-weight:700;white-space:nowrap}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:clamp(16px,3vw,36px);margin-top:1.2em}
+.note{border-left:4px solid var(--red);padding:.3em 0 .3em 1em;margin-top:1em}
+.note h3,.box h3{font-size:17px;font-weight:700;margin:0 0 .3em;color:var(--green)}
+.box{background:var(--panel);padding:1.1em 1.3em;border-radius:10px}
+ul{padding-left:1.2em;margin:.3em 0}li{margin-bottom:.35em}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th{font-weight:700;text-align:left;font-size:13.5px;color:var(--mute);border-bottom:2px solid var(--green);padding:8px 10px 6px 0;vertical-align:bottom}
+td{padding:9px 10px 9px 0;border-bottom:1px solid var(--line);vertical-align:top}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+tr.grp td{font:400 20px var(--disp);color:var(--red);border-bottom:0;padding-top:18px}
+.card2{background:#fff;border:1px solid var(--line);padding:14px 18px;font-size:20px;line-height:1.7;border-radius:8px}
+.tbar{display:block;position:relative;height:10px;background:var(--panel);border-radius:6px;min-width:120px;margin-top:6px;overflow:hidden}
+.tbar i{position:absolute;top:0;bottom:0;border-radius:6px;background:linear-gradient(90deg,#5aa6c8,var(--amber),var(--red));transform-origin:left;animation:grow 1.4s cubic-bezier(.2,.7,.2,1) both}
+@keyframes grow{from{transform:scaleX(0)}}
+.addday,.btn.big{display:none}
+@media(max-width:700px){table{font-size:14px}.stack tr:first-child{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7.5em;white-space:normal;color:var(--mute);font-size:13px}.stack td:empty{display:none}.stack tr.grp td,.stack td[colspan]{padding-inline-start:0}.stack tr.grp td::before,.stack td[colspan]::before{content:none}.stack td.n{text-align:start}}
+
+/* ---------- story film strip ---------- */
+.strip{display:flex;gap:0;overflow-x:auto;scroll-snap-type:x mandatory;background:#030f0d;padding:22px 0;margin:1.2em calc(-1*max(5vw,16px)) 0;position:relative}
+.strip::before,.strip::after{content:"";position:sticky;left:0;flex:none;width:max(5vw,16px)}
+.frame{flex:none;scroll-snap-align:start;width:clamp(210px,24vw,260px);margin-right:10px;background:var(--green);color:var(--jade);text-decoration:none;padding:16px 16px 18px;border-radius:6px;position:relative;display:flex;flex-direction:column;gap:4px;transition:transform .25s}
+.frame:hover{transform:translateY(-4px)}
+.frame::before,.frame::after{content:"";position:absolute;left:8px;right:8px;height:6px;background:repeating-linear-gradient(90deg,#030f0d 0 10px,transparent 10px 20px)}
+.frame::before{top:-14px}.frame::after{bottom:-14px}
+.frame .zh{font-size:28px;color:var(--red);line-height:1.1}
+.fd{font-size:13px;color:#9fc4b6}.ft{font:400 22px/1.1 var(--disp);color:#F4F9F5}.fp{font-size:14.5px;line-height:1.45}
+
+/* ---------- day ---------- */
+.day{background:var(--paper)}
+.dhead{position:relative;overflow:hidden;background:linear-gradient(160deg,#030f0d,#0B2E28 55%,#0f4037);color:var(--jade);display:grid;grid-template-columns:auto minmax(0,1fr);gap:clamp(16px,4vw,56px);align-items:end;padding:clamp(40px,7vw,96px) max(5vw,16px) clamp(32px,5vw,64px)}
+.dhead .fw{position:absolute;inset:0;width:100%;height:100%;z-index:0}
+.dhead>*:not(canvas){position:relative;z-index:1}
+.dnum{font-size:clamp(64px,12vw,170px);line-height:.95;color:var(--red);text-shadow:0 0 28px rgba(232,35,58,.55);writing-mode:vertical-rl;animation:flick 9s infinite}
+.ddate{margin:0;color:var(--amber);font-weight:700;font-size:15px}
+.dhead h2{color:#F4F9F5;font-size:clamp(40px,6.5vw,84px);margin:.12em 0 .2em}
+.dlog{font:italic 400 clamp(18px,2vw,23px)/1.4 var(--disp);max-width:34em;margin:0}
+.meta{list-style:none;padding:0;margin:1.1em 0 0;display:flex;flex-wrap:wrap;gap:8px}
+.meta li{margin:0;background:rgba(207,230,216,.1);border:1px solid rgba(207,230,216,.22);border-radius:999px;padding:6px 14px;font-size:14px}
+.meta b{color:var(--amber)}
+.dhead .add{margin-top:1.2em;background:transparent;color:var(--amber);border:2px solid var(--amber);border-radius:999px;min-height:44px;padding:0 1.2em;font-weight:700;cursor:pointer}
+.dhead .add:hover{background:var(--amber);color:var(--deep)}
+.nye-count{margin-top:1em;font:700 clamp(22px,3vw,34px) var(--mono);color:#fff;font-variant-numeric:tabular-nums}
+.nye-count small{display:block;font:600 14px var(--body);color:var(--amber)}
+.dbody{max-width:1240px;margin:0 auto;padding:clamp(28px,4vw,56px) max(5vw,16px) clamp(40px,5vw,72px)}
+.scenes{list-style:none;margin:0;padding:0 0 0 28px;position:relative}
+.scenes::before{content:"";position:absolute;left:7px;top:8px;bottom:8px;width:2px;background:linear-gradient(var(--red),var(--amber),var(--green));transform-origin:top}
+.scenes li{display:grid;grid-template-columns:72px minmax(0,1fr);gap:4px 16px;padding:0 0 22px;position:relative}
+.scenes li::before{content:"";position:absolute;left:-26px;top:6px;width:12px;height:12px;border-radius:50%;background:var(--paper);border:3px solid var(--red)}
+.scenes time{font:700 18px var(--mono);color:var(--red)}
+.scenes h4{margin:0;font:700 15px/1.35 var(--mono);letter-spacing:.02em;color:var(--green)}
+.scenes h4::after{content:"_";color:var(--red);animation:caret 1s steps(1) infinite}
+@keyframes caret{50%{opacity:0}}
+.scenes p{margin:.25em 0 0;font-size:17px;max-width:44em}
+.trio{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:18px;margin-top:10px;border-top:2px solid var(--green);padding-top:18px}
+.trio h4{font:400 21px var(--disp);color:var(--red);margin:0 0 .25em}.trio p{margin:0;font-size:15.5px}
+.alt{margin-top:clamp(28px,4vw,48px);background:#fff;border-radius:14px;padding:clamp(18px,3vw,32px);box-shadow:0 1px 0 var(--line)}
+.alt h3{font:400 clamp(26px,3vw,34px)/1.1 var(--disp);color:var(--green);margin:0}
+.altl{color:var(--mute);margin:.4em 0 1em;font-size:15px}
+.ocols{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}
+.ocol h4{font:400 20px var(--disp);color:var(--red);margin:0 0 .4em}
+.orow{display:flex;flex-direction:column;gap:10px}
+.oc{border:1px solid var(--line);border-radius:10px;padding:12px 14px;background:var(--paper);transition:transform .2s,box-shadow .2s}
+.oc:hover{transform:translateY(-3px);box-shadow:0 8px 18px rgba(11,46,40,.12)}
+.oc.pick{border-color:var(--red);background:#fff4f4}
+.oc h5{margin:0;font-size:16px;color:var(--green)}
+.badge{display:inline-block;margin-top:4px;font-size:12px;font-weight:700;color:#fff;background:var(--red);border-radius:6px;padding:1px 8px}
+.oc .rt{font-size:13.5px;margin-top:2px}.oc p{margin:.35em 0 0;font-size:14.5px;line-height:1.45}
+@media(max-width:980px){.ocols{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:640px){
+ .dhead{grid-template-columns:minmax(0,1fr)}.dnum{writing-mode:horizontal-tb}
+ .scenes li{grid-template-columns:minmax(0,1fr)}
+ .ocols{display:block}.ocol{margin-bottom:18px}
+ .orow{flex-direction:row;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px}
+ .oc{flex:none;width:80%;scroll-snap-align:start}
+ .neon{display:none}
+}
+@supports (animation-timeline:view()){
+ .scenes li{animation:slide linear both;animation-timeline:view();animation-range:entry 0% entry 70%}
+ .scenes::before{animation:fill linear both;animation-timeline:view();animation-range:entry 10% cover 60%}
+ .frame,.oc{animation:pop linear both;animation-timeline:view();animation-range:entry 0% entry 80%}
+ .dnum{animation:zoom linear both,flick 9s infinite;animation-timeline:view(),auto;animation-range:entry 0% cover 40%,normal}
+ @keyframes slide{from{transform:translateX(-36px)}}
+ @keyframes fill{from{transform:scaleY(.05)}}
+ @keyframes pop{from{transform:translateY(26px) scale(.96)}}
+ @keyframes zoom{from{transform:scale(.7) rotate(-4deg)}}
+}
+
+/* ---------- footer + add button + dialog ---------- */
+.finale{background:var(--deep);color:var(--jade);text-align:center}
+.finale h2{color:#F4F9F5}
+.finale p{max-width:38em;margin:.4em auto 1.2em}
+.addr{font:700 18px var(--mono);color:var(--amber);overflow-wrap:anywhere}
+.fab{position:fixed;right:max(16px,env(safe-area-inset-right,0px));bottom:max(16px,env(safe-area-inset-bottom,0px));z-index:20;min-height:52px;padding:0 20px;border-radius:999px;border:0;background:var(--red);color:#fff;font-weight:700;font-size:16px;cursor:pointer;box-shadow:0 8px 26px rgba(232,35,58,.5)}
+.fab::after{content:"";position:absolute;inset:-6px;border-radius:999px;border:2px solid var(--red);animation:ring 2.4s ease-out infinite;pointer-events:none}
+@keyframes ring{from{transform:scale(.9);opacity:.9}to{transform:scale(1.25);opacity:0}}
+.sheet{position:fixed;inset:0;z-index:30;background:rgba(2,13,11,.72);display:none;align-items:center;justify-content:center;padding:16px}
+.sheet.open{display:flex}
+.sheet form{background:var(--paper);color:var(--ink);border-radius:16px;max-width:520px;width:100%;padding:24px;max-height:92svh;overflow:auto;animation:up .35s cubic-bezier(.2,.7,.2,1)}
+@keyframes up{from{transform:translateY(30px);opacity:0}}
+.sheet h3{font:400 30px/1.1 var(--disp);color:var(--green);margin:0 0 .3em}
+.sheet label{display:block;font-weight:700;font-size:14px;margin:14px 0 6px}
+.sheet input,.sheet select,.sheet textarea{width:100%;font:16px var(--body);padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink)}
+.sheet textarea{min-height:120px;resize:vertical}
+.sheet .row{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.sheet .x{float:right;background:none;border:0;font-size:28px;line-height:1;cursor:pointer;color:var(--mute);min-width:44px;min-height:44px}
+.hint{font-size:14px;color:var(--mute);margin:.8em 0 0}
+.ok{color:var(--green);font-weight:700}
+
+.endcard{position:relative;overflow:hidden;background:radial-gradient(ellipse at 50% 55%,#12463d 0%,#0B2E28 45%,#041210 100%);color:var(--jade);text-align:center;min-height:92svh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:64px max(5vw,16px) 110px}
+.endcard canvas{position:absolute;inset:0;width:100%;height:100%;z-index:0}
+.endcard>*:not(canvas){position:relative;z-index:1}
+.endcard .pre{margin:0;font-size:clamp(15px,1.6vw,19px);color:#bcd9cc;max-width:34em}
+.endcard .by{margin:.9em 0 0;font:italic 400 clamp(22px,3vw,36px) var(--disp);color:var(--amber)}
+.endcard .name{margin:0;font:400 clamp(130px,28vw,360px)/.9 var(--disp);color:#F7FBF8;letter-spacing:-.01em;text-shadow:0 0 60px rgba(244,178,74,.25);animation:credit 1.6s cubic-bezier(.2,.7,.2,1) both;animation-timeline:view();animation-range:entry 10% cover 45%}
+@keyframes credit{from{transform:scale(.6) translateY(30px)}}
+.endcard .rule{width:min(70vw,520px);height:4px;margin:14px auto 0;background:linear-gradient(90deg,transparent,var(--red),var(--amber),var(--red),transparent)}
+.endcard .zh{margin:.8em 0 0;font-size:clamp(22px,3vw,32px);color:var(--red);letter-spacing:.3em}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head><body>
+
+<header class="hero" id="top">
+  <canvas id="fw" aria-hidden="true"></canvas>
+  <svg id="city" viewBox="0 0 1600 600" preserveAspectRatio="xMidYMax slice" aria-hidden="true"></svg>
+  <div class="neon" aria-hidden="true">香港七夜</div>
+  <div class="in">
+    <h1><span>Seven</span> <span>Nights</span><br><span>in</span> <span>Hong</span> <span>Kong</span></h1>
+    <p class="sub">Delhi to Hong Kong on Christmas night, home on Saturday 2 January 2027. A cast of ten: two grandparents, four parents and four children aged 14, 11, 11 and 6. Every meal pure vegetarian. Third cut: New Year&#8217;s Eve over Victoria Harbour, and a choice for every meal and every day.</p>
+    <div class="count" id="count"><span id="countl">Take-off from Delhi in</span> <b id="countv">…</b></div>
+    <div class="ctas"><a class="btn red" href="#story">Roll the film</a><button class="btn ghost" type="button" data-open>Want to add something?</button></div>
+  </div>
+  <p class="credit">Flight fares, hotel rates and review scores were checked live on 12 December 2026, and the weather is the Observatory&#8217;s normal for these dates. Prices move daily, so treat them as that day&#8217;s snapshot.</p>
+</header>
+
+<nav class="scroll" aria-label="Sections"><a href="#story">The story</a><a href="#getting-there-the-flights">Flights</a><a href="#the-weather-report">Weather</a><a href="#base-camp-three-big-rooms">Hotels</a><a href="#where-the-money-is-saved">Savings</a><a href="#your-american-express-card-a">Amex</a><a href="#day1">Day 1</a><a href="#day2">Day 2</a><a href="#day3">Day 3</a><a href="#day4">Day 4</a><a href="#day5">Day 5</a><a href="#day6">Day 6</a><a href="#day7">Day 7</a><a href="#day8">Day 8</a><a href="#the-vegetarian-table-what-to">Veg table</a><a href="#italian-lebanese-and-mexican">World food</a><a href="#the-shopping-reel">Shopping</a><a href="#what-the-critics-say-the-fun">Reviews</a><a href="#the-budget-and-what-to-do-ne">Budget</a><a href="#add">Add something</a></nav>
+
+<section class="band paper" id="story"><div class="wrap">
+  <h2>The story in one page</h2>
+  <p class="lede">Seven nights in Hong Kong over New Year, for four children who want rides, sneakers and gadgets, and two grandparents who want a seat with a view. Each day is one full-day outing, followed by a page of alternate takes: three or four choices for the main event, the shops, lunch and dinner.</p>
+  <div class="strip" aria-label="The eight days"><a class="frame" href="#day1"><span class="zh">第一日</span><span class="fd">Sat 26 Dec</span><span class="ft">The Harbour</span><span class="fp">Land at dawn, rest, Harbour City&#8217;s Christmas display, then the Star Ferry at dusk.</span></a><a class="frame" href="#day2"><span class="zh">第二日</span><span class="fd">Sun 27 Dec</span><span class="ft">Neon and Sneakers</span><span class="fp">Gadget arcades, Sneakers Street, LEGO and Pop Mart. Mexican for dinner.</span></a><a class="frame" href="#day3"><span class="zh">第三日</span><span class="fd">Mon 28 Dec</span><span class="ft">Ocean&#8217;s Ten</span><span class="fp">Ocean Park all day: pandas below, roller coasters above. Italian for dinner.</span></a><a class="frame" href="#day4"><span class="zh">第四日</span><span class="fd">Tue 29 Dec</span><span class="ft">The Giant and the Outlets</span><span class="fp">Cable car to the Big Buddha, then sneaker outlets. Lebanese for dinner.</span></a><a class="frame" href="#day5"><span class="zh">第五日</span><span class="fd">Wed 30 Dec</span><span class="ft">A Disney Christmas</span><span class="fp">Disneyland, still dressed for Christmas until 3 January.</span></a><a class="frame" href="#day6"><span class="zh">第六日</span><span class="fd">Thu 31 Dec</span><span class="ft">Countdown</span><span class="fp">The Peak in the morning, a long rest, and fireworks over the harbour at midnight.</span></a><a class="frame" href="#day7"><span class="zh">第七日</span><span class="fd">Fri 1 Jan</span><span class="ft">New Year</span><span class="fp">A slow start, the tram, the harbourfront carnival and a farewell thali.</span></a><a class="frame" href="#day8"><span class="zh">第八日</span><span class="fd">Sat 2 Jan</span><span class="ft">Fade Out</span><span class="fp">Dawn drive to the airport. Home in Delhi by lunch.</span></a></div>
+  
+  
+  
+  <div class="cols">
+    <div>
+      <div class="note"><h3>What changed in this cut</h3>
+      <ul>
+        <li><b>New dates.</b> Air India out on Christmas night, landing Saturday 26 December at 6:15 am; home on Saturday 2 January. Seven nights instead of six.</li>
+        <li><b>New Year&#8217;s Eve on the harbour.</b> Your hotel, the Marco Polo, sits on the waterfront and sells its own viewing pass, so the grandparents and the 6-year-old never have to stand in the crowd.</li>
+        <li><b>Holiday week costs more.</b> Flights are up about ₹2 lakh for ten and the hotel about a third. The savings page shows what that buys back.</li>
+        <li><b>Rides, shopping and food stay.</b> Ocean Park, Disneyland, the carnival, a sneaker and gadget day, outlets, and Italian, Lebanese and Mexican nights between the Indian ones.</li>
+        <li><b>Mild weather:</b> about 15 to 19.5°C is normal for these dates. Hong Kong had its first-ever December rainstorm warning on 9 December, so pack a rain jacket.</li>
+      </ul></div>
+    </div>
+    <div>
+      <div class="box"><h3>The numbers, for all ten</h3>
+      <div class="scroll"><table>
+        <tr><td>Flights, Air India nonstop</td><td class="n">about ₹7.71 lakh</td></tr>
+        <tr><td>Hotel, 3 rooms for 7 nights (Marco Polo Hongkong)</td><td class="n">about ₹8.3 lakh</td></tr>
+        <tr><td>Tickets, New Year&#8217;s Eve, food and local transport</td><td class="n">₹5.9 to 8.0 lakh</td></tr>
+        <tr><td><b>Whole trip, before shopping</b></td><td class="n"><b>₹21.9 to 24.0 lakh</b></td></tr>
+      </table></div>
+      <p class="small">Roughly ₹2.2 to 2.4 lakh a person. The same plan for 20 to 26 December came to ₹16.1 to 17.6 lakh.</p></div>
+      <p class="small">Still true: the Symphony of Lights ended on 18 November 2026, sky100 is closed, and the pure-veg restaurants Branto and Veda have shut. Last New Year&#8217;s harbour fireworks were cancelled after the Tai Po fire; this year&#8217;s details are due from the Tourism Board in mid-December. Nothing in this document is booked.</p>
+    </div>
+  </div>
+</div></section>
+
+<section class="band paper " id="getting-there-the-flights"><div class="wrap">
+  <h2>Getting there: the flights</h2>
+  <p class="lede">There is no Skyscanner connection in this session, and its website showed an &#8220;are you a robot?&#8221; check that must not be bypassed, so these fares come from Google Flights, read live on 12 December 2026 for Christmas-night departures. Each fare is for one adult, return, multiplied by ten.</p>
+  <div class="scroll"><table class="stack">
+    <tr><th>Airline</th><th>Delhi to Hong Kong</th><th>Hong Kong to Delhi</th><th>Stops</th><th class="n">Per person, return</th><th class="n">All ten</th><th>Verdict</th></tr>
+    <tr><td><b>Air India</b><br><span class="small">cheapest nonstop</span></td><td>Fri 25 Dec, 10:40 pm<br>lands Sat 26 Dec, 6:15 am</td><td>Sat 2 Jan, 8:15 am<br>lands 12:05 pm</td><td>Nonstop, 5 h 05</td><td class="n"><b>₹77,086</b></td><td class="n"><b>about ₹7.71 lakh</b></td><td>The pick. Christmas dinner at home, then a full first day in Hong Kong, and the lowest nonstop fare.</td></tr>
+    <tr><td><b>IndiGo</b></td><td>Fri 25 Dec, 12:15 am<br>(the night of the 24th), lands 7:55 am</td><td>Not checked</td><td>Nonstop, 5 h 10</td><td class="n">₹90,721</td><td class="n">about ₹9.07 lakh</td><td>Leaves a day earlier than you want, and dearer.</td></tr>
+    <tr><td><b>Cathay Pacific</b></td><td>Fri 25 Dec, 10:45 pm<br>lands Sat 26 Dec, 6:15 am</td><td>Not checked</td><td>Nonstop, 5 h</td><td class="n">₹96,671</td><td class="n">about ₹9.67 lakh</td><td>Same times as Air India and full service, about ₹2 lakh more for the group. Google labelled this fare Premium Economy.</td></tr>
+    <tr><td><b>THAI</b> via Bangkok</td><td>Fri 25 Dec, 3:30 am<br>lands 2:20 pm</td><td>Not checked</td><td>1 stop, 8 h 20</td><td class="n">₹88,471</td><td class="n">about ₹8.85 lakh</td><td>Dearer than the nonstop and harder on the grandparents. Skip.</td></tr>
+  </table></div>
+  <div class="cols">
+    <div class="note"><h3>Why these dates</h3><p>Google Flights calls these prices high: Christmas and New Year is the most expensive week of the year. It showed 23 December to 1 January at ₹56,725 a person, about ₹2 lakh less for ten, if the family can leave two days earlier.</p></div>
+    <div class="note"><h3>Booking ten seats</h3><p>Airline sites usually cap one booking at nine. Book as two groups of five at the same moment, or call Air India&#8217;s group desk. Holiday flights fill fast, and the lowest fare may not hold ten seats, so the last few could cost more.</p></div>
+    <div class="note"><h3>Before you fly</h3><p>Indian passport holders need the free online Pre-arrival Registration for Hong Kong. Do it for all ten on the Hong Kong Immigration Department website and print each slip. Ask the airline for Hindu vegetarian or Jain meals when booking.</p></div>
+  </div>
+  <p class="small">The 14-year-old pays the adult fare. Children&#8217;s fares were not priced separately. Baggage allowance and seat selection were not checked.</p>
+</div></section><section class="band paper " id="the-weather-report"><div class="wrap">
+  <h2>The weather report</h2>
+  <p class="lede">Your dates are too far ahead for a forecast: the Hong Kong Observatory&#8217;s nine-day forecast reaches only 21 December today. These are its normals for each date, averaged over 1991 to 2020. Check the real forecast from 24 December.</p>
+  <div class="cols">
+    <div>
+      <div class="scroll"><table class="stack">
+        <tr><th>Date</th><th class="n">Normal low / high</th><th class="n">Humidity</th><th class="n">Rain a day</th><th>12°C to 22°C</th></tr>
+        <tr><td>Sat 26 Dec</td><td class="n">15.5 / 19.7°C</td><td class="n">71%</td><td class="n">1.0 mm</td><td><span class="tbar"><i></i></span></td></tr>
+        <tr><td>Mon 28 Dec</td><td class="n">15.0 / 19.4°C</td><td class="n">72%</td><td class="n">1.1 mm</td><td><span class="tbar"><i></i></span></td></tr>
+        <tr><td>Wed 30 Dec</td><td class="n">14.7 / 19.1°C</td><td class="n">70%</td><td class="n">0.7 mm</td><td><span class="tbar"><i></i></span></td></tr>
+        <tr><td>Thu 31 Dec</td><td class="n">14.8 / 19.2°C</td><td class="n">70%</td><td class="n">0.6 mm</td><td><span class="tbar"><i></i></span></td></tr>
+        <tr><td>Fri 1 Jan</td><td class="n">15.3 / 19.4°C</td><td class="n">72%</td><td class="n">0.4 mm</td><td><span class="tbar"><i></i></span></td></tr>
+        <tr><td>Sat 2 Jan</td><td class="n">15.5 / 19.5°C</td><td class="n">72%</td><td class="n">0.3 mm</td><td><span class="tbar"><i></i></span></td></tr>
+      </table></div>
+      <p class="small">The Observatory&#8217;s winter outlook, issued 27 November, expects normal to above-normal temperature and rain, with a very strong El Niño and fewer cold days than usual: 6 to 14 against a normal 9 to 17. On 9 December Hong Kong issued its first-ever December rainstorm warning. Sunrise is about 7 am and sunset about 5:45 to 5:50 pm. At midnight on New Year&#8217;s Eve expect about 15°C, colder in the wind by the water.</p>
+    </div>
+    <div>
+      <div class="box"><h3>What to pack</h3>
+      <ul>
+        <li>A warm layer and a windproof jacket for everyone. The harbour at midnight and the Peak in the morning feel colder than 15°C.</li>
+        <li>For the grandparents: a thermal layer, a cap, a scarf and gloves for the cable car, the Peak and New Year&#8217;s Eve.</li>
+        <li>A light rain jacket or small umbrella each.</li>
+        <li>Walking shoes. Sunscreen and lip balm, because the air is dry.</li>
+        <li>A thin layer for indoors. Malls and trains are heavily air-conditioned.</li>
+        <li>A plug adapter for Hong Kong&#8217;s three-pin Type G sockets. Indian plugs do not fit.</li>
+      </ul></div>
+      <div class="note"><h3>What the season changes</h3>
+      <ul>
+        <li><b>No water park.</b> Water World at Ocean Park appears to close for the winter: its reseller tickets end on 20 December. Ask Ocean Park before planning around it.</li>
+        <li><b>No beaches.</b> The sea is about 19°C.</li>
+        <li><b>Cable car and the Peak</b> are best on a clear, calm day. The cable car can stop in strong wind, so day 4 can swap with day 2 if the forecast says so.</li>
+      </ul></div>
+    </div>
+  </div>
+</div></section><section class="band paper " id="base-camp-three-big-rooms"><div class="wrap">
+  <h2>Base camp: three big rooms</h2>
+  <p class="lede">Most Hong Kong rooms sleep three at most, so ten people in three rooms needs two rooms that truly sleep four. Rates and ratings were read live on Google Hotels on 12 December 2026 for 26 December to 2 January, seven nights. &#8220;From&#8221; totals price all three rooms at the two-guest rate, so family rooms will cost more.</p>
+  <div class="scroll"><table class="tight stack">
+    <tr><th>Hotel and area</th><th>Google</th><th>Trip.com</th><th class="n">Two guests, per night</th><th>The room for four</th><th class="n">3 rooms, 7 nights</th><th>How it fits ten of you</th></tr>
+    <tr class="grp"><td colspan="7">The Marriott family</td></tr>
+    <tr><td><b>Sheraton Hong Kong Hotel &amp; Towers</b><br><span class="small">Tsim Sha Tsui, by the Star Ferry</span></td><td><span class="star">4.2★</span> <span class="small">3.7K</span></td><td>8.8 / 10</td><td class="n">₹59,624</td><td>A family room is listed; size and beds not confirmed.</td><td class="n">from ₹12.52 lakh</td><td>The real Marriott in the right neighbourhood. Guests praise the location most. Ten minutes' walk to the Mody Road restaurants.</td></tr>
+    <tr><td><b>Hong Kong Ocean Park Marriott</b><br><span class="small">Southside, beside Ocean Park and its MTR station</span></td><td><span class="star">4.2★</span> <span class="small">2.4K</span></td><td>9.1 / 10</td><td class="n">₹31,302</td><td>Deluxe room with two double beds, 29 sq m, listed as sleeping four.</td><td class="n">from ₹6.57 lakh</td><td>Cheapest Marriott, with a big pool. Every Indian dinner is 20 to 25 minutes away by train.</td></tr>
+    <tr><td><b>Renaissance Harbour View</b><br><span class="small">Wan Chai, Hong Kong Island</span></td><td><span class="star">4.2★</span> <span class="small">4.8K</span></td><td>not found</td><td class="n">₹50,478</td><td>A 36 sq m room is listed as sleeping four on one site and three on others. Connecting rooms exist.</td><td class="n">from ₹10.60 lakh</td><td>Harbour views, and Woodlands Wan Chai is close. The parks and shopping days start across the harbour.</td></tr>
+    <tr><td colspan="7" class="small">Grander Marriott-group hotels, two guests a night for these dates: JW Marriott ₹67,237 (4.4★), W Hong Kong ₹70,430 (4.3★), St. Regis ₹1,06,289 (4.5★), Ritz-Carlton ₹1,44,008 (4.6★). Courtyard by Marriott rooms sleep three, so they do not work.</td></tr>
+    <tr class="grp"><td colspan="7">The same standard, with proper family rooms</td></tr>
+    <tr><td><b>Kowloon Shangri-La</b><br><span class="small">Tsim Sha Tsui East, 64 Mody Road</span></td><td><span class="star">4.4★</span> <span class="small">6.5K</span></td><td>not found</td><td class="n">₹58,048</td><td>Family room, 45 sq m, with a children's play corner. Pairs of interconnecting harbour-view rooms, 90 sq m together.</td><td class="n">from ₹12.19 lakh</td><td>Joint highest-rated, two minutes from Woodlands and Bushra. Now one of the dearest.</td></tr>
+    <tr><td><b>Marco Polo Hongkong Hotel</b><br><span class="small">Tsim Sha Tsui, inside Harbour City mall</span></td><td><span class="star">4.1★</span> <span class="small">3.2K</span></td><td>not found</td><td class="n">₹35,260</td><td>Deluxe Family Room, 41 to 50 sq m, two queen beds. About ₹41,600 a night for four, estimated.</td><td class="n"><b>about ₹8.3 lakh</b></td><td><b>The pick for New Year.</b> On the harbour, above the biggest mall, next to the Star Ferry, and it sells its own fireworks viewing pass. Lowest rating in this list.</td></tr>
+    <tr><td><b>Hotel ICON</b><br><span class="small">Tsim Sha Tsui East</span></td><td><span class="star">4.4★</span> <span class="small">5.2K</span></td><td>9.5 / 10</td><td class="n">₹48,732</td><td>Club 65 suite, 65 sq m, listed as sleeping four. Standard rooms are 36 sq m and sleep three.</td><td class="n">from ₹10.23 lakh</td><td>Biggest rooms with the best scores, a heated pool, and a longer walk to the MTR. The suite price was not shown.</td></tr>
+    <tr><td><b>Park Hotel Hong Kong</b><br><span class="small">Tsim Sha Tsui, Chatham Road South</span></td><td><span class="star">4.2★</span> <span class="small">3.0K</span></td><td>9.1 / 10</td><td class="n">₹31,305</td><td>Family Suite, 64 sq m, bedroom plus living room, two double beds. The hotel says four guests; some booking sites say three.</td><td class="n">from ₹6.57 lakh</td><td>Most space for the money, but a four-star with dated fittings and no pool. A step below Marriott standard.</td></tr>
+  </table></div>
+  <div class="cols">
+    <div class="note"><h3>The room plan to ask for</h3><p>Room 1: two parents and the two 11-year-olds. Room 2: two parents, the 14-year-old and the 6-year-old. Room 3: the grandparents. Ask for the same floor near the lift, written confirmation that a 14-year-old counts as a child, and ten New Year&#8217;s Eve viewing passes.</p></div>
+    
+  </div>
+</div></section><section class="band paper " id="where-the-money-is-saved"><div class="wrap">
+  <h2>Where the money is saved</h2>
+  <p class="lede">Every figure is for all ten people. The biggest saving is the room plan; the rest add up to a few lakh more. Your American Express card is on the next page.</p>
+  <div class="cols">
+    <div>
+      <div class="scroll"><table class="stack">
+        <tr><th>Saving</th><th class="n">Worth, for ten</th><th>How</th></tr>
+        <tr><td><b>Leave two days earlier</b></td><td class="n">about ₹2 lakh</td><td>Only if the family can. Google Flights showed 23 December to 1 January at ₹56,725 a person, against ₹77,086 for Christmas night.</td></tr>
+        <tr><td><b>Three rooms, not five</b></td><td class="n">about ₹4 lakh</td><td>At Marco Polo, five doubles cost ₹12.3 lakh for seven nights. Two rooms for four and one double cost about ₹8.3 lakh.</td></tr>
+        <tr><td><b>Air India nonstop, not Cathay</b></td><td class="n">about ₹2 lakh</td><td>₹77,086 against ₹96,671 a person, same times.</td></tr>
+        <tr><td><b>Senior tickets for the grandparents</b></td><td class="n">HK$750 to 880</td><td>Disneyland from age 60: HK$170 to 234 less each. Cable car: HK$140 less each. Peak Tram: HK$64 less each. Carry passports.</td></tr>
+        <tr><td><b>Disneyland on a weekday</b></td><td class="n">up to HK$2,400</td><td>Four date tiers, HK$669 to 939 an adult; holiday week is likely the top. A weekday 20% offer reportedly ends 30 December: check your date.</td></tr>
+        <tr><td><b>Watch the fireworks from your hotel</b></td><td class="n">HK$4,000 or more</td><td>A viewing pass is reported from HK$300 a head; a countdown cruise is HK$688 to 2,380.</td></tr>
+        <tr><td><b>Thali lunches</b></td><td class="n">about HK$1,500 a meal</td><td>A Woodlands thali is HK$77 to 135 with refills. A hotel or theme-park lunch runs HK$250 or more a head.</td></tr>
+        <tr><td><b>No sales tax</b></td><td class="n">varies</td><td>Hong Kong charges no sales tax or VAT, so the shelf price is the price. Each returning adult can bring ₹75,000 of goods into India duty-free under the 2026 baggage rules.</td></tr>
+        
+      </table></div>
+      <p class="small">Not verified: reseller discounts. Blogs report Klook selling Disneyland and cable-car tickets below the official price, but no live price was seen. Compare on the day, and buy only dated tickets you can register on Disney's own site. </p>
+    </div>
+    <div>
+      <div class="note"><h3>The catch: foreign-currency fees</h3><p>Amex India cards are reported to add 3.5% plus GST to spending abroad. On ₹5 lakh of Hong Kong spending that is about ₹20,000, which can cancel the rewards. Use the Amex where its benefit is larger than the fee, such as the hotel. Small shops, markets and the gadget arcades often want cash or Octopus, so carry a Visa or Mastercard and some Hong Kong dollars as well.</p></div>
+    
+      <div class="note"><h3>Cash and cards</h3><p>Get an Octopus card for everyone at the airport: it pays for trains, buses, ferries, the Peak Tram, convenience stores and many cafés, with a HK$50 refundable deposit. Carry some Hong Kong dollars for the gadget stalls and the monastery lunch, which is cash only.</p></div>
+      <div class="note"><h3>Airport transfers</h3><p>Airport Express group tickets cost ten people roughly HK$650 to 730 to Kowloon, against HK$800 to 1,050 for three taxis. A pre-booked van is easier with luggage, and the only choice for the 4:45 am run home.</p></div>
+      <div class="note"><h3>Free, and already in the plan</h3><p>WinterFest&#8217;s Christmas Town, on until 5 January, the waterfront light projections, the Big Buddha, Nan Lian Garden, Chi Lin Nunnery and the mall Christmas displays.</p></div>
+    </div>
+  </div>
+</div></section><section class="band paper " id="your-american-express-card-a"><div class="wrap">
+  <h2>Your American Express card, and the free upgrade</h2>
+  <p class="lede">Amex India's benefits depend on which card you hold, and this plan does not know yours. Check each line against your own card's benefit page or call Amex before relying on it.</p>
+  <div class="cols">
+    <div>
+      <div class="box"><h3>What each card can do on this trip</h3>
+      <ul>
+        <li><b>If it is the Platinum Charge Card:</b> book through Amex Fine Hotels + Resorts and each room gets breakfast for two, a room upgrade when one is available, 4 pm checkout and a US$100 credit, for up to three rooms a stay. Amex's Hong Kong list includes the Ritz-Carlton, the Peninsula, Kerry Hotel and Island Shangri-La; none of this page's family-room hotels were confirmed on it. Ask Amex Travel which hotels qualify.</li>
+        <li><b>The same card gives Marriott Bonvoy Gold status.</b> At the Sheraton or Ocean Park Marriott that means an upgrade if one is free at check-in and 2 pm checkout. No free breakfast. You must book directly with Marriott; bookings through Amex Travel or other agents do not earn it.</li>
+        <li><b>You cannot stack the two.</b> Pick Fine Hotels for breakfast and credit, or book direct for Bonvoy Gold.</li>
+        <li><b>Other Amex India cards</b> (Platinum Reserve, Platinum Travel, Gold, SmartEarn): no hotel upgrade benefit was found. Points transfer to Marriott Bonvoy one for one.</li>
+        <li><b>Insurance:</b> the Platinum Charge Card carries overseas medical cover for the first 7 days of a registered trip. This trip runs nine days from take-off to landing, so the last two fall outside it. Read the terms; buy travel insurance for all ten regardless.</li>
+      </ul></div>
+    </div>
+    <div>
+      <div class="note"><h3>Free upgrades, honestly</h3><p>Nobody can promise one. Hong Kong hotels ran about 90% full last Christmas, and New Year week is busier still, and upgrades go to whoever is first in line when rooms are free. These help:</p>
+      <ul>
+        <li>Book direct with the hotel, and join its free loyalty scheme first: Marriott Bonvoy, Shangri-La Circle, or the hotel's own.</li>
+        <li>Use card status if you have it. Bonvoy Gold from the Platinum Charge Card puts you ahead of ordinary guests at Marriott hotels.</li>
+        <li>Email the hotel a week ahead. Mention the grandparents, any birthday or anniversary, and ask for quiet rooms near the lift on the same floor.</li>
+        <li>Ask politely again at check-in, and accept the answer gracefully.</li>
+        <li>Plan around the room you booked, not the upgrade you hope for.</li>
+      </ul></div>
+      <div class="note"><h3>Which way to book</h3><p>Platinum Charge Card holders choosing a luxury hotel: Fine Hotels + Resorts, for breakfast, credit and the upgrade. Choosing the Sheraton or Ocean Park Marriott: book direct for Bonvoy Gold. Any other card: book direct with the hotel for its best rate and loyalty points.</p></div>
+    </div>
+  </div>
+</div></section>
+
+<section class="day" id="day1">
+  <header class="dhead">
+    <div class="dnum zh" aria-hidden="true">第一日</div>
+    <div class="dtext">
+      <p class="ddate">Day 1 &middot; Saturday 26 December</p>
+      <h2>The Harbour</h2>
+      <p class="dlog">Ten tired travellers step out into a cold, bright city that is just waking up. By nightfall they are on the water, and the skyline switches on around them.</p>
+      <ul class="meta"><li><b>Pace</b> easy, with a long afternoon rest</li><li><b>Weather</b> normally 15 to 20°C. Boxing Day is a holiday.</li><li><b>Spend</b> about HK$300 for trains, buses and the ferry, plus meals</li></ul>
+      <button class="add" data-day="Day 1, Saturday 26 December: The Harbour">Add something to this day</button>
+    </div>
+  </header>
+  <div class="dbody">
+    <ol class="scenes"><li><time>06:15</time><div><h4>INT. HONG KONG INTERNATIONAL AIRPORT - DAWN</h4><p>Air India lands. Immigration with the printed registration slips, then two pre-booked vans to Tsim Sha Tsui, about 35 to 40 minutes.</p></div></li><li><time>08:30</time><div><h4>INT. HOTEL LOBBY - MORNING</h4><p>Drop the bags. Check-in is normally 2 or 3 pm, so ask in advance for one early room where the grandparents can lie down.</p></div></li><li><time>12:00</time><div><h4>INT. WOODLANDS, WING ON PLAZA - LUNCH</h4><p>The first thali of the trip, with paper masala dosas for the children. Then back to the hotel to sleep off the night flight.</p></div></li><li><time>15:30</time><div><h4>INT. HARBOUR CITY, CANTON ROAD - AFTERNOON</h4><p>The city's biggest mall and its "Cloverwood Christmas" display. The Apple store at 100 Canton Road is the place to note prices before tomorrow&#8217;s shopping.</p></div></li><li><time>17:45</time><div><h4>EXT. STAR FERRY, UPPER DECK - DUSK</h4><p>Ten minutes across Victoria Harbour as the towers light up. Sit on the right-hand side going over. Fares are a few dollars each.</p></div></li><li><time>18:15</time><div><h4>EXT. STATUE SQUARE, CENTRAL - NIGHT</h4><p>WinterFest&#8217;s Christmas Town: a giant tree, lights and market chalets, free to enter and open until 5 January. Ferry back past the waterfront light projections, which run 7 to 11 pm.</p></div></li><li><time>20:15</time><div><h4>INT. SANGEETHA, WING ON PLAZA - DINNER</h4><p>Crisp dosas, uthappam and filter coffee, then an early night.</p></div></li></ol>
+    <div class="trio"><div><h4>Vegetarian table</h4><p>Lunch at Woodlands (4.6★): reviewers pick the thali and the paper masala dosa. Dinner at Sangeetha (4.3★): the dosas and mango lassi. Both kitchens are fully vegetarian.</p></div><div><h4>For the grandparents</h4><p>Nothing today needs stairs. The mall has seats on every floor, and the ferry pier has benches.</p></div></div>
+    <div class="alt">
+      <h3>Alternate takes</h3>
+      <p class="altl">Saturday 26 December, Boxing Day. Tsim Sha Tsui, arrival day. Pick one from each column; the red mark shows what the day page uses. Ratings are Google, read live on 12 December 2026.</p>
+      <div class="ocols"><div class="ocol"><h4>The main event</h4><div class="orow"><article class="oc pick"><h5>Harbour City, Star Ferry and Christmas Town</h5><span class="badge">in the plan</span><p>Free apart from ferry fares. Flat, with benches all the way. Best if everyone has slept.</p></article><article class="oc"><h5>Hong Kong Space Museum</h5><div class="rt"><span class="star">4.2★</span> <span class="small">7,081</span></div><p>Indoor and seated, good if the wind is cold. Weekends and holidays 10 am to 9 pm. Halls HK$10, seniors HK$5. Dome shows HK$40 (Explore 3D, Wild Asia); headphones give English at every show.</p></article><article class="oc"><h5>Hong Kong Museum of Art</h5><div class="rt"><span class="star">4.5★</span> <span class="small">4,926</span></div><p>Free, quiet, with lifts and harbour-view windows. Weekends 10 am to 9 pm. The calmest choice for the grandparents.</p></article><article class="oc"><h5>Aqua Luna junk-boat cruise</h5><div class="rt"><span class="star">4.5★</span> <span class="small">715</span></div><p>Red-sailed junk, 45 minutes with a drink. HK$195 adults, HK$155 children 4 to 11. Evening sailings from Tsim Sha Tsui Pier 1; confirm times when booking.</p></article></div></div><div class="ocol"><h4>Malls and shops</h4><div class="orow"><article class="oc pick"><h5>Harbour City</h5><span class="badge">in the plan</span><p>The biggest mall, with &quot;Cloverwood Christmas&quot; for its 60th year. Apple Canton Road (4.1★) is at the end.</p></article><article class="oc"><h5>K11 Musea</h5><div class="rt"><span class="star">4.3★</span> <span class="small">8,740</span></div><p>Waterfront mall with art, a cinema and the LEGOLAND Discovery Centre. Looks out on the light projections.</p></article><article class="oc"><h5>1881 Heritage</h5><div class="rt"><span class="star">4.2★</span> <span class="small">6,929</span></div><p>The old Marine Police headquarters, now luxury shops. A photo stop more than a shopping one.</p></article><article class="oc"><h5>iSQUARE</h5><div class="rt"><span class="star">3.9★</span> <span class="small">11,387</span></div><p>Above Tsim Sha Tsui station on Nathan Road. Mid-priced chains and a cinema.</p></article></div></div><div class="ocol"><h4>Lunch</h4><div class="orow"><article class="oc pick"><h5>Woodlands</h5><span class="badge">in the plan</span><div class="rt"><span class="star">4.6★</span> <span class="small">2,663</span></div><p>Pure veg. Daily thali with refills, paper masala dosa.</p></article><article class="oc"><h5>Saravanaa Bhavan</h5><div class="rt"><span class="star">4.5★</span> <span class="small">566</span></div><p>Pure veg. Ghee roast dosa, North Indian thali. Opens 11 am.</p></article><article class="oc"><h5>Kailash Parbat</h5><div class="rt"><span class="star">4.4★</span> <span class="small">1,186</span></div><p>Pure veg. Chole bhature and chaat. Open noon to 10 pm.</p></article><article class="oc"><h5>Treehouse, Nathan Road</h5><div class="rt"><span class="star">4.7★</span> <span class="small">237</span></div><p>Fully vegetarian. Wraps, bowls, burgers, falafel platter. Shared tables.</p></article></div></div><div class="ocol"><h4>Dinner</h4><div class="orow"><article class="oc pick"><h5>Sangeetha</h5><span class="badge">in the plan</span><div class="rt"><span class="star">4.3★</span> <span class="small">1,815</span></div><p>Pure veg South Indian. Crisp dosas, uthappam, filter coffee.</p></article><article class="oc"><h5>Bushra</h5><div class="rt"><span class="star">4.4★</span> <span class="small">655</span></div><p>Lebanese mezze with a harbour view. Mixed kitchen: ask about the falafel fryer.</p></article><article class="oc"><h5>Rue du Liban</h5><div class="rt"><span class="star">4.6★</span> <span class="small">461</span></div><p>Lebanese, smaller and quieter. Moutabal is the bestseller.</p></article></div></div></div>
+    </div>
+  </div>
+</section>
+<section class="day" id="day2">
+  <header class="dhead">
+    <div class="dnum zh" aria-hidden="true">第二日</div>
+    <div class="dtext">
+      <p class="ddate">Day 2 &middot; Sunday 27 December</p>
+      <h2>Neon and Sneakers</h2>
+      <p class="dlog">Three floors of gadgets in a basement arcade, a street of nothing but sports shoes, and a tower of plastic bricks. Sunday ends with tacos and the harbour in lights.</p>
+      <ul class="meta"><li><b>Pace</b> a full day of shops, with a sit-down lunch</li><li><b>Walking</b> Sunday crowds in Mong Kok. Start early.</li><li><b>Spend</b> whatever the children can talk you into</li></ul>
+      <button class="add" data-day="Day 2, Sunday 27 December: Neon and Sneakers">Add something to this day</button>
+    </div>
+  </header>
+  <div class="dbody">
+    <ol class="scenes"><li><time>10:30</time><div><h4>INT. GOLDEN COMPUTER ARCADE, SHAM SHUI PO - MORNING</h4><p>Hong Kong's gadget bazaar: gaming gear, keyboards, cables, consoles, phone accessories. Compare three stalls before buying. Most stalls open by 11.</p></div></li><li><time>12:45</time><div><h4>INT. KAILASH PARBAT, PRAT AVENUE - LUNCH</h4><p>Five MTR stops back to Tsim Sha Tsui for chaat platters and chole bhature, the dish reviewers rate highest. Open from noon.</p></div></li><li><time>14:30</time><div><h4>EXT. SNEAKERS STREET, MONG KOK - AFTERNOON</h4><p>Fa Yuen Street, from MTR exit D3: dozens of sneaker shops side by side. For hyped pairs, buy from brand stores only and check the code inside the tongue.</p></div></li><li><time>16:00</time><div><h4>INT. SINO CENTRE AND LANGHAM PLACE - AFTERNOON</h4><p>Sino Centre for anime figures and trading cards. Then Langham Place mall for the LEGO Certified Store and a rest on its long escalators.</p></div></li><li><time>18:00</time><div><h4>INT. K11 ART MALL, TSIM SHA TSUI - EVENING</h4><p>Pop Mart for Labubu and blind boxes. The DJI and Hasselblad store is five minutes away at 129 Nathan Road, open until 8:30 pm.</p></div></li><li><time>19:30</time><div><h4>INT. TEQUILA MEX, CHATHAM ROAD SOUTH - DINNER</h4><p>Mexican night. Book ahead. Ask for vegetarian quesadillas, nachos and burritos, with beans and rice cooked without lard or chicken stock.</p></div></li><li><time>21:00</time><div><h4>EXT. TSIM SHA TSUI WATERFRONT - NIGHT</h4><p>The WinterFest tree and the waterfront light projections.</p></div></li></ol>
+    <div class="trio"><div><h4>Vegetarian table</h4><p>Tequila Mex (4.1★) is a meat-heavy kitchen and its vegetarian dishes are not confirmed. If the answers are vague, Treehouse on Nathan Road (4.7★, fully vegetarian) does wraps and burgers until 9.</p></div><div><h4>For the grandparents</h4><p>Skip the arcade. Nan Lian Garden and Chi Lin Nunnery (both free, 4.6★ and 4.7★) make a calm morning; rejoin at lunch.</p></div></div>
+    <div class="alt">
+      <h3>Alternate takes</h3>
+      <p class="altl">Sunday 27 December. Kowloon, on a busy Sunday: start early. Pick one from each column; the red mark shows what the day page uses. Ratings are Google, read live on 12 December 2026.</p>
+      <div class="ocols"><div class="ocol"><h4>The main event</h4><div class="orow"><article class="oc pick"><h5>Gadgets, sneakers, LEGO and Pop Mart</h5><span class="badge">in the plan</span><p>The full shopping route on the day page.</p></article><article class="oc"><h5>Nan Lian Garden and Chi Lin Nunnery</h5><div class="rt"><span class="star">4.6★</span> <span class="small">and 4.7★</span></div><p>Free, flat and peaceful. The grandparents&#x27; morning while the others shop.</p></article><article class="oc"><h5>Ice skating at Mega Ice</h5><div class="rt"><span class="star">4.0★</span> <span class="small">541</span></div><p>MegaBox, Kowloon Bay, from noon on Sundays. About HK$50 to 80 a session in older listings. The mall has a children&#x27;s playhouse on 12/F.</p></article><article class="oc"><h5>LEGOLAND Discovery Centre</h5><div class="rt"><span class="star">3.9★</span> <span class="small">635</span></div><p>K11 Musea. From HK$199 booked online. Built for children under 11; adults need a child with them.</p></article></div></div><div class="ocol"><h4>Malls and shops</h4><div class="orow"><article class="oc pick"><h5>Golden Computer Arcade</h5><span class="badge">in the plan</span><div class="rt"><span class="star">4.0★</span> <span class="small">15,871</span></div><p>Gaming gear, keyboards, PC parts, consoles.</p></article><article class="oc pick"><h5>Sneakers Street and Langham Place</h5><span class="badge">in the plan</span><div class="rt"><span class="star">4.1★</span> <span class="small">and 4.1★</span></div><p>Shoe shops side by side, then the LEGO store.</p></article><article class="oc"><h5>Festival Walk</h5><div class="rt"><span class="star">4.1★</span> <span class="small">9,457</span></div><p>Calmer mall at Kowloon Tong with an Apple store and The Glacier ice rink.</p></article><article class="oc"><h5>Ladies&#x27; Market</h5><div class="rt"><span class="star">3.9★</span> <span class="small">13,431</span></div><p>Street stalls of souvenirs, toys and phone cases until late. Bargain hard.</p></article></div></div><div class="ocol"><h4>Lunch</h4><div class="orow"><article class="oc pick"><h5>Kailash Parbat</h5><span class="badge">in the plan</span><div class="rt"><span class="star">4.4★</span> <span class="small">1,186</span></div><p>Pure veg. Chole bhature, the top pick. Open from noon.</p></article><article class="oc"><h5>Years, Sham Shui Po</h5><div class="rt"><span class="star">4.4★</span> <span class="small">909</span></div><p>Vegetarian, next to the gadget arcade. Buddha bowl, green curry risotto. May be cash only. Ask about egg.</p></article><article class="oc"><h5>Saravanaa Bhavan</h5><div class="rt"><span class="star">4.5★</span> <span class="small">566</span></div><p>Pure veg dosas, open all afternoon.</p></article><article class="oc"><h5>Woodlands</h5><div class="rt"><span class="star">4.6★</span> <span class="small">2,663</span></div><p>Pure veg thali, the safe choice.</p></article></div></div><div class="ocol"><h4>Dinner</h4><div class="orow"><article class="oc pick"><h5>Tequila Mex</h5><span class="badge">in the plan</span><div class="rt"><span class="star">4.1★</span> <span class="small">626</span></div><p>Mexican. Quesadillas and bean burritos; ask about lard and chicken stock.</p></article><article class="oc"><h5>Caliente</h5><div class="rt"><span class="star">4.1★</span> <span class="small">358</span></div><p>Mexican bar on Knutsford Terrace. Vegetable quesadillas. Loud at night.</p></article><article class="oc"><h5>Pici, Tsim Sha Tsui</h5><div class="rt"><span class="star">4.7★</span> <span class="small">2,163</span></div><p>Italian, if Mexican answers are vague.</p></article></div></div></div>
+    </div>
+  </div>
+</section>
+<section class="day" id="day3">
+  <header class="dhead">
+    <div class="dnum zh" aria-hidden="true">第三日</div>
+    <div class="dtext">
+      <p class="ddate">Day 3 &middot; Monday 28 December</p>
+      <h2>Ocean's Ten</h2>
+      <p class="dlog">Two parks stacked on one headland. Pandas and a wall of fish at the bottom, a cable car over the sea, and at the top the rides the older three came for.</p>
+      <ul class="meta"><li><b>Pace</b> a full day, 10 am to 6 pm</li><li><b>Walking</b> hilly at the top. Use the cable car and the Ocean Express train.</li><li><b>Spend</b> about HK$4,573 in tickets</li></ul>
+      <button class="add" data-day="Day 3, Monday 28 December: Ocean&#x27;s Ten">Add something to this day</button>
+    </div>
+  </header>
+  <div class="dbody">
+    <ol class="scenes"><li><time>09:15</time><div><h4>INT. MTR, SOUTH ISLAND LINE - MORNING</h4><p>Tsim Sha Tsui to Admiralty, change, one stop to Ocean Park station. About 20 minutes, and the gate is beside the exit.</p></div></li><li><time>10:00</time><div><h4>INT. GIANT PANDA ADVENTURE - OPENING</h4><p>Pandas An An and Ke Ke are most active early. Then the Grand Aquarium, where everyone can sit in front of the main tank.</p></div></li><li><time>11:30</time><div><h4>EXT. CABLE CAR OVER THE SOUTH CHINA SEA - DAY</h4><p>A seated ride up to the Summit with the sea below. It can be windy, so keep jackets zipped.</p></div></li><li><time>12:00</time><div><h4>EXT. THRILL MOUNTAIN - MIDDAY</h4><p>Hair Raiser, the floorless coaster, needs 140 cm. The Flash needs 137 cm and age 12. Arctic Blast, from 100 cm, is the 6-year-old's coaster. Measure the 11-year-olds at the gate.</p></div></li><li><time>13:15</time><div><h4>EXT. THRILL MOUNTAIN KIOSK - LUNCH</h4><p>The park says a kiosk here sells Indian and vegetarian food, and Bayview Restaurant has vegetarian dishes. Phone 3923 2323 the day before to confirm no egg.</p></div></li><li><time>15:30</time><div><h4>INT. OCEAN EXPRESS TRAIN - AFTERNOON</h4><p>The tunnel train back down. The carousel and the Waterfront shops before the gates close, at about 6 pm.</p></div></li><li><time>19:30</time><div><h4>INT. PICI, HART AVENUE - DINNER</h4><p>Italian night, five minutes from Mody Road. Hand-made pasta at 4.7★. Ask which pastas are made without egg before ordering.</p></div></li></ol>
+    <div class="trio"><div><h4>Vegetarian table</h4><p>Carry theplas or sandwiches in case the park's vegetarian plate disappoints. At Pici, skip the tiramisu, which contains egg. PizzaExpress nearby is the fallback.</p></div><div><h4>For the grandparents</h4><p>Stay at the Waterfront for pandas and the aquarium, ride the cable car once, and skip the Summit's slopes.</p></div></div>
+    <div class="alt">
+      <h3>Alternate takes</h3>
+      <p class="altl">Monday 28 December. Southside, Hong Kong Island. M+ is closed on Mondays. Pick one from each column; the red mark shows what the day page uses. Ratings are Google, read live on 12 December 2026.</p>
+      <div class="ocols"><div class="ocol"><h4>The main event</h4><div class="orow"><article class="oc pick"><h5>Ocean Park, all day</h5><span class="badge">in the plan</span><div class="rt"><span class="star">4.3★</span> <span class="small">34,157</span></div><p>Adults HK$538, children HK$269. Pandas, aquarium, cable car and the big coasters.</p></article><article class="oc"><h5>Half a day at Ocean Park, then an Aberdeen sampan</h5><div class="rt"><span class="star">4.1★</span> <span class="small">417</span></div><p>Pandas and aquarium only, then a 30-minute sampan ride round the typhoon shelter. Fare is agreed at the pier. Gentler for the grandparents.</p></article><article class="oc"><h5>Stanley and Repulse Bay</h5><div class="rt"><span class="star">4.0★</span> <span class="small">and 4.5★</span></div><p>A slow seaside day: Stanley Market and promenade, then the Repulse Bay beachfront. Too cold to swim, lovely to walk.</p></article><article class="oc"><h5>Hong Kong Science Museum</h5><div class="rt"><span class="star">4.4★</span> <span class="small">3,688</span></div><p>If it rains. Open Monday 10 am to 7 pm, HK$20, concession HK$10. Hands-on halls the 6- and 11-year-olds will like.</p></article></div></div><div class="ocol"><h4>Malls and shops</h4><div class="orow"><article class="oc"><h5>Stanley Market</h5><div class="rt"><span class="star">4.0★</span> <span class="small">8,820</span></div><p>Souvenirs, silk, art and cheap clothes in covered lanes. Stalls set their own hours.</p></article><article class="oc"><h5>Pacific Place</h5><div class="rt"><span class="star">4.3★</span> <span class="small">10,268</span></div><p>Calm, upscale mall above Admiralty station, on the way home.</p></article><article class="oc"><h5>Times Square</h5><div class="rt"><span class="star">4.1★</span> <span class="small">16,144</span></div><p>Causeway Bay, with a LEGO Certified Store (4.3★) on 9/F.</p></article><article class="oc"><h5>Harbour City, after dinner</h5><p>Back in Tsim Sha Tsui, open until about 10 pm.</p></article></div></div><div class="ocol"><h4>Lunch, inside Ocean Park</h4><div class="orow"><article class="oc pick"><h5>Thrill Mountain kiosk</h5><span class="badge">in the plan</span><p>The park lists it for vegetarian and Indian food.</p></article><article class="oc"><h5>The Bayview Restaurant</h5><div class="rt"><span class="star">3.5★</span> <span class="small">574</span></div><p>Listed by the park for vegetarian and Indian food. Southeast Asian menu.</p></article><article class="oc"><h5>Neptune&#x27;s Restaurant</h5><div class="rt"><span class="star">3.6★</span> <span class="small">410</span></div><p>Chinese menu, vegetarian available. Ask about egg in noodles.</p></article><article class="oc"><h5>Café Ocean</h5><div class="rt"><span class="star">3.3★</span> <span class="small">278</span></div><p>Vegetarian is listed only on the park&#x27;s Korean page. The weakest choice.</p></article></div></div><div class="ocol"><h4>Dinner</h4><div class="orow"><article class="oc pick"><h5>Pici, Tsim Sha Tsui</h5><span class="badge">in the plan</span><div class="rt"><span class="star">4.7★</span> <span class="small">2,163</span></div><p>Hand-made pasta. Ask which shapes have no egg.</p></article><article class="oc"><h5>Pici, Wan Chai</h5><div class="rt"><span class="star">4.7★</span> <span class="small">3,953</span></div><p>Same kitchen on the Island, if you stay out after the park.</p></article><article class="oc"><h5>Woodlands, Wan Chai</h5><div class="rt"><span class="star">4.5★</span> <span class="small">1,758</span></div><p>Pure veg. The family dosa for sharing.</p></article></div></div></div>
+    </div>
+  </div>
+</section>
+<section class="day" id="day4">
+  <header class="dhead">
+    <div class="dnum zh" aria-hidden="true">第四日</div>
+    <div class="dtext">
+      <p class="ddate">Day 4 &middot; Tuesday 29 December</p>
+      <h2>The Giant and the Outlets</h2>
+      <p class="dlog">A glass cabin lifts ten people over the sea and the hills to a bronze Buddha in the clouds. At the bottom of the mountain, the sneaker outlets are waiting.</p>
+      <ul class="meta"><li><b>Pace</b> a full day, with long seated rides</li><li><b>Walking</b> flat in the village. 268 steps to the Buddha are optional.</li><li><b>Spend</b> about HK$2,235 for the cable car, lunch HK$150 each</li></ul>
+      <button class="add" data-day="Day 4, Tuesday 29 December: The Giant and the Outlets">Add something to this day</button>
+    </div>
+  </header>
+  <div class="dbody">
+    <ol class="scenes"><li><time>09:00</time><div><h4>INT. MTR, TUNG CHUNG LINE - MORNING</h4><p>About 40 minutes from Tsim Sha Tsui to Tung Chung, the last stop. The cable car terminal is two minutes from the exit.</p></div></li><li><time>10:00</time><div><h4>EXT. NGONG PING 360 CABLE CAR - DAY</h4><p>Twenty-five minutes in the air over the bay and the forest. Book dated tickets online; the weekday service starts at 10 am.</p></div></li><li><time>10:45</time><div><h4>EXT. TIAN TAN BUDDHA - LATE MORNING</h4><p>The 34-metre bronze Buddha, free to visit. The children can race up the steps while the grandparents take in the view from the piazza.</p></div></li><li><time>12:30</time><div><h4>INT. PO LIN MONASTERY - LUNCH</h4><p>The monks' vegetarian set meal, about HK$150 a head. Cash only. Skip the desserts, which reviewers say may contain animal fat.</p></div></li><li><time>14:30</time><div><h4>EXT. CABLE CAR, DOWNHILL - AFTERNOON</h4><p>Back down before the afternoon queue builds.</p></div></li><li><time>15:15</time><div><h4>INT. CITYGATE OUTLETS, TUNG CHUNG - AFTERNOON</h4><p>Hong Kong's outlet mall, on top of the station: Nike, adidas and New Balance outlets, listed at 30 to 70% off. Try shoes on; outlet returns are rare.</p></div></li><li><time>20:00</time><div><h4>INT. BUSHRA, 66 MODY ROAD - DINNER</h4><p>Lebanese night with a harbour view: hummus, falafel, fattoush and muhammara, 4.4★. A mezze platter is about HK$198.</p></div></li></ol>
+    <div class="trio"><div><h4>Vegetarian table</h4><p>Bushra is a halal kitchen that also cooks meat. Order the vegetarian mezze and ask whether the falafel shares a fryer with meat.</p></div><div><h4>For the grandparents</h4><p>The cable car is fully seated. At Citygate, the cafés on the ground floor are the meeting point.</p></div></div>
+    <div class="alt">
+      <h3>Alternate takes</h3>
+      <p class="altl">Tuesday 29 December. Lantau Island. The Space Museum and Palace Museum are closed on Tuesdays. Pick one from each column; the red mark shows what the day page uses. Ratings are Google, read live on 12 December 2026.</p>
+      <div class="ocols"><div class="ocol"><h4>The main event</h4><div class="orow"><article class="oc pick"><h5>Cable car, Big Buddha and Citygate Outlets</h5><span class="badge">in the plan</span><div class="rt"><span class="star">4.5★</span> <span class="small">19,134</span></div><p>Cable car return HK$295 adults, HK$150 children, HK$155 seniors.</p></article><article class="oc"><h5>Add Tai O fishing village</h5><div class="rt"><span class="star">4.3★</span> <span class="small">2,572</span></div><p>Bus from Ngong Ping to the stilt-house village, then a 20-minute boat for about HK$40. Skip the outlets to fit it in.</p></article><article class="oc"><h5>Short day: Buddha and back</h5><div class="rt"><span class="star">4.6★</span> <span class="small">19,977</span></div><p>Ngong Ping Village, the Buddha and lunch only. Back in town by 3 pm for a rest.</p></article><article class="oc"><h5>Evening at the AIA Carnival</h5><div class="rt"><span class="star">4.2★</span> <span class="small">387</span></div><p>The harbourfront fairground, open since 22 December. Take the train back to Hong Kong Station and walk over.</p></article></div></div><div class="ocol"><h4>Malls and shops</h4><div class="orow"><article class="oc pick"><h5>Citygate Outlets</h5><span class="badge">in the plan</span><div class="rt"><span class="star">4.0★</span> <span class="small">16,495</span></div><p>Nike, adidas and New Balance outlets above Tung Chung station.</p></article><article class="oc"><h5>Ngong Ping Village</h5><div class="rt"><span class="star">4.3★</span> <span class="small">2,958</span></div><p>Souvenir shops and tea houses by the cable-car station.</p></article><article class="oc"><h5>Elements</h5><div class="rt"><span class="star">4.1★</span> <span class="small">14,805</span></div><p>Big mall above Kowloon Station, on the line home, with an ice rink.</p></article><article class="oc"><h5>11 SKIES</h5><div class="rt"><span class="star">3.2★</span> <span class="small">135</span></div><p>New mall at the airport. Children&#x27;s attractions are listed there but were not confirmed open. Low rating.</p></article></div></div><div class="ocol"><h4>Lunch</h4><div class="orow"><article class="oc pick"><h5>Po Lin Monastery set meal</h5><span class="badge">in the plan</span><div class="rt"><span class="star">4.0★</span> <span class="small">848</span></div><p>About HK$150. Plain, plentiful, cash only.</p></article><article class="oc"><h5>Po Lin snack bar</h5><p>Vegetarian dim sum, noodles and tofu pudding, 11:30 am to 4:30 pm. Ask about egg.</p></article><article class="oc"><h5>Oolaa, Citygate</h5><p>Mixed kitchen; a vegan guide praises its vegan pasta.</p></article><article class="oc"><h5>Late lunch at Kailash Parbat</h5><div class="rt"><span class="star">4.4★</span> <span class="small">1,186</span></div><p>Pure veg, if you skip Lantau food and head back early.</p></article></div></div><div class="ocol"><h4>Dinner</h4><div class="orow"><article class="oc pick"><h5>Bushra</h5><span class="badge">in the plan</span><div class="rt"><span class="star">4.4★</span> <span class="small">655</span></div><p>Lebanese mezze platter, harbour view.</p></article><article class="oc"><h5>Rue du Liban</h5><div class="rt"><span class="star">4.6★</span> <span class="small">461</span></div><p>Lebanese. Moutabal and the vegetarian mezze.</p></article><article class="oc"><h5>Woodlands</h5><div class="rt"><span class="star">4.6★</span> <span class="small">2,663</span></div><p>Pure veg thali if everyone wants home food.</p></article></div></div></div>
+    </div>
+  </div>
+</section>
+<section class="day" id="day5">
+  <header class="dhead">
+    <div class="dnum zh" aria-hidden="true">第五日</div>
+    <div class="dtext">
+      <p class="ddate">Day 5 &middot; Wednesday 30 December</p>
+      <h2>A Disney Christmas</h2>
+      <p class="dlog">Snow falls on Main Street on cue. A six-year-old meets Elsa, three older children find the fastest ride in the dark, and two grandparents watch the castle light up.</p>
+      <ul class="meta"><li><b>Pace</b> the longest day, 10 am to closing</li><li><b>Crowds</b> holiday week. Be at the gate for opening.</li><li><b>Spend</b> HK$5,840 to 8,220 in tickets, by date tier</li></ul>
+      <button class="add" data-day="Day 5, Wednesday 30 December: A Disney Christmas">Add something to this day</button>
+    </div>
+  </header>
+  <div class="dbody">
+    <ol class="scenes"><li><time>09:00</time><div><h4>INT. DISNEYLAND RESORT LINE - MORNING</h4><p>MTR to Sunny Bay, then the train with Mickey-shaped windows. About 40 minutes from Tsim Sha Tsui.</p></div></li><li><time>10:00</time><div><h4>EXT. WORLD OF FROZEN - OPENING</h4><p>Go here first, before the queues. Frozen Ever After has no height limit; the Sliding Sleighs coaster needs 95 cm. &#8220;A Disney Christmas&#8221; runs until 3 January, with snowfall and a winter market.</p></div></li><li><time>11:30</time><div><h4>INT. MYSTIC MANOR - LATE MORNING</h4><p>The park's best ride and gentle enough for everyone, grandparents included.</p></div></li><li><time>12:30</time><div><h4>INT. EXPLORER'S CLUB RESTAURANT - LUNCH</h4><p>Disney tags it as serving vegetarian food but does not list the dishes. Ask for the chef and say no egg. Disney suggests contacting the restaurant a day ahead.</p></div></li><li><time>14:00</time><div><h4>EXT. TOMORROWLAND AND GRIZZLY GULCH - AFTERNOON</h4><p>Hyperspace Mountain and Iron Man Experience need 102 cm. Big Grizzly Mountain needs 112 cm and RC Racer 120 cm. Ant-Man and the Jungle River Cruise have no limit.</p></div></li><li><time>17:30</time><div><h4>EXT. MAIN STREET, U.S.A. - DUSK</h4><p>The Christmas tree lighting, "A Holiday Wish-Come-True", with snow on Main Street. Times are posted in the park app on the day.</p></div></li><li><time>20:00</time><div><h4>EXT. CASTLE OF MAGICAL DREAMS - NIGHT</h4><p>"Momentous", the night show on the castle. Then the train home and late dosas at Saravanaa Bhavan, open until 10:30 pm.</p></div></li></ol>
+    <div class="trio"><div><h4>Vegetarian table</h4><p>No Indian vegetarian dish was found on Disney's 2026 menus. Carry snacks. Saravanaa Bhavan (4.5★): ghee roast dosa and the North Indian thali.</p></div><div><h4>For the grandparents</h4><p>The railroad, "it's a small world", the castle shows and Mystic Manor are all seated, with no height or fitness limits.</p></div></div>
+    <div class="alt">
+      <h3>Alternate takes</h3>
+      <p class="altl">Wednesday 30 December. Lantau, or a museum day in town. Pick one from each column; the red mark shows what the day page uses. Ratings are Google, read live on 12 December 2026.</p>
+      <div class="ocols"><div class="ocol"><h4>The main event</h4><div class="orow"><article class="oc pick"><h5>Hong Kong Disneyland, all day</h5><span class="badge">in the plan</span><div class="rt"><span class="star">4.5★</span> <span class="small">67,376</span></div><p>HK$669 to 939 adults, HK$499 to 705 children and seniors, by date tier.</p></article><article class="oc"><h5>Disneyland with Premier Access</h5><p>Skip the queues on 8 rides, from HK$429 a person in a reseller guide. Worth it only if waits pass 45 minutes.</p></article><article class="oc"><h5>Museum day in Tsim Sha Tsui East</h5><div class="rt"><span class="star">4.4★</span> <span class="small">and 4.2★</span></div><p>Science Museum and the Space Museum halls are free on Wednesdays. Science opens 10 am, Space 1 pm. Dome shows cost extra.</p></article><article class="oc"><h5>Hong Kong Palace Museum</h5><div class="rt"><span class="star">4.4★</span> <span class="small">5,335</span></div><p>Treasures from Beijing&#x27;s Forbidden City. HK$70, children 7 to 11 and seniors HK$35, under 7 free. Calm and step-free.</p></article></div></div><div class="ocol"><h4>Malls and shops</h4><div class="orow"><article class="oc pick"><h5>Main Street, U.S.A.</h5><span class="badge">in the plan</span><p>The park&#x27;s main shops. Buy at the end of the day so you are not carrying bags.</p></article><article class="oc"><h5>Citygate Outlets</h5><div class="rt"><span class="star">4.0★</span> <span class="small">16,495</span></div><p>One stop from Sunny Bay, if anyone missed it yesterday.</p></article><article class="oc"><h5>Elements</h5><div class="rt"><span class="star">4.1★</span> <span class="small">14,805</span></div><p>Above Kowloon Station, on the way home.</p></article><article class="oc"><h5>K11 Musea</h5><div class="rt"><span class="star">4.3★</span> <span class="small">8,740</span></div><p>Next to the museums, for the no-Disney version of the day.</p></article></div></div><div class="ocol"><h4>Lunch, inside Disneyland</h4><div class="orow"><article class="oc pick"><h5>Explorer&#x27;s Club Restaurant</h5><span class="badge">in the plan</span><div class="rt"><span class="star">3.8★</span> <span class="small">436</span></div><p>Disney tags it vegetarian. Ask for the chef and say no egg.</p></article><article class="oc"><h5>Royal Banquet Hall</h5><div class="rt"><span class="star">3.7★</span> <span class="small">389</span></div><p>A vegan menu is reported: mushroom pizza, beetroot and asparagus pasta. The report may be old.</p></article><article class="oc"><h5>Starliner Diner</h5><div class="rt"><span class="star">3.7★</span> <span class="small">1,288</span></div><p>Quick service in Tomorrowland. Garden salad; little else confirmed vegetarian.</p></article><article class="oc"><h5>Wayfinders&#x27; Table</h5><div class="rt"><span class="star">3.7★</span> <span class="small">351</span></div><p>This is what Google Maps now shows for the Tahitian Terrace, which guides call the Indian-vegetarian spot. Menu not confirmed.</p></article></div></div><div class="ocol"><h4>Dinner</h4><div class="orow"><article class="oc pick"><h5>Saravanaa Bhavan</h5><span class="badge">in the plan</span><div class="rt"><span class="star">4.5★</span> <span class="small">566</span></div><p>Pure veg dosas, open until 10:30 pm.</p></article><article class="oc"><h5>Woodlands</h5><div class="rt"><span class="star">4.6★</span> <span class="small">2,663</span></div><p>Pure veg, last orders around 10:30 pm.</p></article><article class="oc"><h5>Kailash Parbat</h5><div class="rt"><span class="star">4.4★</span> <span class="small">1,186</span></div><p>Pure veg. Open noon to 10 pm.</p></article></div></div></div>
+    </div>
+  </div>
+</section>
+<section class="day" id="day6">
+  <header class="dhead"><canvas class="fw day-fw" aria-hidden="true"></canvas>
+    <div class="dnum zh" aria-hidden="true">第六日</div>
+    <div class="dtext">
+      <p class="ddate">Day 6 &middot; Thursday 31 December</p>
+      <h2>Countdown</h2>
+      <p class="dlog">The last day of the year begins 400 metres above the harbour and ends at its edge, ten faces turned up as the sky over Victoria Harbour catches fire at midnight.</p>
+      <ul class="meta"><li><b>Pace</b> a morning out, a long rest, a late night</li><li><b>Crowds</b> the busiest night of the year. Roads close from about 6 pm.</li><li><b>Spend</b> about HK$1,500 for the Peak, plus the viewing pass</li></ul>
+      <button class="add" data-day="Day 6, Thursday 31 December: Countdown">Add something to this day</button>
+    </div>
+  </header>
+  <div class="dbody">
+    <ol class="scenes"><li><time>08:45</time><div><h4>INT. PEAK TRAM, LOWER TERMINUS - MORNING</h4><p>Timed tickets booked ahead. The tram climbs so steeply the towers seem to lean. Sit on the right going up, and go early: it is a holiday week.</p></div></li><li><time>09:30</time><div><h4>EXT. SKY TERRACE 428 - MORNING</h4><p>The whole harbour from above: the stage for tonight&#8217;s show. Cold in the wind.</p></div></li><li><time>12:30</time><div><h4>INT. WOODLANDS, WING ON PLAZA - LUNCH</h4><p>Tram down, Star Ferry across, and the thali on Mody Road.</p></div></li><li><time>14:00</time><div><h4>INT. MARCO POLO HONGKONG - AFTERNOON</h4><p>A proper rest. Tonight runs past midnight, so the grandparents and the 6-year-old sleep now. The older three can browse Harbour City downstairs.</p></div></li><li><time>18:00</time><div><h4>INT. KAILASH PARBAT, PRAT AVENUE - EARLY DINNER</h4><p>Chaat and chole bhature at six, then back to the hotel by 7:30 before police tighten the crowd control around the waterfront.</p></div></li><li><time>22:30</time><div><h4>EXT. HOTEL VIEWING AREA - NIGHT</h4><p>The Marco Polo&#8217;s New Year&#8217;s Eve viewing pass, reported from HK$300 a head. Ask the concierge now what it includes and where you stand. The public promenade fills by about 5 pm.</p></div></li><li><time>00:00</time><div><h4>EXT. VICTORIA HARBOUR - MIDNIGHT</h4><p>Ten, nine, eight. Past shows ran about 10 to 12 minutes. Then upstairs to bed, with no trains or crowds to fight.</p></div></li></ol>
+    <div class="trio"><div><h4>Vegetarian table</h4><p>Woodlands for lunch and Kailash Parbat for dinner, both fully vegetarian. If you choose the hotel&#8217;s New Year&#8217;s Eve dinner (reported from HK$698), get it in writing that it can be pure vegetarian with no egg.</p></div><div><h4>For the grandparents</h4><p>The Peak Tram is seated, and the evening never leaves the hotel. Their room is a lift ride away if midnight is too late.</p></div></div>
+    <div class="alt">
+      <h3>Alternate takes</h3>
+      <p class="altl">Thursday 31 December, New Year&#8217;s Eve. The Peak, then Tsim Sha Tsui. The Science Museum and Museum of Art are closed on Thursdays. Prices for the evening come from a December guide and are not confirmed. Pick one from each column; the red mark shows what the day page uses. Ratings are Google, read live on 12 December 2026.</p>
+      <div class="ocols"><div class="ocol"><h4>Where to watch at midnight</h4><div class="orow"><article class="oc pick"><h5>Marco Polo viewing pass</h5><span class="badge">in the plan</span><p>Your own hotel, on the harbour. Reported from HK$300 a head. Ask the concierge what it includes. Bed is a lift ride away.</p></article><article class="oc"><h5>Star Ferry countdown cruise</h5><p>Three hours on the water, about HK$688 a head. Seated, but cold: bring blankets. Book early.</p></article><article class="oc"><h5>Bauhinia countdown cruise</h5><p>Three hours with a live band and buffet, about HK$2,380 a head. Marketed to families and seniors. Check the buffet for vegetarian.</p></article><article class="oc"><h5>The promenade, free</h5><p>Avenue of Stars or the Tsim Sha Tsui waterfront. Arrive by 4 or 5 pm and stand for seven hours; police close it once full. Not for the grandparents or the 6-year-old.</p></article></div></div><div class="ocol"><h4>Malls and shops</h4><div class="orow"><article class="oc pick"><h5>Harbour City</h5><span class="badge">in the plan</span><p>Downstairs from the hotel, for the older three while the others rest.</p></article><article class="oc"><h5>K11 Musea</h5><div class="rt"><span class="star">4.3★</span> <span class="small">8,740</span></div><p>Waterfront mall with art and LEGOLAND Discovery. Busy tonight.</p></article><article class="oc"><h5>1881 Heritage</h5><div class="rt"><span class="star">4.2★</span> <span class="small">6,929</span></div><p>Old Marine Police headquarters, lit up for Christmas. A photo stop.</p></article><article class="oc"><h5>iSQUARE</h5><div class="rt"><span class="star">3.9★</span> <span class="small">11,387</span></div><p>Nathan Road, above the MTR. Chains and a cinema for a quiet afternoon.</p></article></div></div><div class="ocol"><h4>Lunch</h4><div class="orow"><article class="oc pick"><h5>Woodlands</h5><span class="badge">in the plan</span><div class="rt"><span class="star">4.6★</span> <span class="small">2,663</span></div><p>Pure veg. The thali, after the Peak.</p></article><article class="oc"><h5>Treehouse, Central</h5><div class="rt"><span class="star">4.7★</span> <span class="small">839</span></div><p>Fully vegetarian, near the Peak Tram. Burgers and pizza.</p></article><article class="oc"><h5>Saravanaa Bhavan</h5><div class="rt"><span class="star">4.5★</span> <span class="small">566</span></div><p>Pure veg dosas on Cameron Road.</p></article><article class="oc"><h5>Root Vegan, Central</h5><div class="rt"><span class="star">4.6★</span> <span class="small">467</span></div><p>Fully vegan, so no egg. Small dining room.</p></article></div></div><div class="ocol"><h4>Early dinner</h4><div class="orow"><article class="oc pick"><h5>Kailash Parbat</h5><span class="badge">in the plan</span><div class="rt"><span class="star">4.4★</span> <span class="small">1,186</span></div><p>Pure veg. Open from noon, so a 6 pm table is easy.</p></article><article class="oc"><h5>Sangeetha</h5><div class="rt"><span class="star">4.3★</span> <span class="small">1,815</span></div><p>Pure veg dosas from 6 pm.</p></article><article class="oc"><h5>The hotel&#8217;s New Year&#8217;s Eve dinner</h5><p>Reported from HK$698. Ask in writing for pure vegetarian with no egg.</p></article></div></div></div>
+    </div>
+  </div>
+</section>
+<section class="day" id="day7">
+  <header class="dhead">
+    <div class="dnum zh" aria-hidden="true">第七日</div>
+    <div class="dtext">
+      <p class="ddate">Day 7 &middot; Friday 1 January</p>
+      <h2>New Year</h2>
+      <p class="dlog">The city sleeps in. Ten travellers ride a tram through it, spend their tokens at the fair by the water, and watch the harbour one last time from a wheel in the sky.</p>
+      <ul class="meta"><li><b>Pace</b> slow, starting late</li><li><b>Holiday</b> New Year&#8217;s Day. Some small shops stay shut.</li><li><b>Spend</b> carnival entry and tokens, the wheel</li></ul>
+      <button class="add" data-day="Day 7, Friday 1 January: New Year">Add something to this day</button>
+    </div>
+  </header>
+  <div class="dbody">
+    <ol class="scenes"><li><time>11:00</time><div><h4>EXT. STAR FERRY, UPPER DECK - LATE MORNING</h4><p>A slow start after a late night, then across the harbour to Central.</p></div></li><li><time>11:30</time><div><h4>EXT. DING-DING TRAM, UPPER DECK - MIDDAY</h4><p>The double-decker street tram east to Wan Chai, a few dollars each. Front seats upstairs.</p></div></li><li><time>12:30</time><div><h4>INT. WOODLANDS, WAN CHAI - LUNCH</h4><p>The Hong Kong Island branch. Reviewers single out the family dosa, made to share. The entrance is on Jaffe Road, first floor.</p></div></li><li><time>14:30</time><div><h4>EXT. AIA CARNIVAL, CENTRAL HARBOURFRONT - AFTERNOON</h4><p>The winter fairground, open 22 December to 21 February: thrill rides, dodgems and game stalls on the waterfront. Entry is HK$95 to 115 by day; rides and games take tokens.</p></div></li><li><time>17:30</time><div><h4>EXT. HONG KONG OBSERVATION WHEEL - SUNSET</h4><p>Next door to the carnival. A closed, heated cabin as the sun goes down at about 5:50 pm.</p></div></li><li><time>20:00</time><div><h4>INT. WOODLANDS, WING ON PLAZA - FAREWELL DINNER</h4><p>Star Ferry home and one last thali. Pack tonight: the vans leave at 4:45 am.</p></div></li></ol>
+    <div class="trio"><div><h4>Vegetarian table</h4><p>Both meals are at fully vegetarian kitchens today. For a grander farewell, Rue du Liban (4.6★, Lebanese) is the alternative.</p></div><div><h4>For the grandparents</h4><p>The tram and the wheel are seated. At the carnival there are benches by the water.</p></div></div>
+    <div class="alt">
+      <h3>Alternate takes</h3>
+      <p class="altl">Friday 1 January, New Year&#8217;s Day, a public holiday. Hong Kong Island and West Kowloon. Holiday hours for shops and restaurants were not published. Pick one from each column; the red mark shows what the day page uses. Ratings are Google, read live on 12 December 2026.</p>
+      <div class="ocols"><div class="ocol"><h4>The main event</h4><div class="orow"><article class="oc pick"><h5>Tram, AIA Carnival and the wheel</h5><span class="badge">in the plan</span><div class="rt"><span class="star">4.2★</span> <span class="small">387</span></div><p>Entry HK$95 to 115 by day, plus tokens. The wheel is HK$20 for adults.</p></article><article class="oc"><h5>Hong Kong Palace Museum and M+</h5><div class="rt"><span class="star">4.4★</span> <span class="small">and 4.3★</span></div><p>M+ is open 10 am to 10 pm on New Year&#8217;s Day. The Palace Museum next door had not posted its 1 January hours. HK$70, concession HK$35, under 7 free.</p></article><article class="oc"><h5>Hong Kong Park and its aviary</h5><div class="rt"><span class="star">4.5★</span> <span class="small">2,410</span></div><p>Free, flat and green, with a walk-through aviary. The gentlest morning for the grandparents.</p></article><article class="oc"><h5>Ryze trampoline park</h5><div class="rt"><span class="star">4.3★</span> <span class="small">3,485</span></div><p>For the three older children. Quarry Bay. Holiday hours not confirmed; from about HK$160.</p></article></div></div><div class="ocol"><h4>Malls and shops</h4><div class="orow"><article class="oc"><h5>ifc mall</h5><div class="rt"><span class="star">4.2★</span> <span class="small">17,103</span></div><p>Next to the carnival and the Star Ferry pier. Apple store.</p></article><article class="oc"><h5>Pacific Place</h5><div class="rt"><span class="star">4.3★</span> <span class="small">10,268</span></div><p>Admiralty, between the Peak Tram and Hong Kong Park.</p></article><article class="oc"><h5>Times Square</h5><div class="rt"><span class="star">4.1★</span> <span class="small">16,144</span></div><p>Causeway Bay, LEGO store. The ding-ding tram goes there.</p></article><article class="oc"><h5>Hysan Place</h5><div class="rt"><span class="star">4.1★</span> <span class="small">8,314</span></div><p>Causeway Bay, Apple store and sports brands.</p></article></div></div><div class="ocol"><h4>Lunch</h4><div class="orow"><article class="oc pick"><h5>Woodlands, Wan Chai</h5><span class="badge">in the plan</span><div class="rt"><span class="star">4.5★</span> <span class="small">1,758</span></div><p>Pure veg. The family dosa.</p></article><article class="oc"><h5>Treehouse, Central</h5><div class="rt"><span class="star">4.7★</span> <span class="small">839</span></div><p>Fully vegetarian. Burgers and pizza. 45 Pottinger Street, open 10 am to 10 pm.</p></article><article class="oc"><h5>Root Vegan, Central</h5><div class="rt"><span class="star">4.6★</span> <span class="small">467</span></div><p>Fully vegan, so no egg. Dan dan noodles and curries. Small dining room.</p></article><article class="oc"><h5>LockCha Tea House</h5><div class="rt"><span class="star">4.4★</span> <span class="small">556</span></div><p>Vegetarian dim sum in Hong Kong Park. Ask which dishes contain egg.</p></article></div></div><div class="ocol"><h4>Dinner</h4><div class="orow"><article class="oc pick"><h5>Woodlands, Tsim Sha Tsui</h5><span class="badge">in the plan</span><div class="rt"><span class="star">4.6★</span> <span class="small">2,663</span></div><p>The farewell thali.</p></article><article class="oc"><h5>Rue du Liban</h5><div class="rt"><span class="star">4.6★</span> <span class="small">461</span></div><p>Lebanese, for a sit-down New Year&#8217;s Day dinner. A mixed kitchen: check for egg and meat.</p></article><article class="oc"><h5>Maison Libanaise</h5><div class="rt"><span class="star">4.4★</span> <span class="small">1,157</span></div><p>Lebanese in SoHo. Hummus, baba ganoush, labneh. Dinner only; phone to confirm New Year&#8217;s Day.</p></article></div></div></div>
+    </div>
+  </div>
+</section>
+<section class="day" id="day8">
+  <header class="dhead">
+    <div class="dnum zh" aria-hidden="true">第八日</div>
+    <div class="dtext">
+      <p class="ddate">Day 8 &middot; Saturday 2 January</p>
+      <h2>Fade Out</h2>
+      <p class="dlog">The city is still dark when the vans pull away. Ten passports, more bags than they arrived with, and a harbour that keeps its lights on until they are gone.</p>
+      <ul class="meta"><li><b>Pace</b> an early start, then rest on the plane</li><li><b>Flight</b> Air India, 8:15 am, lands Delhi 12:05 pm</li><li><b>Spend</b> airport vans only</li></ul>
+      <button class="add" data-day="Day 8, Saturday 2 January: Fade Out">Add something to this day</button>
+    </div>
+  </header>
+  <div class="dbody">
+    <ol class="scenes"><li><time>04:45</time><div><h4>EXT. HOTEL FORECOURT - BEFORE DAWN</h4><p>Two pre-booked vans. Trains do not run this early. Ask the hotel for breakfast boxes the night before, and say vegetarian with no egg.</p></div></li><li><time>05:30</time><div><h4>INT. AIRPORT, CHECK-IN HALL - DAWN</h4><p>Check in for the 8:15 am flight. Return the Octopus cards at the Airport Express counter for the deposit and unused balance.</p></div></li><li><time>06:15</time><div><h4>INT. SECURITY - MORNING</h4><p>Each passenger may carry at most two power banks, in hand baggage only, and may not use them on board. Spread the family's power banks across ten bags.</p></div></li><li><time>06:45</time><div><h4>INT. DEPARTURES - MORNING</h4><p>No Indian vegetarian restaurant was confirmed airside. The hotel boxes and the pre-ordered vegetarian meal on board cover breakfast.</p></div></li><li><time>08:15</time><div><h4>EXT. RUNWAY - TAKE-OFF</h4><p>Six hours and twenty minutes home, with the clocks going back. Roll credits.</p></div></li><li><time>12:05</time><div><h4>INT. DELHI AIRPORT, CUSTOMS - MIDDAY</h4><p>Keep receipts for anything bought in Hong Kong. Go through the red channel if one person's purchases pass ₹75,000.</p></div></li></ol>
+    <div class="trio"><div><h4>Vegetarian table</h4><p>Order Hindu vegetarian or Jain meals with Air India when booking, for both flights.</p></div><div><h4>For the grandparents</h4><p>Request wheelchair assistance at booking if the walk to the gate would be tiring. It is free.</p></div></div>
+    <div class="alt">
+      <h3>Alternate takes</h3>
+      <p class="altl">Saturday 2 January. The airport, for the 8:15 am flight. Pick one from each column; the red mark shows what the day page uses. Ratings are Google, read live on 12 December 2026.</p>
+      <div class="ocols"><div class="ocol"><h4>Getting there</h4><div class="orow"><article class="oc pick"><h5>Two pre-booked vans</h5><span class="badge">in the plan</span><p>Door to door with all the bags. Leave by 4:45 am.</p></article><article class="oc"><h5>Three red taxis</h5><p>Roughly HK$265 to 350 each to the airport. Only red city taxis; ask the hotel to call them.</p></article><article class="oc"><h5>Airport Express</h5><p>Group tickets make it cheaper, but check the first train time. With luggage and grandparents, vans are simpler.</p></article></div></div><div class="ocol"><h4>Breakfast</h4><div class="orow"><article class="oc pick"><h5>Hotel breakfast boxes</h5><span class="badge">in the plan</span><p>Order the night before: vegetarian, no egg.</p></article><article class="oc"><h5>Blue Bottle Coffee</h5><p>Airside, from 6 am. Check pastries for egg.</p></article><article class="oc"><h5>Pret A Manger</h5><p>From 6:30 am on Level 5, 7 am airside on Level 7. Check sandwiches for egg.</p></article><article class="oc"><h5>Plane Food To Go</h5><p>Airside, open 24 hours, with vegetarian choices listed.</p></article></div></div><div class="ocol"><h4>At the airport</h4><div class="orow"><article class="oc"><h5>Plaza Premium Lounge</h5><p>About HK$352 a person for 3 hours through resellers. Food and showers.</p></article><article class="oc"><h5>Amex Centurion Lounge</h5><p>Only for Amex Platinum Charge holders. Ask Amex before you fly whether yours qualifies and how many guests it covers.</p></article><article class="oc"><h5>Return the Octopus cards</h5><p>At the Airport Express counter, for the HK$50 deposits and any balance.</p></article></div></div><div class="ocol"><h4>In the air</h4><div class="orow"><article class="oc pick"><h5>Pre-ordered vegetarian meal</h5><span class="badge">in the plan</span><p>Hindu vegetarian or Jain, chosen when booking with Air India.</p></article><article class="oc"><h5>Hand baggage</h5><p>New gadgets charged and in hand baggage. At most two power banks each.</p></article></div></div></div>
+    </div>
+  </div>
+</section>
+<section class="band paper " id="the-vegetarian-table-what-to"><div class="wrap">
+  <h2>The vegetarian table: what to order</h2>
+  <p class="lede">Pure vegetarian here means no meat, chicken, beef, fish or egg. Google ratings were read live on 12 December 2026. The dishes are the ones reviewers praise most often, gathered from Google, HappyCow, Spinach Guide and press reviews. Prices come from reviews of mixed age, so expect a little more.</p>
+  <div class="cols">
+  <div>
+  <div class="scroll"><table class="tight stack">
+    <tr><th>Restaurant</th><th>Google</th><th>Best dishes, according to reviews</th><th>How it is, and what to watch</th></tr>
+    <tr><td><b>Woodlands</b><br><span class="small">Wing On Plaza, 62 Mody Rd. Tel 2369 3718</span></td><td><span class="star">4.6★</span><br><span class="small">2,663</span></td><td>Daily thali with refills (HK$77 to 135), paper masala dosa (HK$85 to 95), onion rava dosa, pani puri, sev puri, vada pav, gobi Manchurian, bhindi masala.</td><td>100% vegetarian since 1981, Jain on request. The favourite of the trip. Poori can be greasy and service slows when full. Open 11:30 to 3:30 and 6:30 to 10:30.</td></tr>
+    <tr><td><b>Kailash Parbat</b><br><span class="small">302 Multifield Plaza, 3 Prat Ave</span></td><td><span class="star">4.4★</span><br><span class="small">1,186</span></td><td>Chole bhature (the top pick, about HK$95), chaat platter, tikki chaat, crispy corn basket, paneer lababdar, veg biryani, mango lassi.</td><td>Pure vegetarian Sindhi and North Indian street food with Jain options. Some dishes are oily; one reviewer found the pav bhaji ordinary. Book at weekends.</td></tr>
+    <tr><td><b>Saravanaa Bhavan</b><br><span class="small">3/F, 38 Cameron Rd. Tel 2566 7577</span></td><td><span class="star">4.5★</span><br><span class="small">566</span></td><td>Ghee roast dosa, pav bhaji dosa, paneer dosa, North Indian thali (about HK$156), Mysore bonda, dahi puri.</td><td>The South Indian chain, open 11 am to 10:30 pm daily. One reviewer had a poor uttapam and slow service. Not the "Saravana" in Chungking Mansions, which serves meat.</td></tr>
+    <tr><td><b>Sangeetha</b><br><span class="small">UG, Wing On Plaza, 62 Mody Rd</span></td><td><span class="star">4.3★</span><br><span class="small">1,815</span></td><td>Dosas, which reviewers call very crisp, uthappam, South Indian set meal (about HK$75), mango lassi, filter coffee.</td><td>South Indian with some Gujarati dishes and Jain options. Service is uneven.</td></tr>
+    <tr><td><b>Woodlands, Wan Chai</b><br><span class="small">1/F, 20 Luard Rd, door on Jaffe Rd</span></td><td><span class="star">4.5★</span><br><span class="small">1,758</span></td><td>The family dosa for sharing, South Indian thali, uttapam, vada pav, lassi. Dishes HK$60 to 120.</td><td>The Hong Kong Island branch, for day 7. The entrance is hard to spot. Open 11:30 to 3 and 6 to 10:30.</td></tr>
+    <tr><td><b>Po Lin Monastery</b><br><span class="small">Ngong Ping, Lantau</span></td><td><span class="star">4.0★</span><br><span class="small">848</span></td><td>One set meal, about HK$150: soup, vegetables, tofu and rice. No single standout dish.</td><td>Big portions, quick, plain. Cash only. Avoid the desserts; staff are not always sure what is in them.</td></tr>
+    <tr><td><b>Chi Lin Vegetarian</b><br><span class="small">Nan Lian Garden. Tel 3658 9388</span></td><td><span class="star">4.1★</span><br><span class="small">715</span></td><td>Mushroom dishes, pine-seed and ginger fried rice, vegetable dumpling noodles, braised taro.</td><td>For the grandparents&#8217; garden morning on day 2. Sources disagree on opening days, so phone. Ask about egg in noodles.</td></tr>
+    <tr><td><b>Treehouse</b><br><span class="small">Basement, 36 Nathan Rd, TST</span></td><td><span class="star">4.7★</span><br><span class="small">237</span></td><td>Wraps, grain bowls, burgers, the falafel platter and sweet-potato fries.</td><td>Fully vegetarian and quick, open 11 am to 9 pm. Shared tables, and one reviewer found it pricey. The backup for any night.</td></tr>
+  </table></div>
+  </div>
+  <div>
+    <h3>Show this card</h3>
+    <div class="card2 zh">我們吃素。<br>不吃肉、雞、牛、豬、魚、海鮮。<br><b>不吃雞蛋。</b><br>可以吃牛奶、芝士、牛油。<br>請不要用蠔油、魚露、肉湯、豬油。</div>
+    <p class="small">It says: we are vegetarian; no meat, chicken, beef, pork, fish or seafood; no egg; milk, cheese and butter are fine; please do not use oyster sauce, fish sauce, meat stock or lard. Ask a Chinese speaker to check it before printing.</p>
+    <div class="note"><h3>Dropped from the first cut</h3><p>LockCha Tea House: one source says its menu marks egg dishes, another says it uses none, so it is no longer a planned meal.</p></div>
+    <div class="note"><h3>Closed, so cross them off</h3><p>Branto, Veda, Mana! in Central, and Cali-Mex in Tsim Sha Tsui.</p></div>
+  </div>
+  </div>
+</div></section><section class="band paper " id="italian-lebanese-and-mexican"><div class="wrap">
+  <h2>Italian, Lebanese and Mexican nights</h2>
+  <p class="lede">None of these kitchens is fully vegetarian, so every order needs the same three questions: is there egg in it, was it cooked in meat stock or lard, and does it share a fryer with meat? Phone ahead for a table for ten. Ratings marked live were read on Google on 12 December 2026. Mexican is the weak link: if Tequila Mex cannot answer the stock question, eat at Treehouse that night.</p>
+  <div class="scroll"><table class="tight stack">
+    <tr><th>Restaurant</th><th>Google</th><th>What to order</th><th>Egg and meat warnings</th><th>How it is</th></tr>
+    <tr class="grp"><td colspan="5">Italian</td></tr>
+    <tr><td><b>Pici</b><br><span class="small">Hart Avenue, TST. Tel 2771 2231. Day 3</span></td><td><span class="star">4.7★</span> <span class="small">2,163, live</span></td><td>Hand-made pasta from a menu that changes monthly. Cheese and black pepper ravioli and pappardelle have been on it. The vegetarian dishes could not be read in advance.</td><td>Fresh pasta is often made with egg. Ask which shapes are egg-free. Skip the tiramisu.</td><td>The best-rated Italian in the area, casual and lively. Book ahead for ten at 7:30; walk-ins wait at peak hours.</td></tr>
+    <tr><td><b>PizzaExpress</b><br><span class="small">Tsim Sha Tsui branches</span></td><td><span class="star">4.1★</span> <span class="small">504, live</span></td><td>Margherita and vegetable pizzas, dough balls. A vegetarian menu is reported at all Hong Kong branches.</td><td>Ask about egg in desserts and dressings.</td><td>Familiar and child-proof. The fallback if Pici cannot seat ten or confirm egg-free pasta.</td></tr>
+    <tr><td><b>Sabatini</b><br><span class="small">Royal Garden, 69 Mody Rd. Tel 2733 2000</span></td><td><span class="star">4.4★</span> <span class="small">657</span></td><td>A separate plant-based "Go Green" menu.</td><td>Egg and cheese on that menu were not confirmed. Ask when booking.</td><td>Formal and expensive. A grown-ups&#8217; night out, not a family table.</td></tr>
+    <tr class="grp"><td colspan="5">Lebanese and Middle Eastern</td></tr>
+    <tr><td><b>Bushra</b><br><span class="small">66 Mody Rd, TST East. Day 4</span></td><td><span class="star">4.4★</span> <span class="small">655, live</span></td><td>Mezze platter (about HK$198), hummus, falafel pita, fattoush and tabbouleh (HK$108), muhammara (HK$118), aubergine salad.</td><td>Halal kitchen that also grills meat. Ask whether the falafel fryer is shared.</td><td>Two floors and a terrace with a harbour view, open late, room for a big group. Reviewers like the mezze most.</td></tr>
+    <tr><td><b>Rue du Liban</b><br><span class="small">22 Hillwood Rd, TST. Tel 2310 2922</span></td><td><span class="star">4.6★</span> <span class="small">461, live</span></td><td>Moutabal, the smoky aubergine dip that is its bestseller (HK$94), and a weekday set lunch from HK$108 with several vegetarian choices.</td><td>Mixed kitchen. Same fryer question.</td><td>Smaller and quieter than Bushra, with the higher rating. The alternative for day 7.</td></tr>
+    <tr><td><b>Falafel TLV</b><br><span class="small">81 Chatham Rd South, TST</span></td><td><span class="star">4.4★</span> <span class="small">248</span></td><td>Falafel pita and hummus plates.</td><td>Its Central branch sells chicken, so cross-contact is possible.</td><td>A cheap, quick counter. Too small for ten at once; good for takeaway.</td></tr>
+    <tr class="grp"><td colspan="5">Mexican</td></tr>
+    <tr><td><b>Tequila Mex</b><br><span class="small">33 Chatham Rd South, TST East. Day 2</span></td><td><span class="star">4.1★</span> <span class="small">626, live</span></td><td>Vegetarian quesadillas, nachos (about HK$69), bean burritos. Reviewers mention a vegetable and nut patty wrap.</td><td>Meat-heavy menu. Beans and rice are often cooked with lard or chicken stock, so ask.</td><td>The most established Mexican place nearby, part bar. Mains about HK$100. Book ahead for a Sunday.</td></tr>
+    <tr><td><b>Caliente</b><br><span class="small">6 Knutsford Terrace, TST</span></td><td><span class="star">4.1★</span> <span class="small">358</span></td><td>Vegetable quesadillas and a burrito.</td><td>Same lard and stock question.</td><td>A bar with loud music at night, and mixed reviews for its vegetarian dishes. Second choice.</td></tr>
+  </table></div>
+  </div></section><section class="band paper " id="the-shopping-reel"><div class="wrap">
+  <h2>The shopping reel</h2>
+  <p class="lede">Gadgets, sneakers, toys and malls, with Google ratings read live on 12 December 2026. Most shops open around 11 am and close between 9 and 10 pm. Hours for 26 December and 1 January, both public holidays, were not published, and small stalls may stay shut. Check before a special trip.</p>
+  <div class="cols">
+  <div>
+  <div class="scroll"><table class="tight stack">
+    <tr><th>Stop</th><th>Google</th><th>What it is for, and what shoppers say</th></tr>
+    <tr><td><b>Golden Computer Arcade</b><br><span class="small">Sham Shui Po. Day 2</span></td><td><span class="star">4.0★</span> <span class="small">15,871</span></td><td>Floors of small stalls: gaming gear, keyboards, PC parts, consoles, cables. Prices vary stall to stall, so compare. Bargaining works here, not in chain stores.</td></tr>
+    <tr><td><b>Sneakers Street</b><br><span class="small">Fa Yuen St, Mong Kok. Day 2</span></td><td><span class="star">4.1★</span> <span class="small">8,296</span></td><td>Fifty or more sports-shoe shops in a few blocks: Nike, adidas, New Balance, Puma. Good prices on older models. Returns are rare, and fakes of hyped models are a risk.</td></tr>
+    <tr><td><b>Sino Centre</b><br><span class="small">582 Nathan Rd, Mong Kok. Day 2</span></td><td><span class="star">4.0★</span> <span class="small">1,022</span></td><td>Anime figures, trading cards, games and collectables, with a Hot Toys showroom upstairs. Cramped, and some stall owners are brusque.</td></tr>
+    <tr><td><b>Langham Place</b><br><span class="small">Mong Kok. Day 2</span></td><td><span class="star">4.1★</span> <span class="small">7,609</span></td><td>A 15-floor mall with a LEGO Certified Store and a Christmas display. A warm place for a break between street shops.</td></tr>
+    <tr><td><b>Apple Canton Road</b><br><span class="small">100 Canton Rd, TST. Day 1</span></td><td><span class="star">4.1★</span> <span class="small">2,377</span></td><td>The official store, open 10 am to 10 pm. Fixed prices and no bargaining, but no tax either.</td></tr>
+    <tr><td><b>K11 Art Mall and K11 Musea</b><br><span class="small">TST. Day 2</span></td><td><span class="star">4.3★</span> <span class="small">8,740</span></td><td>Pop Mart for Labubu and blind boxes in K11 Art Mall. K11 Musea, on the waterfront, has the LEGOLAND Discovery Centre (3.9★), which suits children under 10.</td></tr>
+    <tr><td><b>DJI and Hasselblad store</b><br><span class="small">129 Nathan Rd, TST. Day 2</span></td><td><span class="star">4.6★</span> <span class="small">205</span></td><td>The official shop for Osmo pocket cameras and action cameras. Another authorised DJI store is on Russell Street, Causeway Bay (4.8★).</td></tr>
+    <tr><td><b>Citygate Outlets</b><br><span class="small">Tung Chung. Day 4</span></td><td><span class="star">4.0★</span> <span class="small">16,495</span></td><td>Outlet stores for Nike, adidas, New Balance and fashion brands, listed at 30 to 70% off. The discount levels were not independently checked.</td></tr>
+    <tr><td><b>Harbour City</b><br><span class="small">Canton Rd, TST. Day 1</span></td><td>rating not read</td><td>The largest mall, with a "Cloverwood Christmas" display this year. Sports and toy stores, and Green Common for a plant-based meal.</td></tr>
+  </table></div>
+  <p class="small"><b>Avoid</b> the unbranded camera and electronics shops on Nathan Road with no prices in the window. Hong Kong's Consumer Council and the South China Morning Post have recorded tourists overcharged by thousands of dollars there. Buy electronics from brand stores or the Fortress and Broadway chains.</p>
+  </div>
+  <div>
+    <div class="box"><h3>Hard to find, or cheaper than in India</h3>
+    <ul>
+      <li><b>Nintendo Switch 2:</b> HK$3,700 (about ₹43,600). Not officially sold in India, where grey-market units run ₹55,000 to 70,000 without warranty.</li>
+      <li><b>DJI Osmo Pocket 4:</b> HK$3,489 (about ₹41,100) for the standard kit.</li>
+      <li><b>iPhone:</b> iPhone 17 from HK$6,899 on Apple's Hong Kong site. Hong Kong iPhones take one physical SIM plus an eSIM. Ask Apple whether the warranty is honoured in India before buying.</li>
+      <li><b>Pop Mart and Labubu,</b> LEGO exclusives, anime figures and Japanese trading cards.</li>
+      <li><b>Sneakers:</b> wider size runs and regional releases than Indian stores carry.</li>
+    </ul>
+    <p class="small">India prices for most items were not checked, so compare on your phone before paying. Chargers sold here have Hong Kong's three-pin plug.</p></div>
+    <div class="note"><h3>Bringing it home</h3>
+    <ul>
+      <li><b>Duty-free allowance:</b> ₹75,000 a person under India's 2026 baggage rules, not poolable. Whether children get the full amount was not confirmed.</li>
+      <li><b>One new laptop</b> per adult is reported to be duty-free on top of that.</li>
+      <li><b>Do not buy a drone.</b> India has banned importing finished drones since 2022, with no exception for travellers.</li>
+      <li><b>Power banks:</b> two per passenger at most when leaving Hong Kong, hand baggage only.</li>
+      <li>E-cigarettes and satellite phones cannot be brought into India.</li>
+    </ul></div>
+  </div>
+  </div>
+</div></section><section class="band paper " id="what-the-critics-say-the-fun"><div class="wrap">
+  <h2>What the critics say: the fun</h2>
+  <p class="lede">Google ratings read live on 12 December 2026. Tickets in Hong Kong dollars; adult means 12 and over, child 3 to 11.</p>
+  <div class="scroll"><table class="tight stack">
+    <tr><th>Place</th><th>Google</th><th>Tickets</th><th>Visitors praise</th><th>Visitors complain about</th></tr>
+    <tr><td><b>Hong Kong Disneyland</b><br><span class="small">Day 5. TripAdvisor 4.2</span></td><td><span class="star">4.5★</span> <span class="small">67,376</span></td><td>Adult 669 to 939, child or senior 499 to 705, in four date tiers.</td><td>Short waits compared with other Disney parks, the new World of Frozen, shows, and the Christmas decorations.</td><td>Crowds on holidays, food prices, and a smaller park with fewer big rides.</td></tr>
+    <tr><td><b>Ocean Park</b><br><span class="small">Day 3</span></td><td><span class="star">4.3★</span> <span class="small">34,157</span></td><td>Adult 538, child 269. Queue-skip pass 320.</td><td>Pandas, the aquarium, sea views from the cable car, and proper thrill rides for teenagers.</td><td>Hilly and spread out; most thrill rides need 120 cm or more.</td></tr>
+    <tr><td><b>Water World Ocean Park</b><br><span class="small">Not in the plan</span></td><td><span class="star">4.1★</span> <span class="small">840</span></td><td>Summer prices: adult 272 to 388, child 138 to 272. Separate from Ocean Park.</td><td>Indoor and outdoor slides, wave pool and lazy river; a rare year-round water park.</td><td>Appears to close for the winter: reseller tickets end on 20 December.</td></tr>
+    <tr><td><b>Ngong Ping 360</b><br><span class="small">Day 4</span></td><td><span class="star">4.5★</span> <span class="small">19,134</span></td><td>Return: adult 295, child 150, senior 155. Glass-floor cabin 365 and 220.</td><td>The 25-minute ride itself, with sea and mountain views.</td><td>Long queues without a booking; it stops in high wind.</td></tr>
+    <tr><td><b>Tian Tan Buddha</b><br><span class="small">Day 4. TripAdvisor 4.5</span></td><td><span class="star">4.6★</span> <span class="small">19,977</span></td><td>Free.</td><td>The scale of the statue and the hilltop setting.</td><td>Fog, 268 steps, and souvenir prices in the village.</td></tr>
+    <tr><td><b>Peak Tram and Sky Terrace 428</b><br><span class="small">Day 6</span></td><td><span class="star">4.3★</span> <span class="small">26,221</span></td><td>Tram return with terrace: adult 182, child or senior 118.</td><td>A steep, historic ride and the classic skyline view (terrace 4.5★).</td><td>Queues at sunset and on holidays; no view in fog.</td></tr>
+    <tr><td><b>AIA Carnival</b><br><span class="small">Day 7. Central Harbourfront</span></td><td><span class="star">4.2★</span> <span class="small">387</span></td><td>22 Dec to 21 Feb. Entry 95 to 115 by day, plus tokens.</td><td>Fairground rides and game stalls with the skyline behind them.</td><td>Tokens add up quickly, and queues on public holidays.</td></tr>
+    <tr><td><b>Star Ferry</b><br><span class="small">Days 1, 6 and 7</span></td><td><span class="star">4.5★</span> <span class="small">5,027</span></td><td>A few dollars each way.</td><td>The cheapest great view in the city.</td><td>Short, and it can be choppy.</td></tr>
+    <tr><td><b>Hong Kong Observation Wheel</b><br><span class="small">Day 7</span></td><td><span class="star">4.5★</span> <span class="small">195</span></td><td>Adult 20, child 10.</td><td>Very cheap for a harbour view from an enclosed cabin.</td><td>Small cabins and a queue at night.</td></tr>
+    <tr><td><b>Nan Lian Garden and Chi Lin Nunnery</b><br><span class="small">Day 2, for the grandparents</span></td><td><span class="star">4.6★</span> and <span class="star">4.7★</span></td><td>Free.</td><td>Calm, beautifully kept, flat paths, timber halls and lotus ponds.</td><td>No picnics or loud play; photography is restricted in the halls.</td></tr>
+  </table></div>
+  <div class="cols">
+    <div class="note"><h3>Who can ride what</h3><p><b>Disneyland:</b> Sliding Sleighs 95 cm; Hyperspace Mountain and Iron Man 102 cm; Big Grizzly Mountain 112 cm; RC Racer 120 cm. <b>Ocean Park:</b> Arctic Blast 100 cm; Flying Swing 122 cm; The Flash 137 cm and age 12; Hair Raiser 140 cm. These come from fan guides, not the parks' own pages. Measure the children before the trip.</p></div>
+    <div class="note"><h3>Looked at and left out</h3><p>A Shenzhen day trip, because Indian passports need a Chinese visa. A Macau day trip, a long day of border queues for ten. Wetland Park, with its galleries closed. sky100, still closed. Beaches, too cold.</p></div>
+  </div>
+</div></section><section class="band paper " id="the-budget-and-what-to-do-ne"><div class="wrap">
+  <h2>The budget, and what to do next</h2>
+  <div class="cols">
+    <div>
+      <div class="scroll"><table class="stack">
+        <tr><th>For all ten people</th><th class="n">Hong Kong dollars</th><th class="n">Rupees</th></tr>
+        <tr><td>Flights, Air India nonstop</td><td class="n"></td><td class="n">7.71 lakh</td></tr>
+        <tr><td>Disneyland: 5 adults, 3 children, 2 seniors</td><td class="n">5,840 to 8,220</td><td class="n">0.69 to 0.97 lakh</td></tr>
+        <tr><td>Ocean Park: 7 adults, 3 children</td><td class="n">4,573</td><td class="n">0.54 lakh</td></tr>
+        <tr><td>Ngong Ping 360 cable car</td><td class="n">2,235</td><td class="n">0.26 lakh</td></tr>
+        <tr><td>Peak Tram, Sky Terrace and Observation Wheel</td><td class="n">1,700</td><td class="n">0.20 lakh</td></tr>
+        <tr><td>AIA Carnival entry and tokens, an estimate</td><td class="n">1,500 to 3,000</td><td class="n">0.18 to 0.35 lakh</td></tr>
+        <tr><td>New Year&#8217;s Eve: hotel viewing pass or ferry cruise</td><td class="n">3,000 to 6,900</td><td class="n">0.35 to 0.81 lakh</td></tr>
+        <tr><td>Food, an estimate of HK$350 to 450 a person a day</td><td class="n">25,000 to 32,000</td><td class="n">2.95 to 3.77 lakh</td></tr>
+        <tr><td>Airport vans, MTR and taxis, an estimate</td><td class="n">6,000 to 9,000</td><td class="n">0.7 to 1.1 lakh</td></tr>
+        <tr><td><b>Everything except the hotel</b></td><td class="n"></td><td class="n"><b>13.6 to 15.7 lakh</b></td></tr>
+      </table></div>
+      <div class="scroll"><table class="stack">
+        <tr><th>Whole trip, by hotel</th><th class="n">3 rooms, 7 nights</th><th class="n">Trip total</th><th class="n">Per person</th></tr>
+        <tr><td>Ocean Park Marriott <span class="small">two-guest rate</span></td><td class="n">from 6.57 lakh</td><td class="n">from 20.2 to 22.3 lakh</td><td class="n">from 2.0 lakh</td></tr>
+        <tr><td><b>Marco Polo Hongkong</b> <span class="small">estimated for ten</span></td><td class="n"><b>about 8.3 lakh</b></td><td class="n"><b>21.9 to 24.0 lakh</b></td><td class="n"><b>2.2 to 2.4 lakh</b></td></tr>
+        <tr><td>Kowloon Shangri-La <span class="small">two-guest rate</span></td><td class="n">from 12.19 lakh</td><td class="n">from 25.8 to 27.9 lakh</td><td class="n">from 2.6 lakh</td></tr>
+        <tr><td>Sheraton Hong Kong <span class="small">two-guest rate</span></td><td class="n">from 12.52 lakh</td><td class="n">from 26.1 to 28.2 lakh</td><td class="n">from 2.6 lakh</td></tr>
+      </table></div>
+      <p class="small">Converted at 1 Hong Kong dollar = ₹11.79 (12 December 2026). "From" rows price all three rooms at the two-guest rate; family rooms and suites cost more and need a quote. Hotel rates may exclude tax and service charge. Shopping, insurance and tips are not included.</p>
+    </div>
+    <div>
+      <div class="box"><h3>Book in this order</h3>
+      <ul>
+        <li><b>Today:</b> flights, as two bookings of five. Holiday seats are going fast.</li>
+        <li><b>Today:</b> email the Marco Polo and two other hotels for a three-room quote, and ask the Marco Polo for ten New Year&#8217;s Eve viewing passes.</li>
+        <li><b>This week:</b> Pre-arrival Registration for all ten passports, and travel insurance.</li>
+        <li><b>This week:</b> dated tickets for Ocean Park (28 Dec), Ngong Ping 360 (29 Dec), Disneyland with park reservation (30 Dec) and the Peak Tram (31 Dec, 8:45 am).</li>
+        <li><b>This week:</b> tables for ten at Kailash Parbat (27th lunch, 31st at 6 pm), Tequila Mex (27th), Pici (28th), Bushra (29th), Woodlands (26th, 31st lunch, 1st dinner) and Woodlands Wan Chai (1st lunch).</li>
+        <li><b>Mid-December:</b> watch for the Tourism Board&#8217;s fireworks announcement and the police and MTR crowd notices.</li>
+        <li><b>24 December:</b> check the nine-day weather forecast.</li>
+        <li><b>On arrival:</b> Octopus cards at the airport, HK$50 refundable deposit each.</li>
+      </ul></div>
+      <div class="note"><h3>Not confirmed, so check before paying</h3>
+      <ul>
+        <li>That the harbour fireworks go ahead, and what the hotel&#8217;s viewing pass costs and includes.</li>
+        <li>That each hotel&#8217;s family room sleeps four with a 14-year-old, and its price.</li>
+        <li>Disneyland&#8217;s price tier for 30 December, and both parks&#8217; hours that week.</li>
+        <li>New Year&#8217;s Day hours for shops and restaurants.</li>
+        <li>Which Amex card you hold, and egg-free dishes at the mixed kitchens.</li>
+        <li>The grandparents&#8217; ages for senior fares, and the children&#8217;s heights for rides.</li>
+      </ul></div>
+    </div>
+  </div>
+  <p class="small">Sources: Google Flights, Google Hotels and Google Maps (read 12 Dec 2026); Hong Kong Observatory climate normals and winter outlook; WinterFest and New Year&#8217;s Eve guides (Dec 2026); M+, Palace Museum and LCSD museum pages; Marriott, Shangri-La, Marco Polo, Park Hotel and Hotel ICON room pages; Trip.com; American Express India and Marriott Bonvoy benefit pages; HappyCow, Spinach Guide, Wanderlog, SCMP and Time Out restaurant reviews; Ngong Ping 360, MTR, Ocean Park and Hong Kong Disneyland pages; Queue-Times crowd forecasts; RTHK; Apple Hong Kong; reports on India's Baggage Rules 2026.</p>
+</div></section>
+
+<section class="band finale" id="add"><div class="wrap">
+  <h2>Want to add something?</h2>
+  <p>A place the children found, a restaurant a friend swears by, a change of plan for the grandparents. Write it here and it goes to the trip&#8217;s agent by email.</p>
+  <button class="btn red" type="button" data-open>Write a note</button>
+  <p class="hint">Or email <span class="addr">parvagent08@gmail.com</span> directly.</p>
+</div></section>
+
+<section class="endcard" id="credits" aria-label="End credits">
+  <canvas class="day-fw" aria-hidden="true"></canvas>
+  <p class="pre">Starring two grandparents, four parents and four children aged 14, 11, 11 and 6</p>
+  <p class="by">A Hong Kong New Year, planned by</p>
+  <h2 class="name">Parv</h2>
+  <div class="rule" aria-hidden="true"></div>
+  <p class="zh">香港七夜</p>
+</section>
+
+<button class="fab" type="button" data-open aria-label="Want to add something? Email the agent">Want to add something?</button>
+
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-t">
+  <form id="note-form">
+    <button class="x" type="button" id="note-close" aria-label="Close">&times;</button>
+    <h3 id="sheet-t">Add something to the trip</h3>
+    <p class="hint" style="margin-top:0">This opens your email app with the note written out, addressed to <span class="addr">parvagent08@gmail.com</span>. Nothing is sent until you press send there.</p>
+    <label for="note-day">Which part of the trip?</label>
+    <select id="note-day"><option>The whole trip</option><option>Day 1, Saturday 26 December: The Harbour</option><option>Day 2, Sunday 27 December: Neon and Sneakers</option><option>Day 3, Monday 28 December: Ocean&#x27;s Ten</option><option>Day 4, Tuesday 29 December: The Giant and the Outlets</option><option>Day 5, Wednesday 30 December: A Disney Christmas</option><option>Day 6, Thursday 31 December: Countdown</option><option>Day 7, Friday 1 January: New Year</option><option>Day 8, Saturday 2 January: Fade Out</option><option>Hotels or flights</option><option>Food</option><option>Shopping</option></select>
+    <label for="note-name">Your name</label>
+    <input id="note-name" autocomplete="name" placeholder="Who is asking">
+    <label for="note-msg">What would you like to add or change?</label>
+    <textarea id="note-msg" placeholder="For example: can we fit in the Science Museum on Monday morning?"></textarea>
+    <div class="row">
+      <a class="btn red" id="note-send" href="mailto:parvagent08@gmail.com">Open my email app</a>
+      <button class="btn dark" type="button" id="note-copy">Copy the note</button>
+    </div>
+    <p class="hint" id="note-status" aria-live="polite">If your email app doesn&#8217;t open, copy the note and send it to parvagent08@gmail.com.</p>
+  </form>
+</div>
+
+<script>
+{
+const AGENT='parvagent08@gmail.com';
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* skyline */
+const city=document.getElementById('city');const NS='http://www.w3.org/2000/svg';
+let seed=11;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
+const mk=(n,a,p)=>{const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);(p||city).appendChild(e);return e};
+const W=1600,WL=470;
+mk('path',{d:`M0 ${WL} L0 300 Q200 200 420 280 T900 230 T1300 270 T1600 210 L1600 ${WL} Z`,fill:'#082a23'});
+mk('path',{d:`M0 ${WL} L0 340 Q260 270 520 330 T1050 300 T1600 320 L1600 ${WL} Z`,fill:'#06211c'});
+const g1=mk('g',{class:'tw1'}),g2=mk('g',{class:'tw2'}),g3=mk('g',{class:'tw3'}),bld=mk('g',{});city.insertBefore(bld,g1);
+let x=0;
+while(x<W){const w=22+rnd()*48;let h=70+rnd()*210;if(rnd()>.9)h+=90;const y=WL-h;
+ mk('rect',{x,y,width:w,height:h,fill:'#020b0a'},bld);
+ if(rnd()>.75)mk('rect',{x:x+w/2-1.5,y:y-26-rnd()*20,width:3,height:44,fill:'#020b0a'},bld);
+ for(let wy=y+8;wy<WL-6;wy+=9)for(let wx=x+4;wx<x+w-6;wx+=7){const q=rnd();if(q>.64){const grp=[g1,g2,g3][Math.floor(rnd()*3)];mk('rect',{x:wx,y:wy,width:3.2,height:4,fill:q>.97?'#E8233A':q>.8?'#F4B24A':'#CFE6D8',opacity:(.35+rnd()*.6).toFixed(2)},grp)}}
+ x+=w+1+rnd()*6}
+mk('rect',{x:0,y:WL,width:W,height:600-WL,fill:'#041512'});
+const sh=mk('g',{class:'shim'});
+for(let i=0;i<180;i++){const rx=rnd()*W,ry=WL+4+rnd()*120,q=rnd();mk('rect',{x:rx,y:ry,width:8+rnd()*40,height:1.6,fill:q>.9?'#E8233A':q>.6?'#F4B24A':'#CFE6D8',opacity:(.08+rnd()*.32*(1-(ry-WL)/130)).toFixed(2)},sh)}
+const fy=WL+44,fr=mk('g',{class:'ferry'});
+mk('path',{d:`M0 ${fy} l130 0 l-12 19 l-106 0 Z`,fill:'#0f4037'},fr);
+mk('rect',{x:16,y:fy-15,width:98,height:15,fill:'#EEF3EC'},fr);mk('rect',{x:34,y:fy-25,width:62,height:10,fill:'#EEF3EC'},fr);mk('rect',{x:60,y:fy-36,width:9,height:11,fill:'#0f4037'},fr);
+for(let k=0;k<9;k++)mk('rect',{x:21+k*10,y:fy-11,width:5,height:5,fill:'#F4B24A'},fr);
+const jy=WL+86,jk=mk('g',{class:'junk'});
+mk('path',{d:`M0 ${jy} q50 10 100 0 l-10 14 l-80 0 Z`,fill:'#3b1d12'},jk);
+mk('path',{d:`M30 ${jy-2} l0 -62 q18 22 30 62 Z`,fill:'#E8233A'},jk);mk('path',{d:`M58 ${jy-2} l0 -48 q14 18 22 48 Z`,fill:'#c81c30'},jk);
+
+/* fireworks */
+function fireworks(cv,opts){
+ const ctx=cv.getContext('2d');let w,h,dpr,parts=[],rockets=[],t=0,on=true,raf;
+ const cols=['#E8233A','#F4B24A','#CFE6D8','#ffffff','#ff7a59'];
+ const size=()=>{dpr=Math.min(devicePixelRatio||1,2);w=cv.clientWidth;h=cv.clientHeight;cv.width=w*dpr;cv.height=h*dpr;ctx.setTransform(dpr,0,0,dpr,0,0)};
+ const ro=new ResizeObserver(size);ro.observe(cv);size();
+ const burst=(x,y)=>{const c=cols[Math.floor(Math.random()*cols.length)],c2=cols[Math.floor(Math.random()*cols.length)],n=50+Math.floor(Math.random()*40),sp=1.6+Math.random()*2.6;
+  for(let i=0;i<n;i++){const a=Math.PI*2*i/n,v=sp*(.6+Math.random()*.5);parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,life:1,c:i%3?c:c2,d:.010+Math.random()*.008})}};
+ const launch=()=>rockets.push({x:w*(.1+Math.random()*.8),y:h,vy:-(h*(opts.lo+Math.random()*opts.hi))/60,ty:h*(.08+Math.random()*opts.top),c:cols[Math.floor(Math.random()*3)]});
+ const step=()=>{ctx.clearRect(0,0,w,h);t++;
+  if(t%opts.every===0)launch();
+  rockets=rockets.filter(r=>{const py=r.y;r.y+=r.vy;r.vy*=.985;ctx.strokeStyle=r.c;ctx.globalAlpha=.8;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(r.x,py+10);ctx.lineTo(r.x,r.y);ctx.stroke();if(r.y<=r.ty||r.vy>-1){burst(r.x,r.y);return false}return true});
+  parts=parts.filter(p=>{const px=p.x,py=p.y;p.vx*=.985;p.vy=p.vy*.985+.035;p.x+=p.vx;p.y+=p.vy;p.life-=p.d;ctx.globalAlpha=Math.max(p.life,0);ctx.strokeStyle=p.c;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(px-p.vx*3,py-p.vy*3);ctx.lineTo(p.x,p.y);ctx.stroke();return p.life>0});
+  ctx.globalAlpha=1;if(on)raf=requestAnimationFrame(step)};
+ if(reduce){size();burst(w*.3,h*.25);burst(w*.6,h*.18);burst(w*.82,h*.3);for(let i=0;i<40;i++){parts.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=.03})}ctx.clearRect(0,0,w,h);parts.forEach(p=>{ctx.fillStyle=p.c;ctx.fillRect(p.x,p.y,2,2)});return}
+ const io=new IntersectionObserver(es=>{const v=es[0].isIntersecting;if(v&&!on){on=true;raf=requestAnimationFrame(step)}else if(!v){on=false;cancelAnimationFrame(raf)}});io.observe(cv);
+ for(let i=0;i<3;i++)setTimeout(launch,300+i*500);raf=requestAnimationFrame(step);
+}
+fireworks(document.getElementById('fw'),{every:48,lo:.020,hi:.010,top:.32});
+document.querySelectorAll('.day-fw').forEach(cv=>fireworks(cv,{every:36,lo:.022,hi:.012,top:.4}));
+
+/* countdowns */
+const TAKEOFF=Date.UTC(2026,11,25,17,10),LAND=Date.UTC(2026,11,25,22,15),HOME=Date.UTC(2027,0,2,0,15),NYE=Date.UTC(2026,11,31,16,0);
+const fmt=ms=>{const s=Math.max(0,Math.floor(ms/1000)),d=Math.floor(s/86400),h=Math.floor(s%86400/3600),m=Math.floor(s%3600/60),ss=s%60;return (d?d+(d===1?' day ':' days '):'')+String(h).padStart(2,'0')+':'+String(m).padStart(2,'0')+':'+String(ss).padStart(2,'0')};
+const cl=document.getElementById('countl'),cv=document.getElementById('countv');
+const dh6=document.querySelector('#day6 .dtext');let nyeEl=null;
+if(dh6){nyeEl=document.createElement('div');nyeEl.className='nye-count';dh6.appendChild(nyeEl)}
+const tick=()=>{const now=Date.now();
+ if(now<TAKEOFF){cl.textContent='Take-off from Delhi in';cv.textContent=fmt(TAKEOFF-now)}
+ else if(now<LAND){cl.textContent='In the air. Landing in';cv.textContent=fmt(LAND-now)}
+ else if(now<HOME){cl.textContent='In Hong Kong now. Flight home in';cv.textContent=fmt(HOME-now)}
+ else{cl.textContent='Home again.';cv.textContent='Roll credits'}
+ if(nyeEl){nyeEl.innerHTML='';const sm=document.createElement('small');sm.textContent=now<NYE?'Midnight in Hong Kong in':'Happy New Year';nyeEl.appendChild(sm);nyeEl.appendChild(document.createTextNode(now<NYE?fmt(NYE-now):'2027'))}};
+tick();setInterval(tick,1000);
+
+/* add-something sheet */
+const sheet=document.getElementById('sheet'),day=document.getElementById('note-day'),nm=document.getElementById('note-name'),msg=document.getElementById('note-msg'),send=document.getElementById('note-send'),st=document.getElementById('note-status');
+let last=null;
+const store=(k,v)=>{try{v===undefined?null:localStorage.setItem(k,v);return localStorage.getItem(k)}catch(e){return null}};
+nm.value=store('hk-name')||'';msg.value=store('hk-draft')||'';
+const build=()=>{const subj='Hong Kong trip: '+day.value;const body=(msg.value.trim()||'(write your note here)')+'\n\n'+(nm.value.trim()?'From: '+nm.value.trim()+'\n':'')+'About: '+day.value;
+ send.href='mailto:'+AGENT+'?subject='+encodeURIComponent(subj)+'&body='+encodeURIComponent(body);return {subj,body}};
+const open=(which,btn)=>{last=btn||null;if(which){for(const o of day.options)if(o.text===which){day.value=o.value||o.text}}build();sheet.classList.add('open');msg.focus()};
+const close=()=>{sheet.classList.remove('open');if(last)last.focus()};
+document.querySelectorAll('[data-open]').forEach(b=>b.addEventListener('click',()=>open(null,b)));
+document.querySelectorAll('.dhead .add').forEach(b=>b.addEventListener('click',()=>open(b.dataset.day,b)));
+document.getElementById('note-close').addEventListener('click',close);
+sheet.addEventListener('click',e=>{if(e.target===sheet)close()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&sheet.classList.contains('open'))close()});
+[day,nm,msg].forEach(el=>el.addEventListener('input',()=>{store('hk-name',nm.value);store('hk-draft',msg.value);build()}));
+day.addEventListener('change',build);
+send.addEventListener('click',()=>{build();st.textContent='Your email app should open with the note. Press send there to deliver it to '+AGENT+'.'});
+document.getElementById('note-copy').addEventListener('click',async()=>{const {subj,body}=build();const text='To: '+AGENT+'\nSubject: '+subj+'\n\n'+body;
+ try{await navigator.clipboard.writeText(text);st.textContent='Copied. Paste it into an email to '+AGENT+'.';st.className='hint ok'}catch(e){st.textContent='Copy was blocked here. Select the note text and copy it, then email '+AGENT+'.';st.className='hint'}});
+document.getElementById('note-form').addEventListener('submit',e=>e.preventDefault());
+}
+</script>
+</body></html>

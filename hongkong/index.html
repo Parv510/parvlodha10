@@ -51,6 +51,9 @@ button{font:inherit}
 .btn.red{background:var(--red);color:#fff;box-shadow:0 6px 24px rgba(232,35,58,.45)}
 .btn.ghost{background:transparent;color:var(--amber);border:2px solid var(--amber)}
 .btn.dark{background:var(--green);color:#fff}
+.btn.light{background:#F4F9F5;color:var(--green)}
+.pdfbox{margin:2em auto 0;padding:1.4em;max-width:34em;border:1px solid rgba(207,230,216,.25);border-radius:14px}
+.pdfbox p{margin:0 auto 1em}
 .hero .credit{position:relative;z-index:2;margin-top:auto;padding:0 max(5vw,16px) 84px;font-size:13px;color:#9fc4b6;max-width:1240px;width:100%;margin-inline:auto}
 .ferry{animation:sail 46s linear infinite}
 .junk{animation:sail2 70s linear infinite}
@@ -203,7 +206,7 @@ tr.grp td{font:400 20px var(--disp);color:var(--red);border-bottom:0;padding-top
     <h1><span>Seven</span> <span>Nights</span><br><span>in</span> <span>Hong</span> <span>Kong</span></h1>
     <p class="sub">Delhi to Hong Kong on Christmas night, home on Saturday 2 January 2027. A cast of ten: two grandparents, four parents and four children aged 14, 11, 11 and 6. Every meal pure vegetarian. Third cut: New Year&#8217;s Eve over Victoria Harbour, and a choice for every meal and every day.</p>
     <div class="count" id="count"><span id="countl">Take-off from Delhi in</span> <b id="countv">…</b></div>
-    <div class="ctas"><a class="btn red" href="#story">Roll the film</a><button class="btn ghost" type="button" data-open>Want to add something?</button></div>
+    <div class="ctas"><a class="btn red" href="#story">Roll the film</a><a class="btn light" href="Seven-Nights-in-Hong-Kong.pdf" download>Download the PDF</a><button class="btn ghost" type="button" data-open>Want to add something?</button></div>
   </div>
   <p class="credit">Flight fares, hotel rates and review scores were checked live on 12 December 2026, and the weather is the Observatory&#8217;s normal for these dates. Prices move daily, so treat them as that day&#8217;s snapshot.</p>
 </header>
@@ -693,6 +696,7 @@ tr.grp td{font:400 20px var(--disp);color:var(--red);border-bottom:0;padding-top
   <p>A place the children found, a restaurant a friend swears by, a change of plan for the grandparents. Write it here and it goes to the trip&#8217;s agent by email.</p>
   <button class="btn red" type="button" data-open>Write a note</button>
   <p class="hint">Or email <span class="addr">parvagent08@gmail.com</span> directly.</p>
+  <div class="pdfbox"><p>Want the whole plan on paper or offline? The PDF has all 29 pages: every day, every option, the hotels, the budget.</p><a class="btn light" href="Seven-Nights-in-Hong-Kong.pdf" download>Download the PDF (2 MB)</a></div>
 </div></section>
 
 <section class="endcard" id="credits" aria-label="End credits">

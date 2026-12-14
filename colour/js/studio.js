@@ -467,7 +467,8 @@ const str = (v, n = 400) => typeof v === 'string' ? v.slice(0, n) : '';
 const pic = v => typeof v === 'string' && R().safeSrc(v) ? v : null;
 function cleanClient(c){
   if (!c || typeof c !== 'object' || typeof c.id !== 'string' || !/^[\w-]{1,64}$/.test(c.id) || typeof c.name !== 'string' || !c.name.trim()) return null;
-  const face = c.photos && pic(c.photos.face); if (!face || !/^data:/.test(face)) return null;
+  const chosen = !!c.chosen;   // season chosen with drapes: the photo is optional
+  let face = c.photos && pic(c.photos.face); if (!face || !/^data:/.test(face)) { if (!chosen) return null; face = null; }
   const a = c.answers && typeof c.answers === 'object' ? c.answers : {}, list = v => Array.isArray(v) ? v.filter(x => typeof x === 'string').map(x => x.slice(0, 40)).slice(0, 20) : [];
   const num = v => typeof v === 'number' && isFinite(v) ? v : null;
   const markers = Array.isArray(c.markers) ? c.markers.filter(m => m && ['skin','eyes','hair'].includes(m.group) && num(m.x) != null && num(m.y) != null).map(m => ({id: str(m.id, 20), group: m.group, label: str(m.label, 2), x: m.x, y: m.y, r: num(m.r) || 12, ...(num(m.inner) != null ? {inner: m.inner} : {})})) : null;
@@ -482,8 +483,8 @@ function cleanClient(c){
   const season = SEASONS[c.season] ? c.season : null, links = c.links && typeof c.links === 'object' ? c.links : {};
   return {id: c.id, name: str(c.name, 120).trim(), created: num(c.created) || Date.now(), updated: num(c.updated) || Date.now(), saved: true,
     answers: {work: str(a.work), words: list(a.words), likes: list(a.likes), textiles: str(a.textiles), occasions: str(a.occasions)},
-    photos: {face, session: pic(c.photos.session) && /^data:/.test(c.photos.session) ? c.photos.session : null},
-    markers: markers && markers.length >= 3 ? markers : null, manual, season, seasonLocked: !!(season && c.seasonLocked), scoreVer: num(c.scoreVer) || undefined, seed: num(c.seed) || Math.floor(Math.random() * 1e9),
+    photos: {face, session: c.photos && pic(c.photos.session) && /^data:/.test(c.photos.session) ? c.photos.session : null}, chosen: chosen || undefined,
+    markers: markers && markers.length >= 3 ? markers : null, manual, season, seasonLocked: !!(season && (c.seasonLocked || chosen)), scoreVer: num(c.scoreVer) || undefined, seed: num(c.seed) || Math.floor(Math.random() * 1e9),
     edits, images, notes: str(c.notes, 5000), links: {claude: isWeb(links.claude) ? links.claude : '', pinterest: isWeb(links.pinterest) ? links.pinterest : '', canva: window.CANVA && window.CANVA.CANVA_DESIGN.test(links.canva || '') ? links.canva : ''},
     hidden, marks, pinIdeas, palette: window.PALETTES.clean(c.palette) || undefined, order: order && order.length ? order : null, custom,
     thumb: pic(c.thumb) && /^data:/.test(c.thumb) ? c.thumb : null, detected: SEASONS[c.detected] ? c.detected : season, note: str(c.note, 300)};

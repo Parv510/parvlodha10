@@ -3,22 +3,18 @@ window.HELP_HTML = `
 <p>Each client hangs on the home page like a fabric drape, in their own palette colours. Click a drape to open the client, or click <b>Report</b> to go straight to the report.</p>
 
 <h3>Start a new client</h3>
-<p>Click <b>New client</b> in the left menu. Type the client's name. Add a face photo with <b>Upload photo</b> or <b>Take photo</b>. A front-facing photo, taken in daylight, with a bare face works best.</p>
-<p>You can also add a session photo. Answer the questions about work, personality, style, fabrics and occasions if you wish. These answers personalise the Colour Story page. When you are ready, click <b>Analyse colours</b>.</p>
+<p>Click <b>New client</b> in the left menu. Type the client's name and choose the <b>colour season</b> you found with your drapes. The site does not analyse the client: the season is always your decision.</p>
+<p>Photos are optional. A client photo and a session photo appear as pictures on the welcome, story and makeup pages. Answer the questions about work, personality, style, fabrics and occasions if you wish. These answers personalise the Colour Story page. When you are ready, click <b>Create the report</b>.</p>
 
-<h3>Check the analysis</h3>
-<p>The site finds the face and measures the skin, eyes and hair. If a dot sits in the wrong place, drag it to the right spot on the photo. You can also click a colour swatch to pick the colour yourself.</p>
-<p>Read the lighting notes under the photo before you trust the result.</p>
-<p>The <b>Season</b> tab shows the suggested season. You are the expert, so choose a different season from the dropdown when you disagree.</p>
-
-<h3>Other tools on the analysis page</h3>
-<p>The analysis page has four more tabs.</p>
+<h3>The Season page</h3>
+<p>From the report, click <b>Season</b> to see the client's palette or to change their season. Changing the season starts the report text again for the new season.</p>
+<p>The Season page has three more tabs.</p>
 <ul>
-<li><b>Compare photos</b>: add a second photo of the same client to see if the result is stable.</li>
 <li><b>Outfit checker</b>: upload a photo of a garment. Tap any spot to check that colour against the palette.</li>
 <li><b>Shopping colours</b>: copy colour codes, print a pocket palette or download a palette card.</li>
 <li><b>Notes &amp; links</b>: keep private notes, and store the client's Pinterest board link and Claude chat link.</li>
 </ul>
+<p>Clients you added earlier with photo analysis still open on their Analysis page, with the dots and the suggested season, as before.</p>
 
 <h3>Create the report</h3>
 <p>Click <b>Create blueprint report</b>. The client is saved automatically. The report has about 64 slides.</p>

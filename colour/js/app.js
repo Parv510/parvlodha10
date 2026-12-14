@@ -9,7 +9,7 @@ const SEASON_NAMES = Object.keys(SEASONS || {});
 
 /* ---------- state ---------- */
 let rec = null;                 // the current client record (what gets saved)
-const V = {photo:null, auto:null, colors:null, missing:{}, axes:null, result:null, lighting:[], faceCrop:null, cmp:null, outfit:null};
+const V = {photo:null, auto:null, colors:null, missing:{}, axes:null, result:null, lighting:[], faceCrop:null, cropImg:null, cmp:null, outfit:null};
 const intake = {face:null, session:null};
 
 /* ---------- small helpers ---------- */
@@ -68,6 +68,8 @@ function show(section){
   setSig(rec && (section === 'analysis' || section === 'report') ? rec.season : null);
   $('navHome').classList.toggle('on', section === 'home'); $('navNew').classList.toggle('on', section === 'intake');
   const open = rec && (section === 'analysis' || section === 'report');
+  const chosen = !!(rec && rec.chosen), tools = chosen ? 'Season' : 'Analysis';
+  $('analysis').classList.toggle('chosen', chosen); $('stepTools').textContent = $('rcTools').textContent = $('backToAnalysis').textContent = tools;
   $('railClient').hidden = !open;
   if (open) { $('rcName').textContent = rec.name; $('rcSeason').textContent = disp(rec.season);
     $('rcStrip').innerHTML = stripOf(rec.season, 12); $('railClient').querySelectorAll('[data-go]').forEach(b => b.classList.toggle('on', b.dataset.go === section)); }
@@ -134,20 +136,25 @@ function chipsInit(el, items){ el.innerHTML = items.map(it => { const [k, l] = A
 const chipVals = el => [...el.querySelectorAll('.chip.on')].map(c => c.dataset.v);
 const chipSet = (el, vals) => el.querySelectorAll('.chip').forEach(c => c.classList.toggle('on', (vals||[]).includes(c.dataset.v)));
 chipsInit($('fWords'), WORDS); chipsInit($('fLikes'), LIKES);
+{ const fam = {}; SEASON_NAMES.forEach(n => (fam[SEASONS[n].family] = fam[SEASONS[n].family] || []).push(n));   // the season the consultant found with their drapes
+  $('fSeason').innerHTML = '<option value="">Choose the season…</option>' + Object.keys(fam).map(f => `<optgroup label="${esc(f)}">${fam[f].map(n => `<option value="${esc(n)}">${esc(disp(n))}</option>`).join('')}</optgroup>`).join(''); }
 function setThumb(id, src){ const t = $(id); t.style.backgroundImage = src ? `url(${src})` : ''; t.classList.toggle('has', !!src); }
 function resetIntake(){
-  intake.face = intake.session = null; setThumb('faceThumb'); setThumb('sessionThumb'); $('sessionClear').hidden = true;
-  ['fName','fWork','fTextiles','fOccasions'].forEach(i => $(i).value = ''); chipSet($('fWords'), []); chipSet($('fLikes'), []); $('intakeStatus').textContent = '';
+  intake.face = intake.session = null; setThumb('faceThumb'); setThumb('sessionThumb'); $('sessionClear').hidden = $('faceClear').hidden = true;
+  ['fName','fSeason','fWork','fTextiles','fOccasions'].forEach(i => $(i).value = ''); chipSet($('fWords'), []); chipSet($('fLikes'), []); $('intakeStatus').textContent = '';
 }
-$('faceUpload').onclick = () => pickFile(u => { intake.face = u; setThumb('faceThumb', u); });
-$('faceCamera').onclick = () => openCamera('Take the client’s face photo', u => { intake.face = u; setThumb('faceThumb', u); });
+const setFace = u => { intake.face = u; setThumb('faceThumb', u); $('faceClear').hidden = !u; };
+$('faceUpload').onclick = () => pickFile(setFace);
+$('faceCamera').onclick = () => openCamera('Take the client’s photo', setFace);
+$('faceClear').onclick = () => setFace(null);
 $('sessionUpload').onclick = () => pickFile(u => { intake.session = u; setThumb('sessionThumb', u); $('sessionClear').hidden = false; });
 $('sessionClear').onclick = () => { intake.session = null; setThumb('sessionThumb'); $('sessionClear').hidden = true; };
 $('startAnalysis').onclick = async () => {
-  const name = $('fName').value.trim(), st = $('intakeStatus');
+  const name = $('fName').value.trim(), season = $('fSeason').value, st = $('intakeStatus');
   st.classList.add('err');
   if (!name) { st.textContent = 'Please enter the client’s name.'; $('fName').focus(); return; }
-  if (!intake.face) { st.textContent = 'Please add a face photo (upload one or take one).'; return; }
+  if (!SEASONS[season]) { st.textContent = 'Please choose the client’s colour season.'; $('fSeason').focus(); return; }
+  st.textContent = '';
   st.classList.remove('err');
   $('startAnalysis').disabled = true;
   try {
@@ -157,14 +164,36 @@ $('startAnalysis').onclick = async () => {
     name, created: Date.now(), updated: Date.now(), saved: false,
     answers: {work: $('fWork').value.trim(), words: chipVals($('fWords')), likes: chipVals($('fLikes')), textiles: $('fTextiles').value.trim(), occasions: $('fOccasions').value.trim()},
     photos: {face: intake.face, session: intake.session},
-    markers: null, manual: {}, season: null, seasonLocked: false, seed: Math.floor(Math.random()*1e9), edits: {}, images: {},
+    chosen: true,   // the consultant chose the season with their own drapes: nothing is measured from the photo
+    markers: null, manual: {}, season, seasonLocked: true, seed: Math.floor(Math.random()*1e9), edits: {}, images: {},
     notes: '', links: {claude: '', pinterest: ''}, hidden: {}, order: null, custom: [],
   };
-  await openAnalysis(true);
+  const r = rec;
+  if (await openChosen(true) && await saveNow(true, r)) toast(`Report ready. ${r.name} is saved.`);
   } finally { $('startAnalysis').disabled = false; }
 };
 
 /* ---------- analysis ---------- */
+/* a square from the middle of a photo (upper part of a tall photo, where the face usually is): the client's small picture */
+function squareCrop(img){
+  const w = img.naturalWidth || img.width, h = img.naturalHeight || img.height, size = Math.min(w, h), c = document.createElement('canvas'); c.width = c.height = 320;
+  const g = c.getContext('2d'); g.fillStyle = '#e9e1d8'; g.fillRect(0, 0, 320, 320); g.drawImage(img, (w - size)/2, h > w ? (h - size)*0.2 : 0, size, size, 0, 0, 320, 320);
+  return c;
+}
+/* Open a client whose season the consultant chose (rec.chosen): no face finding, no measuring, straight to the report */
+async function openChosen(toReport = true){
+  const my = ++openSeq, r = rec;
+  Object.assign(V, {photo:null, auto:null, colors:null, missing:{}, axes:null, result:null, lighting:[], faceCrop:null, cropImg:null, cmp:null, outfit:null});
+  if (r.photos && r.photos.face) {
+    try { const img = await CS.loadImage(r.photos.face); if (my !== openSeq || rec !== r) return false; V.cropImg = squareCrop(img); V.faceCrop = V.cropImg.toDataURL('image/jpeg', 0.88); }
+    catch (e) { console.warn('Client photo could not be read:', e); }
+  }
+  $('aName').textContent = r.name; $('intakeStatus').textContent = '';
+  $('tabs').querySelector('[data-tab="season"]').click();
+  renderAll(); setSavedMark();
+  if (toReport) openReport(); else show('analysis');
+  return true;
+}
 let openSeq = 0;   // only the newest run may touch the screen (a slow first run must not overwrite a later one)
 async function openAnalysis(detect){
   const st = $('intakeStatus'), my = ++openSeq, r = rec;
@@ -219,7 +248,7 @@ function makeFaceCrop(){
   const g = c.getContext('2d'); g.fillStyle = '#e9e1d8'; g.fillRect(0,0,320,320); g.drawImage(V.photo.cv, sx, sy, size, size, 0, 0, 320, 320);
   return c.toDataURL('image/jpeg', 0.88);
 }
-function renderAll(){ renderDetected(); renderLighting(); renderSeason(); renderCompare(); renderOutfit(); renderShop(); if (window.STUDIO) window.STUDIO.renderNotes(); }
+function renderAll(){ if (!rec.chosen) { renderDetected(); renderLighting(); renderCompare(); } renderSeason(); renderOutfit(); renderShop(); if (window.STUDIO) window.STUDIO.renderNotes(); }
 
 /* markers */
 const GROUP_COLOR = {skin:'#d1856a', eyes:'#5d7ea8', hair:'#6b4e3d'};
@@ -261,25 +290,25 @@ function seasonPalette(name, r = rec && rec.season === name ? rec : null){ retur
 function renderSeason(){
   const r = V.result, name = rec.season, s = SEASONS[name];
   if (!s) { $('tab-season').innerHTML = '<p class="err">Palette data is missing (seasons.js).</p>'; return; }
-  const top3 = r.ranked.slice(0,3);
+  const top3 = r ? r.ranked.slice(0,3) : [], face = window.REPORT.safeSrc(V.faceCrop) ? V.faceCrop : '';
   const mini = (arr, cls='') => `<div class="mini">${arr.map(c=>`<span class="d ${cls}"><i style="background:${c.hex}"></i>${esc(c.name)}</span>`).join('')}</div>`;
   $('tab-season').innerHTML = `
-    <div class="eyebrow">${name === r.season ? 'Detected colour season' : 'Season chosen by you'} · ${esc(s.family)}</div>
+    <div class="eyebrow">${r && name === r.season ? 'Detected colour season' : 'Season chosen by you'} · ${esc(s.family)}</div>
     <div class="season-name">${esc(disp(name))}</div>
     <p class="tagline">${esc(s.tagline)}</p><p>${esc(s.description)}</p>
-    <div class="axes">${axisRow('Temperature','Cool','Warm', V.axes.temperature, 'linear-gradient(90deg,#7da3d6,#e6e1dc,#e8a25a)')}${axisRow('Value','Deep','Light', V.axes.value, 'linear-gradient(90deg,#3b2f2c,#a99a90,#f4ece4)')}${axisRow('Clarity','Soft','Bright', V.axes.clarity, 'linear-gradient(90deg,#b7aca5,#c98d8d,#e8326a)')}</div>
+    ${!r ? '' : `<div class="axes">${axisRow('Temperature','Cool','Warm', V.axes.temperature, 'linear-gradient(90deg,#7da3d6,#e6e1dc,#e8a25a)')}${axisRow('Value','Deep','Light', V.axes.value, 'linear-gradient(90deg,#3b2f2c,#a99a90,#f4ece4)')}${axisRow('Clarity','Soft','Bright', V.axes.clarity, 'linear-gradient(90deg,#b7aca5,#c98d8d,#e8326a)')}</div>
     <div class="eyebrow">Closest matches${r.close ? ': a close call, compare both' : ''}</div>
-    <div class="closeRow">${top3.map(x=>`<button class="pill ${x.name===name?'on':''}" data-season="${esc(x.name)}">${esc(disp(x.name))} · ${x.match}%</button>`).join('')}</div>
+    <div class="closeRow">${top3.map(x=>`<button class="pill ${x.name===name?'on':''}" data-season="${esc(x.name)}">${esc(disp(x.name))} · ${x.match}%</button>`).join('')}</div>`}
     <div class="chooser"><b>Season for this client’s report:</b>
       <select id="seasonPick">${SEASON_NAMES.map(n=>`<option value="${esc(n)}" ${n===name?'selected':''}>${esc(disp(n))}</option>`).join('')}</select>
-      ${name !== r.season ? `<button class="btn small" id="seasonReset">Use detected (${esc(disp(r.season))})</button>` : '<span class="muted">You can overrule the detection: you are the expert.</span>'}</div>
+      ${!r ? '<span class="muted">Chosen with your drapes. Changing it starts the report text again for the new season.</span>' : name !== r.season ? `<button class="btn small" id="seasonReset">Use detected (${esc(disp(r.season))})</button>` : '<span class="muted">You can overrule the detection: you are the expert.</span>'}</div>
     <h3>Best colours</h3><div class="pal">${s.best.map(c=>`<div class="pc"><i style="background:${c.hex}"></i><span>${esc(c.name)}<br><em>${c.hex}</em></span></div>`).join('')}</div>
-    <h3>Next to the face</h3>
-    <div class="drape">${[s.best[3], s.best[9], s.best[13]].filter(Boolean).map(c=>({...c, bad:false})).concat(s.avoid.slice(0,1).map(c=>({...c, bad:true}))).map(c=>`<div style="background:${c.hex}"><img src="${V.faceCrop}" alt="" style="width:100%;aspect-ratio:1;border-radius:50%;object-fit:cover;display:block"><small style="color:${textOn(c.hex)}">${c.bad?'✗ Avoid: ':'✓ '}${esc(c.name)}</small></div>`).join('')}</div>
+    ${!face ? '' : `<h3>Next to the face</h3>
+    <div class="drape">${[s.best[3], s.best[9], s.best[13]].filter(Boolean).map(c=>({...c, bad:false})).concat(s.avoid.slice(0,1).map(c=>({...c, bad:true}))).map(c=>`<div style="background:${c.hex}"><img src="${esc(face)}" alt="" style="width:100%;aspect-ratio:1;border-radius:50%;object-fit:cover;display:block"><small style="color:${textOn(c.hex)}">${c.bad?'✗ Avoid: ':'✓ '}${esc(c.name)}</small></div>`).join('')}</div>`}
     <div class="two"><div><h3>Best neutrals</h3>${mini(s.neutrals)}</div><div><h3>Colours to avoid</h3>${mini(s.avoid,'x')}</div>
       <div><h3>Lips &amp; blush</h3>${mini([...s.makeup.lips, ...s.makeup.blush])}</div><div><h3>Metals</h3><p style="margin:0">${esc(s.metals)}</p></div></div>
-    <p class="note">The detection is a starting point. Lighting, camera colour, makeup and hair dye all change the result, so check the lighting notes under the photo and overrule the season when your trained eye disagrees.</p>`;
-  const setSeason = n => { if (n === rec.season) return; rec.season = n; rec.seasonLocked = n !== V.result.season; if (seasonEdits()) { clearSeasonEdits(); toast('Season changed: the report text was reset for the new season.'); } renderSeason(); renderOutfit(); renderShop(); setSig(n); $('rcSeason').textContent = disp(n); $('rcStrip').innerHTML = stripOf(n, 12); touch(); };
+    ${!r ? '' : '<p class="note">The detection is a starting point. Lighting, camera colour, makeup and hair dye all change the result, so check the lighting notes under the photo and overrule the season when your trained eye disagrees.</p>'}`;
+  const setSeason = n => { if (n === rec.season) return; rec.season = n; rec.seasonLocked = !V.result || n !== V.result.season; if (seasonEdits()) { clearSeasonEdits(); toast('Season changed: the report text was reset for the new season.'); } renderSeason(); renderOutfit(); renderShop(); setSig(n); $('rcSeason').textContent = disp(n); $('rcStrip').innerHTML = stripOf(n, 12); touch(); };
   $('tab-season').querySelectorAll('[data-season]').forEach(b => b.onclick = () => setSeason(b.dataset.season));
   $('seasonPick').onchange = e => setSeason(e.target.value);
   if ($('seasonReset')) $('seasonReset').onclick = () => setSeason(V.result.season);
@@ -376,14 +405,16 @@ function downloadCard(){
   const g = c.getContext('2d'), F = '"Avenir Next", Avenir, "Segoe UI", Helvetica, Arial, sans-serif';
   g.fillStyle = '#FBF8F4'; g.fillRect(0,0,W,H); g.fillStyle = s.best[Math.min(4, s.best.length-1)].hex; g.fillRect(0,0,W,14);
   let x0 = 70;
-  if (withPhoto) { const {sx, sy, size} = faceBox(); g.fillStyle = '#fff'; g.beginPath(); g.arc(155, 175, 92, 0, Math.PI*2); g.fill(); g.save(); g.beginPath(); g.arc(155, 175, 85, 0, Math.PI*2); g.clip(); g.drawImage(V.photo.cv, sx, sy, size, size, 70, 90, 170, 170); g.restore(); x0 = 280; }
+  if (withPhoto && !V.photo && V.cropImg) { g.fillStyle = '#fff'; g.beginPath(); g.arc(155, 175, 92, 0, Math.PI*2); g.fill(); g.save(); g.beginPath(); g.arc(155, 175, 85, 0, Math.PI*2); g.clip(); g.drawImage(V.cropImg, 70, 90, 170, 170); g.restore(); x0 = 280; }
+  if (withPhoto && V.photo) { const {sx, sy, size} = faceBox(); g.fillStyle = '#fff'; g.beginPath(); g.arc(155, 175, 92, 0, Math.PI*2); g.fill(); g.save(); g.beginPath(); g.arc(155, 175, 85, 0, Math.PI*2); g.clip(); g.drawImage(V.photo.cv, sx, sy, size, size, 70, 90, 170, 170); g.restore(); x0 = 280; }
   g.fillStyle = '#7A706B'; g.font = `600 26px ${F}`; g.fillText(`${rec.name.toUpperCase()} · COLOUR SEASON`, x0, 118, W - x0 - 70);
   g.fillStyle = '#2A2422'; g.font = `800 76px ${F}`; g.fillText(disp(name), x0, 200);
   g.font = `400 30px ${F}`; g.fillStyle = '#4a403c'; wrapText(g, s.tagline, W - x0 - 70).slice(0,2).forEach((l,i) => g.fillText(l, x0, 250 + i*38));
-  let y = 330; g.fillStyle = '#7A706B'; g.font = `600 22px ${F}`; g.fillText('COLOURING', 70, y);
-  ['skin','eyes','hair'].forEach((k,i) => { const hex = lab2hex(V.colors[k]), x = 70 + i*190; g.fillStyle = hex; g.beginPath(); g.arc(x+30, y+52, 30, 0, Math.PI*2); g.fill(); g.strokeStyle = 'rgba(0,0,0,.08)'; g.lineWidth = 2; g.stroke(); g.fillStyle = '#2A2422'; g.font = `700 22px ${F}`; g.fillText(cap(k), x+72, y+46); g.fillStyle = '#7A706B'; g.font = `400 18px ${F}`; g.fillText(hex, x+72, y+72); });
-  g.fillStyle = '#7A706B'; g.font = `600 22px ${F}`; g.fillText('TRAITS', 680, y); g.fillStyle = '#2A2422'; g.font = `400 22px ${F}`;
-  [`${s.traits.temperature} · ${s.traits.value} · ${s.traits.clarity}`, `Metals: ${s.metals}`].forEach((t,i) => wrapText(g, t, 330).slice(0,2).forEach((l,j)=>g.fillText(l, 680, y + 44 + i*56 + j*26)));
+  let y = 330; const tx = V.colors ? 680 : 70, tw = V.colors ? 330 : 900;   // no measured colouring for a chosen season: the traits take the full width
+  if (V.colors) { g.fillStyle = '#7A706B'; g.font = `600 22px ${F}`; g.fillText('COLOURING', 70, y); }
+  if (V.colors) ['skin','eyes','hair'].forEach((k,i) => { const hex = lab2hex(V.colors[k]), x = 70 + i*190; g.fillStyle = hex; g.beginPath(); g.arc(x+30, y+52, 30, 0, Math.PI*2); g.fill(); g.strokeStyle = 'rgba(0,0,0,.08)'; g.lineWidth = 2; g.stroke(); g.fillStyle = '#2A2422'; g.font = `700 22px ${F}`; g.fillText(cap(k), x+72, y+46); g.fillStyle = '#7A706B'; g.font = `400 18px ${F}`; g.fillText(hex, x+72, y+72); });
+  g.fillStyle = '#7A706B'; g.font = `600 22px ${F}`; g.fillText('TRAITS', tx, y); g.fillStyle = '#2A2422'; g.font = `400 22px ${F}`;
+  [`${s.traits.temperature} · ${s.traits.value} · ${s.traits.clarity}`, `Metals: ${s.metals}`].forEach((t,i) => wrapText(g, t, tw).slice(0,2).forEach((l,j)=>g.fillText(l, tx, y + 44 + i*56 + j*26)));
   y = 470; g.fillStyle = '#7A706B'; g.font = `600 22px ${F}`; g.fillText('BEST COLOURS', 70, y);
   const cols = 4, gap = 18, cw = (W - 140 - gap*(cols-1))/cols, ch = 132;
   s.best.slice(0,16).forEach((col, i) => { const cx = 70 + (i%cols)*(cw+gap), cy = y + 24 + Math.floor(i/cols)*(ch+gap); g.save(); roundRect(g, cx, cy, cw, ch, 18); g.fillStyle = col.hex; g.fill(); g.restore();
@@ -445,7 +476,7 @@ async function renderSaved(reload = true){
     <div class="tagcard"><b>${esc(r.name)}</b><small>${esc(SEASONS[r.season] ? disp(r.season) : 'Season not found yet')}</small><small>Changed ${new Date(r.updated).toLocaleDateString()}</small>
     <div class="sbtn"><button class="btn small" data-open="${esc(r.id)}">Open</button><button class="btn small" data-report="${esc(r.id)}">Report</button><button class="btn small ghost danger" data-del="${esc(r.id)}" aria-label="Delete ${esc(r.name)}">Delete</button></div></div></div>`; }).join('')
     : all.length ? '<div class="empty"><b>No client matches that search</b>Try part of the name, or a season such as “autumn”.</div>'
-    : add + '<div class="empty" style="grid-column:span 2;align-self:center"><b>Your clients will hang here</b>Add a client’s photo to find their colour season and build their blueprint report.</div>';
+    : add + '<div class="empty" style="grid-column:span 2;align-self:center"><b>Your clients will hang here</b>Add a client, choose their colour season, and build their blueprint report.</div>';
 }
 $('savedSearch').oninput = () => renderSaved(false);
 $('savedList').onclick = async e => {
@@ -460,7 +491,8 @@ $('savedList').onclick = async e => {
   const got = await Store.get(id); if (!got) { toast('That client could not be opened.'); renderSaved(); return; }
   got.saved = true; got.edits = got.edits || {}; got.images = got.images || {}; got.manual = got.manual || {};
   got.links = got.links || {}; got.hidden = got.hidden || {}; got.custom = got.custom || []; got.notes = got.notes || ''; rec = got;
-  if (await openAnalysis(false) && r) openReport();
+  if (rec.chosen) await openChosen(true);   // their file is the point: straight to the report
+  else if (await openAnalysis(false) && r) openReport();
 };
 
 /* ---------- report ---------- */
@@ -517,8 +549,7 @@ $('homeNew').onclick = () => $('navNew').click();
 document.querySelectorAll('.modal').forEach(m => { let downOn = null; m.addEventListener('mousedown', e => downOn = e.target); m.addEventListener('click', e => { if (e.target === m && downOn === m) { if (m.id === 'camModal') closeCamera(); else m.hidden = true; } }); });
 
 renderSaved();
-setTimeout(() => CS.getLandmarker().catch(()=>{}), 600);   // warm up the face model
 show('home');
 /* shared with studio.js (Claude, Pinterest, slide tools, settings) and used for testing */
-window.__app = {ask, askText, openLink, get rec(){ return rec; }, set rec(v){ rec = v; }, V, reportHTML: () => window.REPORT.build(rec, reportCtx()), openAnalysis, openReport, openReportKeepScroll, saveNow, flushSave, touch, toast, show, esc, disp, seasonPalette, pickFile, fileToDataURL, renderSaved, Store, intake, setThumb};
+window.__app = {ask, askText, openLink, get rec(){ return rec; }, set rec(v){ rec = v; }, V, reportHTML: () => window.REPORT.build(rec, reportCtx()), openAnalysis, openChosen, openReport, openReportKeepScroll, saveNow, flushSave, touch, toast, show, esc, disp, seasonPalette, pickFile, fileToDataURL, renderSaved, Store, intake, setThumb};
 })();

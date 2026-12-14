@@ -1,5 +1,5 @@
 // Service worker for Colour Studio. Bump VERSION when files without ?v= change.
-const VERSION = "v6";
+const VERSION = "v7";
 const PRE = "colour-pre-" + VERSION;   // precached shell
 const RUN = "colour-run-" + VERSION;   // runtime cache
 

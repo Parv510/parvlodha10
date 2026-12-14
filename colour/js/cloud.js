@@ -185,7 +185,8 @@ async function pull(id, meta){
   const raw = JSON.parse(parts.map(p => p.data().d).join(''));
   raw.id = id;
   const clean = window.STUDIO.cleanClient(raw);
-  if (!clean.photos || !clean.photos.face) throw new Error('no photo');
+  if (!clean || (!clean.chosen && !(clean.photos && clean.photos.face))) throw new Error('no photo');
+  if (clean.chosen && !clean.season) throw new Error('no season');
   clean.updated = meta.updated;
   return clean;
 }

@@ -14,8 +14,8 @@
 <title>Version 2.0 Colour Studio</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..700;1,6..96,400&family=Hanken+Grotesk:wght@400;500;600;700&family=Baskervville:ital@0;1&family=Libre+Baskerville:ital@0;1&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/shell.css?v=48">
-<link rel="stylesheet" href="css/report.css?v=48">
+<link rel="stylesheet" href="css/shell.css?v=49">
+<link rel="stylesheet" href="css/report.css?v=49">
 </head>
 <body>
 
@@ -36,7 +36,7 @@
     <span class="rc-label">Open now</span>
     <b id="rcName"></b><span id="rcSeason"></span>
     <div class="strip" id="rcStrip"></div>
-    <div class="rc-go"><button data-go="analysis">Analysis</button><button data-go="report">Report</button></div>
+    <div class="rc-go"><button data-go="analysis" id="rcTools">Analysis</button><button data-go="report">Report</button></div>
   </div>
   <div class="rail-cloud" id="railCloud">
     <span class="cl-dot" id="cloudDot"></span>
@@ -53,7 +53,7 @@
   <!-- ============ Clients (home) ============ -->
   <section id="home">
     <div class="pagehead">
-      <div><h1>Clients</h1><p class="muted" id="homeCount">Every client you analyse hangs here, in their own colours.</p></div>
+      <div><h1>Clients</h1><p class="muted" id="homeCount">Every client hangs here, in their own colours.</p></div>
       <div class="spacer"></div>
       <input id="savedSearch" placeholder="Search by name or season" class="search" aria-label="Search clients">
       <button class="btn primary" id="homeNew">New client</button>
@@ -63,21 +63,23 @@
 
   <!-- ============ 1. Client details ============ -->
   <section id="intake" hidden>
-    <ol class="steps"><li class="on">Details</li><li>Analysis</li><li>Report</li></ol>
+    <ol class="steps"><li class="on">Details</li><li>Report</li></ol>
     <div class="intake-grid">
       <div class="card intake">
         <h1>New client</h1>
-        <p class="muted">Add the client's name and a face photo. Photos stay in this browser and are never uploaded.</p>
+        <p class="muted">Add the client's name and the season you found with your drapes. Photos are optional: they only appear as pictures in the report.</p>
         <div class="form">
           <label class="field"><span>Client name <em>*</em></span><input id="fName" placeholder="e.g. Neha Mittal" autocomplete="off"></label>
 
-          <div class="field"><span>Face photo <em>*</em></span>
+          <label class="field"><span>Colour season <em>*</em></span><select id="fSeason"></select></label>
+
+          <div class="field"><span>Client photo <small class="muted">(optional, for the report pages)</small></span>
             <div class="photoPick">
-              <div class="thumb" id="faceThumb"><span>No photo yet</span></div>
+              <div class="thumb" id="faceThumb"><span>Optional</span></div>
               <div class="stack">
                 <button class="btn" id="faceUpload">Upload photo</button>
                 <button class="btn" id="faceCamera">Take photo</button>
-                <small class="muted">Front-facing, in daylight, bare face.</small>
+                <button class="btn small ghost" id="faceClear" hidden>Remove</button>
               </div>
             </div>
           </div>
@@ -92,7 +94,7 @@
             </div>
           </div>
 
-          <div class="actions"><button class="btn primary big" id="startAnalysis">Analyse colours</button><span class="status" id="intakeStatus"></span></div>
+          <div class="actions"><button class="btn primary big" id="startAnalysis">Create the report</button><span class="status" id="intakeStatus"></span></div>
         </div>
       </div>
 
@@ -112,7 +114,7 @@
 
   <!-- ============ 2. Analysis ============ -->
   <section id="analysis" hidden>
-    <ol class="steps"><li class="done">Details</li><li class="on">Analysis</li><li data-go="report">Report</li></ol>
+    <ol class="steps"><li class="done">Details</li><li class="on" id="stepTools">Analysis</li><li data-go="report">Report</li></ol>
     <div class="clientbar">
       <div class="cname" id="aName"></div>
       <span class="savedmark" id="savedMark"></span>
@@ -122,7 +124,7 @@
       <button class="btn primary" id="toReport">Create blueprint report</button>
     </div>
     <div class="grid">
-      <div>
+      <div id="photoCol">
         <div class="card">
           <div class="photo" id="photo"><canvas id="cv"></canvas></div>
           <p class="hint" id="detectNote"></p>
@@ -300,25 +302,25 @@
 <input type="file" id="fileBackup" accept="application/json,.json" hidden>
 <div id="toast" class="toast" hidden></div>
 
-<script src="seasons.js?v=48"></script>
-<script src="content/spring.js?v=48"></script>
-<script src="content/summer.js?v=48"></script>
-<script src="content/autumn.js?v=48"></script>
-<script src="content/winter.js?v=48"></script>
-<script src="js/colour.js?v=48"></script>
-<script src="js/store.js?v=48"></script>
-<script src="js/palettes.js?v=48"></script>
-<script src="js/art.js?v=48"></script>
-<script src="js/deck.js?v=48"></script>
-<script src="js/report.js?v=48"></script>
-<script src="js/help.js?v=48"></script>
-<script src="js/app.js?v=48"></script>
-<script src="js/studio.js?v=48"></script>
-<script src="js/pinfinder.js?v=48"></script>
-<script src="js/paletteui.js?v=48"></script>
-<script src="js/install.js?v=48"></script>
-<script src="js/canva.js?v=48"></script>
-<script src="js/firebase-config.js?v=48"></script>
-<script src="js/cloud.js?v=48"></script>
+<script src="seasons.js?v=49"></script>
+<script src="content/spring.js?v=49"></script>
+<script src="content/summer.js?v=49"></script>
+<script src="content/autumn.js?v=49"></script>
+<script src="content/winter.js?v=49"></script>
+<script src="js/colour.js?v=49"></script>
+<script src="js/store.js?v=49"></script>
+<script src="js/palettes.js?v=49"></script>
+<script src="js/art.js?v=49"></script>
+<script src="js/deck.js?v=49"></script>
+<script src="js/report.js?v=49"></script>
+<script src="js/help.js?v=49"></script>
+<script src="js/app.js?v=49"></script>
+<script src="js/studio.js?v=49"></script>
+<script src="js/pinfinder.js?v=49"></script>
+<script src="js/paletteui.js?v=49"></script>
+<script src="js/install.js?v=49"></script>
+<script src="js/canva.js?v=49"></script>
+<script src="js/firebase-config.js?v=49"></script>
+<script src="js/cloud.js?v=49"></script>
 </body>
 </html>

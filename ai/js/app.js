@@ -1,0 +1,663 @@
+/* Parv AI: the chat page. Made by Parv Lodha.
+   Chats are saved in this browser only (IndexedDB). Each message is sent to the Parv AI server
+   (a free Cloudflare Worker), which streams the reply back word by word. */
+(() => {
+'use strict';
+
+const SERVER = 'https://parv-ai.glow-answers-server.workers.dev';
+// Local preview only: http://localhost:PORT/?mock shows the page with a pretend account and pretend replies.
+const MOCK = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) && new URLSearchParams(location.search).has('mock');
+const MAX_FILE_CHARS = 40000, MAX_MSG_CHARS = 58000, MAX_IMAGES = 4, IMG_SIDE = 1280;
+const TEXT_FILE = /\.(txt|md|csv|json|js|mjs|ts|tsx|jsx|py|html?|css|java|c|cpp|h|cs|go|rs|rb|php|swift|kt|sql|xml|ya?ml|sh|tex|log)$/i;
+
+const $ = (id) => document.getElementById(id);
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+const icon = (d) => '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + d + '"/></svg>';
+const ICON = {
+  copy: 'M9 9h10v11H9zM5 15V4h10',
+  retry: 'M4 12a8 8 0 1 0 2.500-5.800M4 4v4.500h4.500',
+  edit: 'M4 20h4L19 9l-4-4L4 16v4ZM13.500 6.500l4 4',
+  trash: 'M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13',
+  bulb: 'M9 18h6M10 21h4M12 3a6 6 0 0 0-3.500 10.900c.6.500 1 1.200 1 2V16h5v-.1c0-.8.4-1.500 1-2A6 6 0 0 0 12 3Z',
+  file: 'M7 3h7l4 4v14H7zM14 3v4h4',
+  x: 'M6 6l12 12M18 6 6 18',
+  stop: 'M7 7h10v10H7z',
+  send: 'M12 19V5M6 11l6-6 6 6'
+};
+
+const S = {
+  user: null, chats: [], cur: null, busy: false, abort: null, think: false,
+  pending: { images: [], files: [] }, left: null, limit: 150, thinkCost: 5, query: ''
+};
+
+/* ---------------- saving chats in this browser ---------------- */
+const Store = {
+  db: null, mem: new Map(),
+  open() {
+    return new Promise((ok) => {
+      try {
+        const rq = indexedDB.open('parv-ai', 1);
+        rq.onupgradeneeded = () => { const st = rq.result.createObjectStore('chats', { keyPath: 'id' }); st.createIndex('uid', 'uid'); };
+        rq.onsuccess = () => { this.db = rq.result; ok(); };
+        rq.onerror = () => ok();
+      } catch (e) { ok(); }
+    });
+  },
+  all(uid) {
+    if (!this.db) return Promise.resolve([...this.mem.values()].filter((c) => c.uid === uid));
+    return new Promise((ok) => {
+      const rq = this.db.transaction('chats').objectStore('chats').index('uid').getAll(uid);
+      rq.onsuccess = () => ok(rq.result || []); rq.onerror = () => ok([]);
+    });
+  },
+  put(chat) {
+    if (!this.db) { this.mem.set(chat.id, chat); return; }
+    try { this.db.transaction('chats', 'readwrite').objectStore('chats').put(JSON.parse(JSON.stringify(chat))); } catch (e) { /* storage full or private mode */ }
+  },
+  del(id) {
+    if (!this.db) { this.mem.delete(id); return; }
+    try { this.db.transaction('chats', 'readwrite').objectStore('chats').delete(id); } catch (e) {}
+  }
+};
+
+/* ---------------- small helpers ---------------- */
+let toastTimer = 0;
+function toast(text) {
+  const t = $('toast'); t.textContent = text; t.hidden = false;
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => { t.hidden = true; }, 2600);
+}
+async function copyText(text, done) {
+  try { await navigator.clipboard.writeText(text); }
+  catch (e) { const ta = el('textarea'); ta.value = text; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); } catch (e2) {} ta.remove(); }
+  toast(done || 'Copied');
+}
+const uidOf = () => (S.user && S.user.uid) || 'none';
+const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+const narrow = () => matchMedia('(max-width: 820px)').matches;
+
+/* ---------------- turning the AI's Markdown into safe HTML ---------------- */
+if (window.marked) marked.setOptions({ gfm: true, breaks: false });
+if (window.DOMPurify) {
+  DOMPurify.addHook('afterSanitizeAttributes', (node) => {
+    if (node.tagName === 'A') { node.setAttribute('target', '_blank'); node.setAttribute('rel', 'noopener noreferrer'); }
+  });
+}
+const escapeHtml = (s) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+function renderMarkdown(src) {
+  if (!window.marked || !window.DOMPurify) return '<p style="white-space:pre-wrap">' + escapeHtml(src) + '</p>';
+  // Maths is lifted out first (outside code), so Markdown does not mangle it, then put back as typeset maths.
+  const maths = [];
+  const stash = (tex, display) => { maths.push({ tex, display }); return '@@M' + (maths.length - 1) + '@@'; };
+  const parts = src.split(/(```[\s\S]*?(?:```|$)|`[^`\n]*`)/g);
+  for (let i = 0; i < parts.length; i += 2) {
+    parts[i] = parts[i]
+      .replace(/\$\$([\s\S]+?)\$\$/g, (m, t) => stash(t, true))
+      .replace(/\\\[([\s\S]+?)\\\]/g, (m, t) => stash(t, true))
+      .replace(/\\\(([\s\S]+?)\\\)/g, (m, t) => stash(t, false))
+      .replace(/(^|[^\\$\w])\$(?!\s)([^$\n]+?)(?<![\s\\])\$(?![\d\w])/g, (m, p, t) => p + stash(t, false));
+  }
+  let html = DOMPurify.sanitize(marked.parse(parts.join('')));
+  html = html.replace(/@@M(\d+)@@/g, (m, n) => {
+    const it = maths[+n];
+    if (!it) return '';
+    if (!window.katex) return escapeHtml(it.tex);
+    try { return katex.renderToString(it.tex.trim(), { displayMode: it.display, throwOnError: false, output: 'html' }); }
+    catch (e) { return escapeHtml(it.tex); }
+  });
+  return html;
+}
+
+// Adds the language bar, Copy button and colours to code blocks, and lets wide tables scroll.
+function decorate(root) {
+  root.querySelectorAll('pre > code').forEach((code) => {
+    const pre = code.parentElement;
+    if (pre.parentElement.classList.contains('code')) return;
+    const lang = (/language-([\w+#-]+)/.exec(code.className) || [])[1] || '';
+    if (window.hljs) {
+      try {
+        const raw = code.textContent;
+        code.innerHTML = lang && hljs.getLanguage(lang) ? hljs.highlight(raw, { language: lang, ignoreIllegals: true }).value : escapeHtml(raw);
+      } catch (e) {}
+    }
+    const box = el('div', 'code'), head = el('div', 'code-head'), btn = el('button', '', 'Copy');
+    btn.type = 'button';
+    btn.addEventListener('click', () => copyText(code.textContent.replace(/\n$/, ''), 'Code copied'));
+    head.append(el('span', '', lang || 'code'), btn);
+    pre.replaceWith(box); box.append(head, pre);
+  });
+  root.querySelectorAll('table').forEach((t) => {
+    if (t.parentElement.classList.contains('table-wrap')) return;
+    const w = el('div', 'table-wrap'); t.replaceWith(w); w.appendChild(t);
+  });
+}
+
+/* ---------------- the chat list ---------------- */
+function groupName(ts) {
+  const d = new Date(); d.setHours(0, 0, 0, 0);
+  const day = 864e5;
+  if (ts >= d.getTime()) return 'Today';
+  if (ts >= d.getTime() - day) return 'Yesterday';
+  if (ts >= d.getTime() - 7 * day) return 'This week';
+  return 'Earlier';
+}
+function chatMatches(c, q) {
+  if (!q) return true;
+  if (c.title.toLowerCase().includes(q)) return true;
+  return c.messages.some((m) => (m.content || '').toLowerCase().includes(q));
+}
+function renderList() {
+  const list = $('chatList'); list.textContent = '';
+  const q = S.query.trim().toLowerCase();
+  const shown = S.chats.filter((c) => c.messages.length && chatMatches(c, q)).sort((a, b) => b.updated - a.updated);
+  if (!shown.length) { list.appendChild(el('div', 'chat-empty', q ? 'No chats match that search.' : 'Your chats will appear here.')); return; }
+  let last = '';
+  for (const c of shown) {
+    const g = groupName(c.updated);
+    if (g !== last) { list.appendChild(el('div', 'chat-group', g)); last = g; }
+    const row = el('div', 'chat-item' + (S.cur && c.id === S.cur.id ? ' on' : ''));
+    const open = el('button', 'chat-open', c.title); open.type = 'button'; open.title = c.title;
+    open.addEventListener('click', () => { openChat(c); closeSide(); });
+    const ren = el('button', 'icon-btn'); ren.type = 'button'; ren.innerHTML = icon(ICON.edit); ren.setAttribute('aria-label', 'Rename this chat');
+    ren.addEventListener('click', () => startRename(c, row, open));
+    const del = el('button', 'icon-btn'); del.type = 'button'; del.innerHTML = icon(ICON.trash); del.setAttribute('aria-label', 'Delete this chat');
+    del.addEventListener('click', () => askDelete(c, del));
+    row.append(open, ren, del); list.appendChild(row);
+  }
+}
+function startRename(c, row, open) {
+  const inp = el('input', 'chat-open'); inp.value = c.title; inp.maxLength = 80; inp.style.background = 'var(--panel)';
+  open.replaceWith(inp); inp.focus(); inp.select();
+  let finished = false;
+  const finish = (save) => {
+    if (finished) return; finished = true;
+    const v = inp.value.trim();
+    if (save && v) { c.title = v; Store.put(c); if (S.cur && S.cur.id === c.id) $('chatTitle').textContent = v; }
+    renderList();
+  };
+  inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') finish(true); if (e.key === 'Escape') finish(false); });
+  inp.addEventListener('blur', () => finish(true));
+}
+// Delete asks once more on the same button, so nothing is lost by a slip.
+function askDelete(c, btn) {
+  if (btn.dataset.sure) {
+    if (S.busy && S.cur && S.cur.id === c.id) stopReply();
+    S.chats = S.chats.filter((x) => x.id !== c.id); Store.del(c.id);
+    if (S.cur && S.cur.id === c.id) newChat(); else renderList();
+    toast('Chat deleted');
+    return;
+  }
+  btn.dataset.sure = '1'; btn.style.color = 'var(--danger)'; btn.style.opacity = '1'; btn.setAttribute('aria-label', 'Press again to delete this chat');
+  toast('Press the bin again to delete this chat');
+  setTimeout(() => { delete btn.dataset.sure; btn.style.color = ''; btn.style.opacity = ''; }, 3000);
+}
+
+/* ---------------- showing one chat ---------------- */
+function newChat() {
+  if (S.busy) stopReply();
+  S.cur = { id: newId(), uid: uidOf(), title: 'New chat', created: Date.now(), updated: Date.now(), messages: [] };
+  renderThread(); renderList(); $('input').focus();
+}
+function openChat(c) {
+  if (S.busy) stopReply();
+  S.cur = c; renderThread(); renderList();
+  requestAnimationFrame(() => scrollDown(true));
+}
+function renderThread() {
+  const c = S.cur, thread = $('thread');
+  thread.textContent = '';
+  $('welcome').hidden = c.messages.length > 0;
+  $('chatTitle').textContent = c.messages.length ? c.title : '';
+  c.messages.forEach((m, i) => thread.appendChild(m.role === 'user' ? userNode(m, i) : aiNode(m, i)));
+}
+function toolBtn(label, d, fn) {
+  const b = el('button'); b.type = 'button'; b.innerHTML = icon(d) + label; b.addEventListener('click', fn); return b;
+}
+function userNode(m, i) {
+  const n = el('div', 'msg user');
+  if ((m.images && m.images.length) || (m.files && m.files.length)) {
+    const shots = el('div', 'shots');
+    (m.images || []).forEach((im) => { const g = el('img'); g.src = 'data:' + im.mediaType + ';base64,' + im.data; g.alt = 'Attached picture'; shots.appendChild(g); });
+    (m.files || []).forEach((f) => { const ch = el('span', 'file-chip'); ch.innerHTML = icon(ICON.file); ch.appendChild(el('span', '', f.name)); shots.appendChild(ch); });
+    n.appendChild(shots);
+  }
+  if (m.content) n.appendChild(el('div', 'body', m.content));
+  const tools = el('div', 'tools');
+  if (m.content) tools.appendChild(toolBtn('Copy', ICON.copy, () => copyText(m.content)));
+  tools.appendChild(toolBtn('Edit', ICON.edit, () => editFrom(i)));
+  n.appendChild(tools);
+  return n;
+}
+function thinkingNode(m, live) {
+  const d = el('details', 'thinking' + (live ? ' live' : ''));
+  const s = el('summary'); s.innerHTML = icon(ICON.bulb);
+  s.appendChild(el('span', '', live ? 'Thinking…' : (m.thinkSecs ? 'Thought for ' + m.thinkSecs + ' seconds' : 'Thinking')));
+  d.append(s, el('div', '', m.thinking || ''));
+  return d;
+}
+function aiNode(m, i, live) {
+  const n = el('div', 'msg ai');
+  const head = el('div', 'head');
+  head.innerHTML = '<svg viewBox="0 0 64 96" aria-hidden="true"><use href="#kite"/></svg>';
+  head.appendChild(el('span', '', 'Parv AI'));
+  if (m.think) head.appendChild(el('small', '', 'Think harder'));
+  n.appendChild(head);
+  if (m.thinking) n.appendChild(thinkingNode(m, live && !m.content));
+  const body = el('div', 'body prose');
+  if (m.content) { body.innerHTML = renderMarkdown(m.content); decorate(body); }
+  else if (live) body.innerHTML = '<span class="dots" aria-label="Parv AI is writing"><i></i><i></i><i></i></span>';
+  n.appendChild(body);
+  if (m.stopped && !live) n.appendChild(el('div', 'chat-empty', 'You stopped this reply.')).style.padding = '4px 0 0';
+  if (m.error) n.appendChild(el('div', 'err', m.error));
+  if (!live) {
+    const tools = el('div', 'tools');
+    if (m.content) tools.appendChild(toolBtn('Copy', ICON.copy, () => copyText(m.content)));
+    if (i === S.cur.messages.length - 1) tools.appendChild(toolBtn('Retry', ICON.retry, retryLast));
+    n.appendChild(tools);
+  }
+  return n;
+}
+
+/* ---------------- scrolling ---------------- */
+let stick = true;
+function scrollDown(force) {
+  const sc = $('scroll');
+  if (force) stick = true;
+  if (stick) sc.scrollTop = sc.scrollHeight;
+}
+$('scroll').addEventListener('scroll', () => {
+  const sc = $('scroll');
+  stick = sc.scrollHeight - sc.scrollTop - sc.clientHeight < 80;
+  $('toBottom').hidden = stick || $('thread').childElementCount === 0;
+});
+$('toBottom').addEventListener('click', () => { scrollDown(true); $('toBottom').hidden = true; });
+
+/* ---------------- attachments ---------------- */
+function renderChips() {
+  const box = $('chips'); box.textContent = '';
+  const p = S.pending;
+  box.hidden = !(p.images.length || p.files.length);
+  const closer = (fn) => { const x = el('button', 'x'); x.type = 'button'; x.innerHTML = icon(ICON.x); x.setAttribute('aria-label', 'Remove'); x.addEventListener('click', fn); return x; };
+  p.images.forEach((im, i) => {
+    const c = el('div', 'chip'), g = el('img'); g.src = 'data:' + im.mediaType + ';base64,' + im.data; g.alt = 'Picture to send';
+    c.append(g, closer(() => { p.images.splice(i, 1); renderChips(); })); box.appendChild(c);
+  });
+  p.files.forEach((f, i) => {
+    const c = el('div', 'chip'), ch = el('span', 'file-chip'); ch.innerHTML = icon(ICON.file); ch.appendChild(el('span', '', f.name));
+    c.append(ch, closer(() => { p.files.splice(i, 1); renderChips(); })); box.appendChild(c);
+  });
+  syncSend();
+}
+// Pictures are shrunk in the browser first, so they send quickly and use less of the free allowance.
+function shrinkImage(file) {
+  return new Promise((ok, bad) => {
+    const url = URL.createObjectURL(file), img = new Image();
+    img.onload = () => {
+      const k = Math.min(1, IMG_SIDE / Math.max(img.naturalWidth, img.naturalHeight));
+      const cv = el('canvas'); cv.width = Math.max(1, Math.round(img.naturalWidth * k)); cv.height = Math.max(1, Math.round(img.naturalHeight * k));
+      const cx = cv.getContext('2d'); cx.fillStyle = '#fff'; cx.fillRect(0, 0, cv.width, cv.height); cx.drawImage(img, 0, 0, cv.width, cv.height);
+      URL.revokeObjectURL(url);
+      ok({ mediaType: 'image/jpeg', data: cv.toDataURL('image/jpeg', 0.85).split(',')[1] });
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); bad(new Error('picture')); };
+    img.src = url;
+  });
+}
+let pdfLib = null;
+async function readPdf(file) {
+  if (!pdfLib) {
+    pdfLib = await import('https://cdn.jsdelivr.net/npm/pdfjs-dist@4.6.82/build/pdf.min.mjs');
+    pdfLib.GlobalWorkerOptions.workerSrc = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.6.82/build/pdf.worker.min.mjs';
+  }
+  const doc = await pdfLib.getDocument({ data: await file.arrayBuffer() }).promise;
+  let out = '';
+  for (let p = 1; p <= doc.numPages && out.length < MAX_FILE_CHARS; p++) {
+    const page = await doc.getPage(p);
+    const tc = await page.getTextContent();
+    out += '[Page ' + p + ']\n' + tc.items.map((it) => it.str + (it.hasEOL ? '\n' : ' ')).join('') + '\n\n';
+  }
+  return out.trim();
+}
+async function addFiles(fileList) {
+  const p = S.pending;
+  for (const f of [...fileList]) {
+    try {
+      if (/^image\//.test(f.type)) {
+        if (p.images.length >= MAX_IMAGES) { toast('Up to ' + MAX_IMAGES + ' pictures in one message'); continue; }
+        p.images.push(await shrinkImage(f));
+      } else if (f.type === 'application/pdf' || /\.pdf$/i.test(f.name)) {
+        toast('Reading ' + f.name + '…');
+        const text = await readPdf(f);
+        if (!text) { toast('That PDF has no text to read (it may be a scan). Try a photo of the page.'); continue; }
+        p.files.push({ name: f.name, text: text.slice(0, MAX_FILE_CHARS), cut: text.length > MAX_FILE_CHARS });
+      } else if (/^text\//.test(f.type) || TEXT_FILE.test(f.name) || f.type === 'application/json') {
+        const text = await f.text();
+        p.files.push({ name: f.name, text: text.slice(0, MAX_FILE_CHARS), cut: text.length > MAX_FILE_CHARS });
+      } else {
+        toast('Parv AI can read pictures, PDFs and text or code files.'); continue;
+      }
+      if (p.files.length && p.files[p.files.length - 1].cut) toast('That file is long, so only the first part was attached.');
+    } catch (e) { toast('Could not read ' + f.name); }
+    renderChips();
+  }
+}
+$('attachBtn').addEventListener('click', () => $('file').click());
+$('file').addEventListener('change', (e) => { addFiles(e.target.files); e.target.value = ''; });
+$('input').addEventListener('paste', (e) => {
+  const files = [...(e.clipboardData ? e.clipboardData.files : [])];
+  if (files.length) { e.preventDefault(); addFiles(files); }
+});
+let dragDepth = 0;
+addEventListener('dragenter', (e) => { if (S.user && e.dataTransfer && [...e.dataTransfer.types].includes('Files')) { dragDepth++; $('drop').hidden = false; } });
+addEventListener('dragleave', () => { dragDepth = Math.max(0, dragDepth - 1); if (!dragDepth) $('drop').hidden = true; });
+addEventListener('dragover', (e) => { if (!$('drop').hidden) e.preventDefault(); });
+addEventListener('drop', (e) => { if ($('drop').hidden) return; e.preventDefault(); dragDepth = 0; $('drop').hidden = true; addFiles(e.dataTransfer.files); });
+
+/* ---------------- sending a message ---------------- */
+// What the AI is sent for one of the user's messages: any attached files, then the text.
+function modelText(m) {
+  let out = '';
+  for (const f of m.files || []) out += '<file name="' + f.name.replace(/"/g, '') + '">\n' + f.text + '\n</file>\n\n';
+  return (out + (m.content || '')).slice(0, MAX_MSG_CHARS);
+}
+function buildPayload(msgs, think) {
+  // Only the newest few pictures are sent again; older ones are swapped for a short note.
+  let budget = MAX_IMAGES;
+  const keep = new Map();
+  for (let i = msgs.length - 1; i >= 0; i--) {
+    const im = msgs[i].images || [];
+    if (im.length && im.length <= budget) { keep.set(i, im); budget -= im.length; } else if (im.length) budget = 0;
+  }
+  const out = msgs.map((m, i) => {
+    if (m.role !== 'user') return { role: 'assistant', content: m.content || '' };
+    const item = { role: 'user', content: modelText(m) };
+    if (keep.has(i)) item.images = keep.get(i).map((x) => ({ mediaType: x.mediaType, data: x.data }));
+    else if (m.images && m.images.length) item.content = ('[The user attached a picture here earlier.]\n' + item.content).trim();
+    return item;
+  });
+  return { messages: out, think: !!think };
+}
+
+async function mockStream(payload, onEvent, signal) {
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+  const last = payload.messages[payload.messages.length - 1].content;
+  if (/fail/i.test(last)) throw new Error('The AI could not answer just now. Try again in a minute.');
+  onEvent({ model: 'mock' });
+  if (payload.think) for (const w of 'Let me work through this step by step. First the equation, then the code.'.split(' ')) { if (signal.aborted) return; onEvent({ r: w + ' ' }); await wait(25); }
+  const text = 'Here is a **pretend reply** to: ' + last.slice(0, 60) + '\n\n## Maths\n\nThe roots of $ax^2+bx+c=0$ are\n\n$$x = \\frac{-b \\pm \\sqrt{b^2-4ac}}{2a}$$\n\nIt costs $5 and $10, not maths.\n\n## Code\n\n```python\ndef is_palindrome(s: str) -> bool:\n    """Check a string."""\n    t = [c.lower() for c in s if c.isalnum()]\n    return t == t[::-1]  # compare\n```\n\n| City | Known for |\n|---|---|\n| Jaipur | Kites and pink walls |\n| Delhi | Chaat |\n\n1. One\n2. Two with `inline code`\n\n> A quote, and a [link](https://parvlodha.com).';
+  for (let i = 0; i < text.length; i += 7) { if (signal.aborted) return; onEvent({ t: text.slice(i, i + 7) }); await wait(12); }
+  onEvent({ done: true, ok: true, left: (S.left == null ? 150 : S.left) - (payload.think ? 5 : 1) });
+}
+async function serverStream(payload, onEvent, signal) {
+  const token = await S.user.getIdToken();
+  let res;
+  try {
+    res = await fetch(SERVER + '/chat', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token }, body: JSON.stringify(payload), signal });
+  } catch (e) {
+    if (e.name === 'AbortError') throw e;
+    throw new Error('Could not reach Parv AI. Check your internet and try again.');
+  }
+  if (!res.ok || !/event-stream/.test(res.headers.get('content-type') || '')) {
+    const j = await res.json().catch(() => ({}));
+    if (typeof j.left === 'number') setLeft(j.left);
+    throw new Error(j.error || 'Something went wrong. Try again.');
+  }
+  const reader = res.body.getReader(), dec = new TextDecoder();
+  let buf = '';
+  for (;;) {
+    const { value, done } = await reader.read();
+    if (done) break;
+    buf += dec.decode(value, { stream: true });
+    let i;
+    while ((i = buf.indexOf('\n')) >= 0) {
+      const line = buf.slice(0, i).trim(); buf = buf.slice(i + 1);
+      if (line.startsWith('data:')) { try { onEvent(JSON.parse(line.slice(5))); } catch (e) {} }
+    }
+  }
+}
+
+function titleFrom(m) {
+  const t = (m.content || '').replace(/\s+/g, ' ').trim();
+  if (t) return t.length > 46 ? t.slice(0, 44).trimEnd() + '…' : t;
+  if (m.files && m.files.length) return m.files[0].name;
+  return 'Picture chat';
+}
+function setBusy(on) {
+  S.busy = on;
+  const b = $('sendBtn');
+  b.classList.toggle('stop', on);
+  b.innerHTML = icon(on ? ICON.stop : ICON.send);
+  b.setAttribute('aria-label', on ? 'Stop the reply' : 'Send');
+  syncSend();
+}
+function syncSend() {
+  const has = $('input').value.trim() || S.pending.images.length || S.pending.files.length;
+  $('sendBtn').disabled = !S.busy && !has;
+}
+function stopReply() { if (S.abort) S.abort.abort(); }
+
+async function send() {
+  if (S.busy) return;
+  const text = $('input').value.trim();
+  const p = S.pending;
+  if (!text && !p.images.length && !p.files.length) return;
+  const c = S.cur;
+  const um = { role: 'user', content: text };
+  if (p.images.length) um.images = p.images;
+  if (p.files.length) um.files = p.files.map((f) => ({ name: f.name, text: f.text }));
+  S.pending = { images: [], files: [] };
+  $('input').value = ''; growInput(); renderChips();
+  if (!c.messages.length) { c.title = titleFrom(um); if (!S.chats.includes(c)) S.chats.push(c); }
+  c.messages.push(um);
+  await answer();
+}
+
+// Asks the AI to reply to the chat as it stands (its last message is the user's).
+async function answer() {
+  const c = S.cur, think = S.think;
+  const payload = buildPayload(c.messages, think);
+  const am = { role: 'assistant', content: '', thinking: '', think };
+  c.messages.push(am); c.updated = Date.now();
+  renderThread(); renderList(); scrollDown(true);
+  const node = $('thread').lastElementChild;
+  setBusy(true);
+  S.abort = new AbortController();
+  const started = Date.now();
+  let dirty = false, raf = 0, thinkEnd = 0;
+  const paint = () => {
+    raf = 0;
+    if (!dirty || S.cur !== c) return;
+    dirty = false;
+    const fresh = aiNode(am, c.messages.length - 1, true);
+    const oldThink = node.querySelector('.thinking'), newThink = fresh.querySelector('.thinking');
+    if (oldThink && newThink) { newThink.open = oldThink.open; }
+    node.replaceChildren(...fresh.childNodes);
+    const box = node.querySelector('.thinking div'); if (box) box.scrollTop = box.scrollHeight;
+    scrollDown();
+  };
+  const queue = () => { dirty = true; if (!raf) raf = setTimeout(paint, 70); };
+  const onEvent = (ev) => {
+    if (ev.r) { am.thinking += ev.r; queue(); }
+    if (ev.t) { if (!thinkEnd && am.thinking) thinkEnd = Date.now(); am.content += ev.t; queue(); }
+    if (ev.error) am.error = ev.error;
+    if (ev.model) am.model = ev.model;
+    if (typeof ev.left === 'number') setLeft(ev.left);
+  };
+  try {
+    await (MOCK ? mockStream : serverStream)(payload, onEvent, S.abort.signal);
+    if (S.abort.signal.aborted) am.stopped = true;
+    else if (!am.content && !am.error) am.error = 'No reply came back. Press Retry to try again.';
+  } catch (e) {
+    if (e.name === 'AbortError' || S.abort.signal.aborted) am.stopped = true;
+    else am.error = e.message || 'Something went wrong. Try again.';
+  }
+  clearTimeout(raf);
+  if (am.thinking) am.thinkSecs = Math.max(1, Math.round(((thinkEnd || Date.now()) - started) / 1000));
+  S.abort = null; setBusy(false);
+  c.updated = Date.now(); Store.put(c);
+  if (S.cur === c) { renderThread(); scrollDown(); }
+  renderList();
+  if (am.stopped && !MOCK) refreshQuota();
+}
+function retryLast() {
+  if (S.busy) return;
+  const m = S.cur.messages;
+  if (!m.length || m[m.length - 1].role !== 'assistant') return;
+  m.pop(); answer();
+}
+// Edit: takes the chat back to that message and puts its text in the box to change and send again.
+function editFrom(i) {
+  if (S.busy) return;
+  const c = S.cur, m = c.messages[i];
+  if (!m || m.role !== 'user') return;
+  c.messages.length = i;
+  S.pending = { images: (m.images || []).slice(), files: (m.files || []).map((f) => ({ name: f.name, text: f.text })) };
+  $('input').value = m.content || ''; growInput(); renderChips();
+  if (!c.messages.length) { S.chats = S.chats.filter((x) => x !== c); Store.del(c.id); } else Store.put(c);
+  renderThread(); renderList(); $('input').focus();
+}
+
+/* ---------------- the message box ---------------- */
+function growInput() {
+  const t = $('input'); t.style.height = 'auto'; t.style.height = Math.min(t.scrollHeight, innerHeight * 0.4) + 'px'; syncSend();
+}
+$('input').addEventListener('input', growInput);
+$('input').addEventListener('keydown', (e) => {
+  if (e.key === 'Enter' && !e.shiftKey && !e.isComposing && !narrow()) { e.preventDefault(); if (!S.busy) send(); }
+});
+$('composer').addEventListener('submit', (e) => { e.preventDefault(); if (S.busy) stopReply(); else send(); });
+$('thinkBtn').addEventListener('click', () => {
+  S.think = !S.think; $('thinkBtn').setAttribute('aria-pressed', String(S.think));
+  if (S.think) toast('Think harder is on. Each message uses ' + S.thinkCost + ' of your daily messages.');
+});
+
+// Speaking instead of typing, where the browser supports it.
+const Speech = window.SpeechRecognition || window.webkitSpeechRecognition;
+let rec = null;
+if (Speech) {
+  $('micBtn').hidden = false;
+  $('micBtn').addEventListener('click', () => {
+    if (rec) { rec.stop(); return; }
+    const base = $('input').value ? $('input').value.replace(/\s*$/, ' ') : '';
+    rec = new Speech(); rec.lang = navigator.language || 'en-IN'; rec.interimResults = true; rec.continuous = true;
+    rec.onresult = (e) => { let s = ''; for (const r of e.results) s += r[0].transcript; $('input').value = base + s; growInput(); };
+    rec.onend = () => { rec = null; $('micBtn').classList.remove('rec'); };
+    rec.onerror = (e) => { if (e.error === 'not-allowed') toast('Allow the microphone to speak your message.'); };
+    try { rec.start(); $('micBtn').classList.add('rec'); } catch (e) { rec = null; }
+  });
+}
+
+/* ---------------- daily messages left ---------------- */
+function setLeft(n) {
+  S.left = n;
+  $('quotaFill').style.width = Math.max(0, Math.min(100, (n / S.limit) * 100)) + '%';
+  $('quotaText').textContent = n + ' of ' + S.limit + ' free messages left today';
+}
+async function refreshQuota() {
+  if (MOCK) { setLeft(S.left == null ? 150 : S.left); return; }
+  try {
+    const res = await fetch(SERVER + '/quota', { headers: { Authorization: 'Bearer ' + (await S.user.getIdToken()) } });
+    const j = await res.json();
+    if (typeof j.limit === 'number') S.limit = j.limit;
+    if (typeof j.thinkCost === 'number') S.thinkCost = j.thinkCost;
+    if (typeof j.left === 'number') setLeft(j.left);
+  } catch (e) { $('quotaText').textContent = 'Free messages refill every day'; }
+}
+
+/* ---------------- side menu, theme, start-up ---------------- */
+function openSide() { if (narrow()) { $('app').classList.add('side-on'); $('scrim').hidden = false; } else $('app').classList.toggle('side-off'); }
+function closeSide() { $('app').classList.remove('side-on'); $('scrim').hidden = true; }
+$('sideOpen').addEventListener('click', openSide);
+$('sideClose').addEventListener('click', closeSide);
+$('scrim').addEventListener('click', closeSide);
+$('newChat').addEventListener('click', () => { newChat(); closeSide(); });
+$('newChat2').addEventListener('click', newChat);
+$('search').addEventListener('input', (e) => { S.query = e.target.value; renderList(); });
+$('themeBtn').addEventListener('click', () => {
+  const t = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+  document.documentElement.dataset.theme = t;
+  try { localStorage.setItem('parv-ai-theme', t); } catch (e) {}
+});
+addEventListener('keydown', (e) => {
+  if ((e.metaKey || e.ctrlKey) && e.shiftKey && e.key.toLowerCase() === 'o') { e.preventDefault(); if (S.user) newChat(); }
+  if (e.key === 'Escape' && S.busy) stopReply();
+});
+
+const IDEAS = [
+  ['Learn', 'Explain how a rainbow forms, with a simple diagram in words'],
+  ['Study', 'Quiz me on Class 8 science, one question at a time'],
+  ['Write', 'Write a short story about the kite festival in Jaipur'],
+  ['Code', 'Make a number guessing game in Python and explain each part']
+];
+function renderIdeas() {
+  const box = $('ideas'); box.textContent = '';
+  for (const [tag, text] of IDEAS) {
+    const b = el('button', 'idea'); b.type = 'button'; b.append(el('b', '', tag), el('span', '', text));
+    b.addEventListener('click', () => { $('input').value = text; growInput(); $('input').focus(); });
+    box.appendChild(b);
+  }
+}
+function greet() {
+  const h = new Date().getHours();
+  const part = h < 5 ? 'Hello' : h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening';
+  const first = ((S.user && S.user.displayName) || '').trim().split(/\s+/)[0];
+  $('hello').textContent = first ? part + ', ' + first : part;
+}
+
+async function enter(user) {
+  S.user = user;
+  $('gate').hidden = true; $('app').hidden = false;
+  const name = user.displayName || user.email || 'You';
+  $('meName').textContent = name; $('meInit').textContent = name.charAt(0).toUpperCase();
+  if (user.photoURL) { const im = $('meImg'); im.onload = () => { im.hidden = false; $('meInit').hidden = true; }; im.src = user.photoURL; }
+  greet(); renderIdeas();
+  S.chats = await Store.all(user.uid);
+  // A reply that was still being written when the page closed is kept as it was.
+  newChat(); refreshQuota(); growInput();
+}
+function leave() {
+  S.user = null; S.chats = []; S.cur = null;
+  $('app').hidden = true; $('gate').hidden = false;
+}
+
+let auth = null;
+function authError(e) {
+  const c = (e && e.code) || '';
+  if (/popup-closed|cancelled-popup/.test(c)) return 'Sign-in was closed before it finished.';
+  if (/unauthorized-domain/.test(c)) return 'Sign-in is not allowed on this web address yet.';
+  if (/network/.test(c)) return 'No internet connection. Try again.';
+  return 'Sign-in did not work. Try again.';
+}
+async function signIn() {
+  if (MOCK) { enter({ uid: 'mock', displayName: 'Test User', getIdToken: async () => 'x' }); return; }
+  if (!auth) { $('gateMsg').textContent = 'Sign-in could not load. Check your internet and reload the page.'; return; }
+  $('gateMsg').textContent = '';
+  const pv = new firebase.auth.GoogleAuthProvider(); pv.setCustomParameters({ prompt: 'select_account' });
+  try { await auth.signInWithPopup(pv); }
+  catch (e) {
+    if (e && (e.code === 'auth/popup-blocked' || e.code === 'auth/operation-not-supported-in-this-environment')) { auth.signInWithRedirect(pv); return; }
+    $('gateMsg').textContent = authError(e);
+  }
+}
+$('signInBtn').addEventListener('click', signIn);
+$('signOutBtn').addEventListener('click', () => {
+  if (S.busy) stopReply();
+  if (MOCK || !auth) { leave(); return; }
+  auth.signOut();
+});
+
+(async function start() {
+  await Store.open();
+  if (MOCK) { if (new URLSearchParams(location.search).get('mock') === 'out') $('gate').hidden = false; else signIn(); return; }
+  try {
+    if (!window.firebase || !window.FIREBASE_CONFIG) throw new Error('no firebase');
+    firebase.initializeApp(window.FIREBASE_CONFIG);
+    auth = firebase.auth();
+    auth.getRedirectResult().catch((e) => { $('gateMsg').textContent = authError(e); });
+    auth.onAuthStateChanged((u) => { if (u) enter(u); else leave(); });
+  } catch (e) {
+    $('gate').hidden = false;
+    $('gateMsg').textContent = 'Sign-in could not load. Check your internet and reload the page.';
+  }
+})();
+})();

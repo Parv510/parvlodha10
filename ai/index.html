@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Parv AI · a free AI assistant</title>
+<meta name="description" content="Parv AI is a free AI assistant by Parv Lodha. Ask questions, get help with studies, writing and code, and attach pictures or files.">
+<meta name="theme-color" content="#0B7A75">
+<meta property="og:title" content="Parv AI">
+<meta property="og:description" content="A free AI assistant for questions, studies, writing and code. Made by Parv Lodha.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://parvlodha.com/ai/">
+<link rel="icon" type="image/svg+xml" href="assets/kite.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Figtree:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<link rel="stylesheet" href="css/app.css?v=1">
+<script>
+  // Pick the saved theme before the page paints, so there is no flash.
+  (function () {
+    var t = null;
+    try { t = localStorage.getItem('parv-ai-theme'); } catch (e) {}
+    if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    document.documentElement.dataset.theme = t;
+  })();
+</script>
+</head>
+<body>
+
+<!-- ============ Signed-out welcome ============ -->
+<main id="gate" class="gate" hidden>
+  <div class="gate-sky" aria-hidden="true">
+    <svg class="gate-kite k1" viewBox="0 0 64 96"><use href="#kite"/></svg>
+    <svg class="gate-kite k2" viewBox="0 0 64 96"><use href="#kite"/></svg>
+    <svg class="gate-kite k3" viewBox="0 0 64 96"><use href="#kite"/></svg>
+  </div>
+  <div class="gate-card">
+    <div class="brand big"><svg viewBox="0 0 64 96" aria-hidden="true"><use href="#kite"/></svg><span>Parv AI</span></div>
+    <h1>A free AI that helps you think, study, write and code.</h1>
+    <p class="gate-sub">Ask anything. Attach a picture of your homework, a PDF or your code. Turn on <b>Think harder</b> for tricky problems.</p>
+    <button id="signInBtn" class="btn primary wide" type="button">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#fff" d="M21.6 12.2c0-.7-.1-1.3-.2-1.9H12v3.7h5.4a4.6 4.6 0 0 1-2 3v2.5h3.2c1.9-1.7 3-4.3 3-7.3Z"/><path fill="#fff" opacity=".85" d="M12 22c2.7 0 5-.9 6.600-2.500l-3.200-2.500c-.9.6-2 1-3.400 1-2.600 0-4.800-1.800-5.600-4.100H3.100v2.600A10 10 0 0 0 12 22Z"/><path fill="#fff" opacity=".7" d="M6.400 13.900a6 6 0 0 1 0-3.800V7.500H3.100a10 10 0 0 0 0 9l3.300-2.600Z"/><path fill="#fff" opacity=".55" d="M12 6c1.500 0 2.800.5 3.800 1.500l2.900-2.900A10 10 0 0 0 3.100 7.500l3.300 2.600C7.200 7.800 9.400 6 12 6Z"/></svg>
+      Sign in with Google
+    </button>
+    <p id="gateMsg" class="gate-msg" role="status"></p>
+    <ul class="gate-points">
+      <li><b>Free.</b> 150 messages a day for each person, no card, no ads.</li>
+      <li><b>Private.</b> Your chats are saved only in this browser.</li>
+      <li><b>Honest.</b> It runs on open AI models and can make mistakes, so check important facts.</li>
+    </ul>
+    <p class="credit">Made by Parv Lodha · <a href="https://parvlodha.com/">parvlodha.com</a></p>
+  </div>
+</main>
+
+<!-- ============ The app ============ -->
+<div id="app" class="app" hidden>
+  <div id="scrim" class="scrim" hidden></div>
+
+  <aside id="side" class="side" aria-label="Chats">
+    <div class="side-top">
+      <a class="brand" href="./" aria-label="Parv AI home"><svg viewBox="0 0 64 96" aria-hidden="true"><use href="#kite"/></svg><span>Parv AI</span></a>
+      <button id="sideClose" class="icon-btn only-narrow" type="button" aria-label="Close the chat list"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    </div>
+    <button id="newChat" class="btn new-chat" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>New chat</button>
+    <label class="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.500 4.500"/></svg><input id="search" type="search" placeholder="Search chats" autocomplete="off"></label>
+    <nav id="chatList" class="chat-list"></nav>
+    <div class="side-foot">
+      <div class="quota" id="quota" title="A normal message uses 1. Think harder uses 5. It refills every day."><div class="quota-bar"><i id="quotaFill"></i></div><span id="quotaText">…</span></div>
+      <div class="me">
+        <img id="meImg" alt="" referrerpolicy="no-referrer" hidden><span id="meInit" class="me-init"></span>
+        <span id="meName" class="me-name"></span>
+        <button id="themeBtn" class="icon-btn" type="button" aria-label="Switch between light and dark"><svg viewBox="0 0 24 24"><path d="M20 14.500A8 8 0 0 1 9.500 4a8 8 0 1 0 10.500 10.500Z"/></svg></button>
+        <button id="signOutBtn" class="icon-btn" type="button" aria-label="Sign out"><svg viewBox="0 0 24 24"><path d="M9 4H5v16h4M15 8l4 4-4 4M19 12H9"/></svg></button>
+      </div>
+    </div>
+  </aside>
+
+  <section class="main">
+    <header class="bar">
+      <button id="sideOpen" class="icon-btn" type="button" aria-label="Open the chat list"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+      <h2 id="chatTitle" class="chat-title"></h2>
+      <button id="newChat2" class="icon-btn only-narrow" type="button" aria-label="New chat"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+    </header>
+
+    <div id="scroll" class="scroll">
+      <div id="welcome" class="welcome">
+        <svg class="welcome-kite" viewBox="0 0 64 96" aria-hidden="true"><use href="#kite"/></svg>
+        <h1 id="hello">Hello</h1>
+        <p>What would you like to work on?</p>
+        <div id="ideas" class="ideas"></div>
+      </div>
+      <div id="thread" class="thread" aria-live="polite"></div>
+    </div>
+
+    <button id="toBottom" class="to-bottom" type="button" aria-label="Go to the newest message" hidden><svg viewBox="0 0 24 24"><path d="M12 5v14M6 13l6 6 6-6"/></svg></button>
+
+    <footer class="dock">
+      <form id="composer" class="composer">
+        <div id="chips" class="chips" hidden></div>
+        <textarea id="input" rows="1" placeholder="Ask Parv AI anything" aria-label="Your message" maxlength="50000"></textarea>
+        <div class="composer-row">
+          <button id="attachBtn" class="icon-btn" type="button" aria-label="Attach a picture or file" title="Attach a picture or file"><svg viewBox="0 0 24 24"><path d="M20 11.500 12.200 19.300a5 5 0 0 1-7-7l8-8a3.400 3.400 0 0 1 4.800 4.800l-8 8a1.800 1.800 0 0 1-2.500-2.500l7.200-7.200"/></svg></button>
+          <button id="micBtn" class="icon-btn" type="button" aria-label="Speak your message" title="Speak your message" hidden><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.500 11a6.500 6.500 0 0 0 13 0M12 17.500V21"/></svg></button>
+          <button id="thinkBtn" class="pill" type="button" aria-pressed="false" title="Reasons step by step before answering. Best for maths, logic and hard questions. Uses 5 messages."><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.500 10.900c.6.500 1 1.200 1 2V16h5v-.1c0-.8.4-1.500 1-2A6 6 0 0 0 12 3Z"/></svg>Think harder</button>
+          <span class="grow"></span>
+          <button id="sendBtn" class="send" type="submit" aria-label="Send"><svg viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button>
+        </div>
+        <input id="file" type="file" multiple hidden accept="image/*,.pdf,.txt,.md,.csv,.json,.js,.ts,.py,.html,.css,.java,.c,.cpp,.h,.cs,.go,.rs,.rb,.php,.swift,.kt,.sql,.xml,.yaml,.yml,.sh,.tex,.log">
+      </form>
+      <p class="fine">Parv AI can make mistakes. Check important facts. Made by Parv Lodha.</p>
+    </footer>
+  </section>
+
+  <div id="drop" class="drop" hidden><div>Drop pictures or files to attach them</div></div>
+</div>
+
+<div id="toast" class="toast" role="status" hidden></div>
+
+<!-- The kite mark, drawn once and reused. -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="kite" viewBox="0 0 64 96">
+    <path d="M32 3 59 34 32 70 5 34Z" fill="var(--kite-a, #0B7A75)"/>
+    <path d="M32 3 59 34 32 34Z" fill="var(--kite-b, #12A89A)"/>
+    <path d="M32 34 59 34 32 70Z" fill="var(--kite-c, #E9A23B)"/>
+    <path d="M32 3v67M5 34h54" fill="none" stroke="rgba(255,255,255,.7)" stroke-width="1.600"/>
+    <path d="M32 70c-7 5 7 9 0 14s5 7 1 10" fill="none" stroke="var(--kite-c, #E9A23B)" stroke-width="2.400" stroke-linecap="round"/>
+  </symbol>
+</svg>
+
+<script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.10.0/build/highlight.min.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="js/firebase-config.js?v=1"></script>
+<script src="js/app.js?v=1"></script>
+</body>
+</html>

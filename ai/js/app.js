@@ -22,8 +22,16 @@ const ICON = {
   file: 'M7 3h7l4 4v14H7zM14 3v4h4',
   x: 'M6 6l12 12M18 6 6 18',
   stop: 'M7 7h10v10H7z',
-  send: 'M12 19V5M6 11l6-6 6 6'
+  send: 'M12 19V5M6 11l6-6 6 6',
+  speak: 'M4 9.500v5h3.500L12 18.500v-13L7.500 9.500H4ZM15.500 9a4 4 0 0 1 0 6M18 6.500a7.500 7.500 0 0 1 0 11',
+  whatsapp: 'M4 20l1.300-4.300A8 8 0 1 1 8.400 18.800L4 20ZM9 8.500c0 3.500 3 6.500 6.500 6.500',
+  whatsapp_call: 'M6 4h3.500l1.500 4.500-2 1.500a11 11 0 0 0 5 5l1.500-2 4.500 1.500V18a2 2 0 0 1-2 2A14 14 0 0 1 4 6a2 2 0 0 1 2-2Z',
+  call: 'M6 4h3.500l1.500 4.500-2 1.500a11 11 0 0 0 5 5l1.500-2 4.500 1.500V18a2 2 0 0 1-2 2A14 14 0 0 1 4 6a2 2 0 0 1 2-2Z',
+  message: 'M4 5h16v11H9l-5 4V5Z',
+  email: 'M4 6h16v12H4zM4 7l8 6 8-6'
 };
+const AX = window.ParvActions, GX = window.ParvGestures;
+const APPLE = /iPhone|iPad|iPod|Macintosh/.test(navigator.userAgent);
 
 const S = {
   user: null, chats: [], cur: null, busy: false, abort: null, think: false,
@@ -74,6 +82,16 @@ async function copyText(text, done) {
 const uidOf = () => (S.user && S.user.uid) || 'none';
 const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
 const narrow = () => matchMedia('(max-width: 820px)').matches;
+
+// Settings kept in this browser.
+const Prefs = {
+  get(k, d) { try { const v = localStorage.getItem('parv-ai-' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem('parv-ai-' + k, JSON.stringify(v)); } catch (e) {} }
+};
+const people = () => { const l = Prefs.get('people-' + uidOf(), []); return Array.isArray(l) ? l : []; };
+const savePeople = (list) => Prefs.set('people-' + uidOf(), list);
+const countryCode = () => String(Prefs.get('cc', '91')).replace(/\D/g, '') || '91';
+const voiceLang = () => Prefs.get('lang', '') || navigator.language || 'en-IN';
 
 /* ---------------- turning the AI's Markdown into safe HTML ---------------- */
 if (window.marked) marked.setOptions({ gfm: true, breaks: false });
@@ -244,18 +262,112 @@ function aiNode(m, i, live) {
   n.appendChild(head);
   if (m.thinking) n.appendChild(thinkingNode(m, live && !m.content));
   const body = el('div', 'body prose');
-  if (m.content) { body.innerHTML = renderMarkdown(m.content); decorate(body); }
-  else if (live) body.innerHTML = '<span class="dots" aria-label="Parv AI is writing"><i></i><i></i><i></i></span>';
+  const parsed = AX.extractActions(m.content || '');
+  if (parsed.text) { body.innerHTML = renderMarkdown(parsed.text); decorate(body); }
+  else if (live && !parsed.pending) body.innerHTML = '<span class="dots" aria-label="Parv AI is writing"><i></i><i></i><i></i></span>';
   n.appendChild(body);
+  parsed.actions.forEach((a, k) => n.appendChild(actionCard(a, m, k)));
+  if (parsed.pending && live) n.appendChild(el('div', 'act-wait', 'Getting it ready for you…'));
   if (m.stopped && !live) n.appendChild(el('div', 'chat-empty', 'You stopped this reply.')).style.padding = '4px 0 0';
   if (m.error) n.appendChild(el('div', 'err', m.error));
   if (!live) {
     const tools = el('div', 'tools');
-    if (m.content) tools.appendChild(toolBtn('Copy', ICON.copy, () => copyText(m.content)));
+    if (parsed.text) tools.appendChild(toolBtn('Copy', ICON.copy, () => copyText(parsed.text)));
+    if (parsed.text && 'speechSynthesis' in window) tools.appendChild(toolBtn('Listen', ICON.speak, () => { if (speaking) stopSpeaking(); else speak(AX.speechText(m.content)); }));
     if (i === S.cur.messages.length - 1) tools.appendChild(toolBtn('Retry', ICON.retry, retryLast));
     n.appendChild(tools);
   }
   return n;
+}
+
+/* ---------------- message and call cards ---------------- */
+// The AI only prepares these. Nothing happens until the user presses the button here,
+// and then presses Send or Call inside WhatsApp, Messages, Phone or Mail.
+const ACT_NOTE = {
+  whatsapp: 'Nothing is sent until you press Send in WhatsApp. Leave the number empty to pick the person there.',
+  whatsapp_call: 'Websites cannot start a WhatsApp call. This opens the chat, and you tap the call button there.',
+  message: 'Opens Messages (iMessage or SMS) with this text ready. You press Send.',
+  call: 'Your phone asks you to confirm before it calls.',
+  email: 'Opens your mail app with this ready. You press Send.'
+};
+function actionCard(a, m, k) {
+  const spec = AX.TYPES[a.type], isMail = spec.kind === 'email';
+  m.acts = m.acts || {};
+  const st = m.acts[k] = m.acts[k] || {};
+  const person = AX.resolvePerson(a.to, people());
+  const given = isMail ? (AX.isEmail(a.to) ? a.to : '') : (AX.cleanNumber(a.to, countryCode()) ? a.to : '');
+  const known = person ? (isMail ? person.email : person.number) || '' : '';
+  const who = person ? person.name : (given ? '' : a.to);
+
+  const card = el('div', 'act');
+  const head = el('div', 'act-head'); head.innerHTML = icon(ICON[a.type]);
+  head.appendChild(el('span', '', spec.label + (who ? ' to ' + who : '')));
+  card.appendChild(head);
+
+  const lab = el('label', '', isMail ? 'Email address' : 'Phone number');
+  const inp = el('input'); inp.type = isMail ? 'email' : 'tel'; inp.maxLength = isMail ? 120 : 20; inp.autocomplete = 'off';
+  inp.placeholder = isMail ? 'name@example.com' : (a.type === 'whatsapp' ? 'Number with country code, or leave empty' : 'Number with country code, e.g. +91 98765 43210');
+  inp.value = st.target != null ? st.target : (known || given);
+  inp.addEventListener('input', () => { st.target = inp.value; syncKeep(); });
+  lab.appendChild(inp); card.appendChild(lab);
+
+  if (a.subject) card.appendChild(el('div', 'subject', 'Subject: ' + a.subject));
+  let ta = null;
+  if (spec.needsText) {
+    const tl = el('label', '', 'Message (you can change it)');
+    ta = el('textarea'); ta.maxLength = 2000; ta.value = st.text != null ? st.text : a.text; ta.rows = Math.min(6, Math.max(2, Math.ceil(ta.value.length / 48)));
+    ta.addEventListener('input', () => { st.text = ta.value; });
+    tl.appendChild(ta); card.appendChild(tl);
+  }
+
+  // Offer to remember a number typed for a name that is not saved yet.
+  const keep = el('label', 'keep'), keepBox = el('input'); keepBox.type = 'checkbox'; keepBox.checked = true;
+  keep.append(keepBox, document.createTextNode('Remember this for ' + (who || 'next time') + ' (saved in this browser)'));
+  keep.hidden = true; card.appendChild(keep);
+  const syncKeep = () => { keep.hidden = !(who && !known && inp.value.trim()); };
+  syncKeep();
+
+  const row = el('div', 'act-row');
+  const go = el('button', 'btn primary', spec.button); go.type = 'button';
+  const note = el('span', st.opened ? 'act-done' : 'act-note', st.opened ? 'Opened. Finish it there, or press again to reopen.' : ACT_NOTE[a.type]);
+  go.addEventListener('click', () => {
+    const raw = inp.value.trim();
+    const target = isMail ? raw : AX.cleanNumber(raw, countryCode());
+    if (isMail && !AX.isEmail(raw)) { toast('Type the email address first.'); inp.focus(); return; }
+    if (!isMail && raw && !target) { toast('That does not look like a phone number. Include the country code.'); inp.focus(); return; }
+    if (!isMail && !target && a.type !== 'whatsapp') { toast('Type the phone number first.'); inp.focus(); return; }
+    const text = ta ? ta.value.trim() : '';
+    if (ta && !text) { toast('The message is empty.'); ta.focus(); return; }
+    const link = AX.buildLink(Object.assign({}, a, { text }), target, APPLE);
+    if (!link) { toast('That could not be opened. Check the number.'); return; }
+    if (!keep.hidden && keepBox.checked && who) {
+      const list = people().filter((p) => p.name.toLowerCase() !== who.toLowerCase());
+      const old = person || {};
+      list.push({ name: who, number: isMail ? (old.number || '') : target, email: isMail ? raw : (old.email || '') });
+      savePeople(list);
+    }
+    st.opened = Date.now(); Store.put(S.cur);
+    note.className = 'act-done'; note.textContent = 'Opened. Finish it there, or press again to reopen.';
+    if (/^https:/.test(link)) window.open(link, '_blank', 'noopener'); else location.href = link;
+  });
+  row.append(go, note); card.appendChild(row);
+  return card;
+}
+
+/* ---------------- reading replies aloud ---------------- */
+let speaking = null;
+function speak(text, onEnd) {
+  if (!('speechSynthesis' in window) || !text) { if (onEnd) onEnd(); return; }
+  stopSpeaking();
+  const u = new SpeechSynthesisUtterance(text.slice(0, 4000));
+  u.lang = voiceLang();
+  const end = () => { if (speaking !== u) return; speaking = null; if (onEnd) onEnd(); };
+  u.onend = end; u.onerror = end;
+  speaking = u; speechSynthesis.speak(u);
+}
+function stopSpeaking() {
+  speaking = null;
+  if ('speechSynthesis' in window) speechSynthesis.cancel();
 }
 
 /* ---------------- scrolling ---------------- */
@@ -375,7 +487,7 @@ function buildPayload(msgs, think) {
     else if (m.images && m.images.length) item.content = ('[The user attached a picture here earlier.]\n' + item.content).trim();
     return item;
   });
-  return { messages: out, think: !!think };
+  return { messages: out, think: !!think, people: people().map((p) => p.name).slice(0, 40) };
 }
 
 async function mockStream(payload, onEvent, signal) {
@@ -383,6 +495,12 @@ async function mockStream(payload, onEvent, signal) {
   const last = payload.messages[payload.messages.length - 1].content;
   if (/fail/i.test(last)) throw new Error('The AI could not answer just now. Try again in a minute.');
   onEvent({ model: 'mock' });
+  if (/whatsapp|call|text |email/i.test(last)) {
+    const demo = 'I have got these ready for you.\n\n```action\n{"type":"whatsapp","to":"Mom","text":"I will be home by 6. Don\'t worry & see you soon!"}\n```\n\n```action\n{"type":"call","to":"Aarav"}\n```\n\n```action\n{"type":"email","to":"teacher@example.com","subject":"Homework","text":"Good evening ma\'am, here is my homework."}\n```\n\nPress a button when you are ready.';
+    for (let i = 0; i < demo.length; i += 9) { if (signal.aborted) return; onEvent({ t: demo.slice(i, i + 9) }); await wait(10); }
+    onEvent({ done: true, ok: true, left: (S.left == null ? 150 : S.left) - 1 });
+    return;
+  }
   if (payload.think) for (const w of 'Let me work through this step by step. First the equation, then the code.'.split(' ')) { if (signal.aborted) return; onEvent({ r: w + ' ' }); await wait(25); }
   const text = 'Here is a **pretend reply** to: ' + last.slice(0, 60) + '\n\n## Maths\n\nThe roots of $ax^2+bx+c=0$ are\n\n$$x = \\frac{-b \\pm \\sqrt{b^2-4ac}}{2a}$$\n\nIt costs $5 and $10, not maths.\n\n## Code\n\n```python\ndef is_palindrome(s: str) -> bool:\n    """Check a string."""\n    t = [c.lower() for c in s if c.isalnum()]\n    return t == t[::-1]  # compare\n```\n\n| City | Known for |\n|---|---|\n| Jaipur | Kites and pink walls |\n| Delhi | Chaat |\n\n1. One\n2. Two with `inline code`\n\n> A quote, and a [link](https://parvlodha.com).';
   for (let i = 0; i < text.length; i += 7) { if (signal.aborted) return; onEvent({ t: text.slice(i, i + 7) }); await wait(12); }
@@ -498,6 +616,7 @@ async function answer() {
   if (S.cur === c) { renderThread(); scrollDown(); }
   renderList();
   if (am.stopped && !MOCK) refreshQuota();
+  if (!VC.on && Prefs.get('autoRead', false) && am.content && !am.error && !am.stopped) speak(AX.speechText(am.content));
 }
 function retryLast() {
   if (S.busy) return;
@@ -539,13 +658,150 @@ if (Speech) {
   $('micBtn').addEventListener('click', () => {
     if (rec) { rec.stop(); return; }
     const base = $('input').value ? $('input').value.replace(/\s*$/, ' ') : '';
-    rec = new Speech(); rec.lang = navigator.language || 'en-IN'; rec.interimResults = true; rec.continuous = true;
+    rec = new Speech(); rec.lang = voiceLang(); rec.interimResults = true; rec.continuous = true;
     rec.onresult = (e) => { let s = ''; for (const r of e.results) s += r[0].transcript; $('input').value = base + s; growInput(); };
     rec.onend = () => { rec = null; $('micBtn').classList.remove('rec'); };
     rec.onerror = (e) => { if (e.error === 'not-allowed') toast('Allow the microphone to speak your message.'); };
     try { rec.start(); $('micBtn').classList.add('rec'); } catch (e) { rec = null; }
   });
 }
+
+/* ---------------- voice chat: talk, listen, repeat ---------------- */
+const VC = { on: false, rec: null, silent: 0 };
+function startVoiceChat() {
+  if (!Speech) { toast('Voice chat needs Chrome, Edge or Safari.'); return; }
+  if (rec) rec.stop();
+  stopSpeaking();
+  VC.on = true; VC.silent = 0;
+  $('voiceBar').hidden = false; $('voiceBtn').classList.add('rec');
+  vcListen();
+}
+function endVoiceChat() {
+  VC.on = false;
+  if (VC.rec) { const r = VC.rec; VC.rec = null; try { r.abort(); } catch (e) {} }
+  stopSpeaking();
+  $('voiceBar').hidden = true; $('voiceBtn').classList.remove('rec');
+}
+function vcListen() {
+  if (!VC.on) return;
+  if (S.busy) { setTimeout(vcListen, 400); return; }
+  $('voiceState').textContent = 'Listening… speak now';
+  const r = new Speech(); VC.rec = r;
+  r.lang = voiceLang(); r.interimResults = true; r.continuous = false;
+  let heard = '';
+  r.onresult = (e) => { let t = ''; for (const x of e.results) t += x[0].transcript; heard = t; $('input').value = t; growInput(); };
+  r.onerror = (e) => {
+    if (e.error === 'not-allowed' || e.error === 'service-not-allowed') { toast('Allow the microphone to use voice chat.'); endVoiceChat(); }
+  };
+  r.onend = async () => {
+    if (VC.rec !== r) return;
+    VC.rec = null;
+    if (!VC.on) return;
+    const text = heard.trim();
+    if (!text) {
+      if (++VC.silent >= 3) { toast('Voice chat ended because it heard nothing.'); endVoiceChat(); } else vcListen();
+      return;
+    }
+    VC.silent = 0;
+    if (/^(stop|end|bye|goodbye)( voice chat| listening)?[.!]?$/i.test(text)) { $('input').value = ''; growInput(); endVoiceChat(); return; }
+    $('voiceState').textContent = 'Thinking…';
+    await send();
+    if (!VC.on) return;
+    const last = S.cur.messages[S.cur.messages.length - 1];
+    const say = last && last.role === 'assistant' && !last.error ? AX.speechText(last.content) : '';
+    if (say) { $('voiceState').textContent = 'Speaking…'; speak(say, vcListen); } else vcListen();
+  };
+  try { r.start(); } catch (e) { endVoiceChat(); }
+}
+if (Speech && 'speechSynthesis' in window) {
+  $('voiceBtn').hidden = false;
+  $('voiceBtn').addEventListener('click', () => { if (VC.on) endVoiceChat(); else startVoiceChat(); });
+}
+$('voiceEnd').addEventListener('click', endVoiceChat);
+
+/* ---------------- hand gestures (camera) and swipes ---------------- */
+function onGesture(cmd) {
+  if (cmd === 'stop') { stopReply(); stopSpeaking(); if (rec) rec.stop(); }
+  else if (cmd === 'send') { if (!S.busy) send(); }
+  else if (cmd === 'mic') { if (!$('micBtn').hidden) $('micBtn').click(); }
+  else if (cmd === 'up') $('scroll').scrollBy({ top: -innerHeight * 0.35, behavior: 'smooth' });
+  else if (cmd === 'down') $('scroll').scrollBy({ top: innerHeight * 0.35, behavior: 'smooth' });
+  else if (cmd === 'new') newChat();
+}
+function syncGestureBtn() { $('gestureToggle').textContent = GX.isRunning() ? 'Turn off hand gestures' : 'Turn on hand gestures'; }
+async function gesturesOn() {
+  const tile = $('gestureTile'), label = $('gestureLabel');
+  tile.hidden = false; tile.style.setProperty('--p', 0); label.textContent = 'Starting the camera…';
+  try {
+    await GX.start($('gestureVideo'), onGesture, (name, p) => { label.textContent = name || 'Show a hand sign'; tile.style.setProperty('--p', name ? p : 0); });
+    label.textContent = 'Show a hand sign';
+  } catch (e) {
+    tile.hidden = true;
+    toast(e && e.name === 'NotAllowedError' ? 'Allow the camera to use hand gestures.' : e && (e.code === 'no-camera' || e.name === 'NotFoundError') ? 'No camera was found.' : 'Hand gestures could not start. Check your internet and try again.');
+  }
+  syncGestureBtn();
+}
+function gesturesOff() { GX.stop($('gestureVideo')); $('gestureTile').hidden = true; syncGestureBtn(); }
+$('gestureToggle').addEventListener('click', () => { if (GX.isRunning()) gesturesOff(); else { $('settings').close(); gesturesOn(); } });
+$('gestureOff').addEventListener('click', gesturesOff);
+
+let touchX = 0, touchY = 0, touchOne = false;
+addEventListener('touchstart', (e) => { const t = e.touches[0]; touchX = t.clientX; touchY = t.clientY; touchOne = e.touches.length === 1; }, { passive: true });
+addEventListener('touchend', (e) => {
+  if (!touchOne || !S.user || !narrow()) return;
+  const t = e.changedTouches[0], dx = t.clientX - touchX, dy = t.clientY - touchY;
+  if (Math.abs(dx) < 70 || Math.abs(dy) > 50) return;
+  const open = $('app').classList.contains('side-on');
+  if (dx > 0 && touchX < 40 && !open) openSide();
+  if (dx < 0 && open) closeSide();
+}, { passive: true });
+
+/* ---------------- settings: people, voice, gestures ---------------- */
+function renderPeople() {
+  const box = $('peopleList'); box.textContent = '';
+  const list = people();
+  if (!list.length) { box.appendChild(el('p', 'hint', 'No one saved yet.')); return; }
+  list.forEach((p, i) => {
+    const row = el('div', 'person');
+    row.append(el('b', '', p.name), el('span', '', [p.number ? '+' + p.number : '', p.email || ''].filter(Boolean).join(' · ')));
+    const del = el('button', 'icon-btn'); del.type = 'button'; del.innerHTML = icon(ICON.trash); del.setAttribute('aria-label', 'Remove ' + p.name);
+    del.addEventListener('click', () => { const l = people(); l.splice(i, 1); savePeople(l); renderPeople(); });
+    row.appendChild(del); box.appendChild(row);
+  });
+}
+function addPerson() {
+  const name = $('pName').value.trim(), rawNum = $('pNumber').value.trim(), email = $('pEmail').value.trim();
+  if (!/^[\p{L}\p{N}][\p{L}\p{M}\p{N} .'-]{0,39}$/u.test(name)) { toast('Type a name using letters and numbers.'); $('pName').focus(); return; }
+  const number = rawNum ? AX.cleanNumber(rawNum, countryCode()) : '';
+  if (rawNum && !number) { toast('That does not look like a phone number.'); $('pNumber').focus(); return; }
+  if (email && !AX.isEmail(email)) { toast('That does not look like an email address.'); $('pEmail').focus(); return; }
+  if (!number && !email) { toast('Add a phone number or an email.'); $('pNumber').focus(); return; }
+  const list = people().filter((p) => p.name.toLowerCase() !== name.toLowerCase());
+  if (list.length >= 40) { toast('You can save up to 40 people.'); return; }
+  list.push({ name, number, email });
+  savePeople(list);
+  $('pName').value = $('pNumber').value = $('pEmail').value = '';
+  renderPeople();
+}
+function openSettings() {
+  renderPeople();
+  $('ccInput').value = countryCode();
+  $('voiceLang').value = Prefs.get('lang', '');
+  $('autoRead').checked = !!Prefs.get('autoRead', false);
+  const guide = $('gestureGuide'); guide.textContent = '';
+  Object.values(GX.COMMANDS).forEach((c) => { const li = el('li'); li.append(el('b', '', c.label), el('span', '', c.does)); guide.appendChild(li); });
+  syncGestureBtn();
+  closeSide();
+  $('settings').showModal();
+}
+$('settingsBtn').addEventListener('click', openSettings);
+$('settingsClose').addEventListener('click', () => $('settings').close());
+$('settings').addEventListener('click', (e) => { if (e.target === $('settings')) $('settings').close(); });
+$('settings').addEventListener('close', () => { if (S.cur) renderThread(); });
+$('pAdd').addEventListener('click', addPerson);
+$('ccInput').addEventListener('change', (e) => { const v = e.target.value.replace(/\D/g, '').slice(0, 4) || '91'; e.target.value = v; Prefs.set('cc', v); });
+$('voiceLang').addEventListener('change', (e) => Prefs.set('lang', e.target.value));
+$('autoRead').addEventListener('change', (e) => { Prefs.set('autoRead', e.target.checked); if (!e.target.checked) stopSpeaking(); });
 
 /* ---------------- daily messages left ---------------- */
 function setLeft(n) {
@@ -580,11 +836,11 @@ $('themeBtn').addEventListener('click', () => {
 });
 addEventListener('keydown', (e) => {
   if ((e.metaKey || e.ctrlKey) && e.shiftKey && e.key.toLowerCase() === 'o') { e.preventDefault(); if (S.user) newChat(); }
-  if (e.key === 'Escape' && S.busy) stopReply();
+  if (e.key === 'Escape' && !$('settings').open) { if (S.busy) stopReply(); stopSpeaking(); }
 });
 
 const IDEAS = [
-  ['Learn', 'Explain how a rainbow forms, with a simple diagram in words'],
+  ['Message', 'WhatsApp Mom that I will be home by 6'],
   ['Study', 'Quiz me on Class 8 science, one question at a time'],
   ['Write', 'Write a short story about the kite festival in Jaipur'],
   ['Code', 'Make a number guessing game in Python and explain each part']
@@ -642,6 +898,7 @@ async function signIn() {
 $('signInBtn').addEventListener('click', signIn);
 $('signOutBtn').addEventListener('click', () => {
   if (S.busy) stopReply();
+  endVoiceChat(); if (GX.isRunning()) gesturesOff();
   if (MOCK || !auth) { leave(); return; }
   auth.signOut();
 });

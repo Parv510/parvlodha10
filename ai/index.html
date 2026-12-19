@@ -15,7 +15,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Figtree:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
-<link rel="stylesheet" href="css/app.css?v=1">
+<link rel="stylesheet" href="css/app.css?v=2">
 <script>
   // Pick the saved theme before the page paints, so there is no flash.
   (function () {
@@ -38,7 +38,7 @@
   <div class="gate-card">
     <div class="brand big"><svg viewBox="0 0 64 96" aria-hidden="true"><use href="#kite"/></svg><span>Parv AI</span></div>
     <h1>A free AI that helps you think, study, write and code.</h1>
-    <p class="gate-sub">Ask anything. Attach a picture of your homework, a PDF or your code. Turn on <b>Think harder</b> for tricky problems.</p>
+    <p class="gate-sub">Ask anything by typing or talking. Attach a picture of your homework, a PDF or your code. Get WhatsApp messages, texts and calls ready to send with one tap.</p>
     <button id="signInBtn" class="btn primary wide" type="button">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#fff" d="M21.6 12.2c0-.7-.1-1.3-.2-1.9H12v3.7h5.4a4.6 4.6 0 0 1-2 3v2.5h3.2c1.9-1.7 3-4.3 3-7.3Z"/><path fill="#fff" opacity=".85" d="M12 22c2.7 0 5-.9 6.600-2.500l-3.200-2.500c-.9.6-2 1-3.400 1-2.600 0-4.800-1.800-5.600-4.100H3.100v2.600A10 10 0 0 0 12 22Z"/><path fill="#fff" opacity=".7" d="M6.400 13.900a6 6 0 0 1 0-3.800V7.500H3.100a10 10 0 0 0 0 9l3.300-2.600Z"/><path fill="#fff" opacity=".55" d="M12 6c1.500 0 2.800.5 3.800 1.500l2.900-2.900A10 10 0 0 0 3.100 7.500l3.300 2.600C7.200 7.800 9.400 6 12 6Z"/></svg>
       Sign in with Google
@@ -70,6 +70,7 @@
       <div class="me">
         <img id="meImg" alt="" referrerpolicy="no-referrer" hidden><span id="meInit" class="me-init"></span>
         <span id="meName" class="me-name"></span>
+        <button id="settingsBtn" class="icon-btn" type="button" aria-label="Settings: people, voice and hand gestures" title="Settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19 12a7 7 0 0 0-.1-1.300l2-1.500-2-3.400-2.300 1a7 7 0 0 0-2.300-1.300L14 3h-4l-.3 2.500a7 7 0 0 0-2.300 1.300l-2.300-1-2 3.400 2 1.500a7 7 0 0 0 0 2.600l-2 1.500 2 3.400 2.300-1a7 7 0 0 0 2.300 1.300L10 21h4l.3-2.500a7 7 0 0 0 2.300-1.300l2.300 1 2-3.400-2-1.500c.1-.4.1-.9.1-1.300Z"/></svg></button>
         <button id="themeBtn" class="icon-btn" type="button" aria-label="Switch between light and dark"><svg viewBox="0 0 24 24"><path d="M20 14.500A8 8 0 0 1 9.500 4a8 8 0 1 0 10.500 10.500Z"/></svg></button>
         <button id="signOutBtn" class="icon-btn" type="button" aria-label="Sign out"><svg viewBox="0 0 24 24"><path d="M9 4H5v16h4M15 8l4 4-4 4M19 12H9"/></svg></button>
       </div>
@@ -96,12 +97,14 @@
     <button id="toBottom" class="to-bottom" type="button" aria-label="Go to the newest message" hidden><svg viewBox="0 0 24 24"><path d="M12 5v14M6 13l6 6 6-6"/></svg></button>
 
     <footer class="dock">
+      <div id="voiceBar" class="voice-bar" hidden><i class="voice-dot"></i><span id="voiceState">Listening…</span><button id="voiceEnd" class="btn" type="button">End voice chat</button></div>
       <form id="composer" class="composer">
         <div id="chips" class="chips" hidden></div>
         <textarea id="input" rows="1" placeholder="Ask Parv AI anything" aria-label="Your message" maxlength="50000"></textarea>
         <div class="composer-row">
           <button id="attachBtn" class="icon-btn" type="button" aria-label="Attach a picture or file" title="Attach a picture or file"><svg viewBox="0 0 24 24"><path d="M20 11.500 12.200 19.300a5 5 0 0 1-7-7l8-8a3.400 3.400 0 0 1 4.800 4.800l-8 8a1.800 1.800 0 0 1-2.500-2.500l7.200-7.200"/></svg></button>
           <button id="micBtn" class="icon-btn" type="button" aria-label="Speak your message" title="Speak your message" hidden><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.500 11a6.500 6.500 0 0 0 13 0M12 17.500V21"/></svg></button>
+          <button id="voiceBtn" class="icon-btn" type="button" aria-label="Voice chat: talk and listen, hands free" title="Voice chat: talk and listen, hands free" hidden><svg viewBox="0 0 24 24"><path d="M4 10v4M8 6v12M12 3v18M16 7v10M20 10v4"/></svg></button>
           <button id="thinkBtn" class="pill" type="button" aria-pressed="false" title="Reasons step by step before answering. Best for maths, logic and hard questions. Uses 5 messages."><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.500 10.900c.6.500 1 1.200 1 2V16h5v-.1c0-.8.4-1.500 1-2A6 6 0 0 0 12 3Z"/></svg>Think harder</button>
           <span class="grow"></span>
           <button id="sendBtn" class="send" type="submit" aria-label="Send"><svg viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button>
@@ -114,6 +117,52 @@
 
   <div id="drop" class="drop" hidden><div>Drop pictures or files to attach them</div></div>
 </div>
+
+<!-- Camera tile for hand gestures. The picture never leaves this device. -->
+<div id="gestureTile" class="gesture-tile" hidden>
+  <video id="gestureVideo" playsinline muted></video>
+  <span id="gestureLabel">Show a hand sign</span>
+  <button id="gestureOff" class="x" type="button" aria-label="Turn off hand gestures"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+</div>
+
+<dialog id="settings" class="sheet" aria-labelledby="setTitle">
+  <div class="sheet-head"><h2 id="setTitle">Settings</h2><button id="settingsClose" class="icon-btn" type="button" aria-label="Close settings"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+  <div class="sheet-body">
+    <section>
+      <h3>People</h3>
+      <p class="hint">Save a name and number, then just say &ldquo;WhatsApp Mom that I will be late&rdquo;. Numbers and emails stay in this browser. Only the names are shared with the AI. Parv AI never sends anything itself: it gets the message ready and you press Send.</p>
+      <div id="peopleList" class="people"></div>
+      <div class="person-add">
+        <input id="pName" placeholder="Name" maxlength="40" autocomplete="off" aria-label="Name">
+        <input id="pNumber" placeholder="Phone, e.g. +91 98765 43210" inputmode="tel" maxlength="20" autocomplete="off" aria-label="Phone number">
+        <input id="pEmail" placeholder="Email (optional)" type="email" maxlength="120" autocomplete="off" aria-label="Email">
+        <button id="pAdd" class="btn" type="button">Add</button>
+      </div>
+      <label class="set-row">Country code added to 10-digit numbers <span class="cc">+<input id="ccInput" inputmode="numeric" maxlength="4" aria-label="Country code"></span></label>
+    </section>
+    <section>
+      <h3>Voice</h3>
+      <p class="hint">The microphone button types what you say. The wave button starts a voice chat: you talk, Parv AI answers out loud, then listens again.</p>
+      <label class="set-row">Language for listening and speaking
+        <select id="voiceLang">
+          <option value="">Same as this device</option>
+          <option value="en-IN">English (India)</option>
+          <option value="hi-IN">Hindi</option>
+          <option value="en-US">English (US)</option>
+          <option value="en-GB">English (UK)</option>
+        </select>
+      </label>
+      <label class="set-row check"><input type="checkbox" id="autoRead"> Read every reply aloud</label>
+    </section>
+    <section>
+      <h3>Hand gestures</h3>
+      <p class="hint">Control the page by holding a hand sign in front of the camera for a moment. The camera picture is checked on this device only. It is never sent anywhere or saved.</p>
+      <button id="gestureToggle" class="btn" type="button">Turn on hand gestures</button>
+      <ul id="gestureGuide" class="gesture-guide"></ul>
+      <p class="hint">On a phone you can also swipe right from the left edge to open your chats, and swipe left to close them.</p>
+    </section>
+  </div>
+</dialog>
 
 <div id="toast" class="toast" role="status" hidden></div>
 
@@ -135,6 +184,8 @@
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="js/firebase-config.js?v=1"></script>
-<script src="js/app.js?v=1"></script>
+<script src="js/actions.js?v=2"></script>
+<script src="js/gestures.js?v=2"></script>
+<script src="js/app.js?v=2"></script>
 </body>
 </html>

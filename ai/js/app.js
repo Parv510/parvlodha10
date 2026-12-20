@@ -30,14 +30,14 @@ const ICON = {
   message: 'M4 5h16v11H9l-5 4V5Z',
   email: 'M4 6h16v12H4zM4 7l8 6 8-6'
 };
-const AX = window.ParvActions, GX = window.ParvGestures;
+const AX = window.ParvActions, GX = window.ParvGestures, LX = window.ParvLesson;
 const APPLE = /iPhone|iPad|iPod|Macintosh/.test(navigator.userAgent);
 // iPhone and iPad (an iPad can say "Macintosh" but has a touch screen). ?mock&ios previews it on a computer.
 const IOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1) ||
   (MOCK && new URLSearchParams(location.search).has('ios'));
 
 const S = {
-  user: null, chats: [], cur: null, busy: false, abort: null, think: false,
+  user: null, chats: [], cur: null, busy: false, abort: null, think: false, teach: false,
   pending: { images: [], files: [] }, left: null, limit: 150, thinkCost: 5, query: ''
 };
 
@@ -264,6 +264,7 @@ function aiNode(m, i, live) {
   if (m.think) head.appendChild(el('small', '', 'Think harder'));
   n.appendChild(head);
   if (m.thinking) n.appendChild(thinkingNode(m, live && !m.content));
+  if (m.mode === 'teach') return lessonNode(n, m, i, live);
   const body = el('div', 'body prose');
   const parsed = AX.extractActions(m.content || '');
   if (parsed.text) { body.innerHTML = renderMarkdown(parsed.text); decorate(body); }
@@ -281,6 +282,77 @@ function aiNode(m, i, live) {
     n.appendChild(tools);
   }
   return n;
+}
+
+/* ---------------- Teach me: lessons on a board ---------------- */
+// The lesson itself is drawn by board.js; the chat shows a card to open it again.
+function lessonNode(n, m, i, live) {
+  const ls = m.lesson || { title: '', steps: [], quiz: [] };
+  const card = el('div', 'lesson-card');
+  const art = el('div', 'lc-art'); art.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20l4-4 4 4M7 8h6M7 11h9"/></svg>';
+  const info = el('div', 'lc-info');
+  info.appendChild(el('small', '', 'Lesson'));
+  info.appendChild(el('b', '', ls.title || (live ? 'Planning your lesson…' : 'Lesson')));
+  let meta;
+  if (live) meta = ls.steps.length ? 'Writing step ' + (ls.steps.length + 1) + '…' : 'Getting the board ready…';
+  else {
+    meta = ls.steps.length + (ls.steps.length === 1 ? ' step' : ' steps');
+    if (ls.quiz.length) meta += ' · ' + ls.quiz.length + '-question check';
+    if (ls.score) meta += ' · You got ' + ls.score.right + ' of ' + ls.score.of;
+  }
+  info.appendChild(el('span', 'lc-meta', meta));
+  card.append(art, info);
+  if (live || ls.steps.length) {
+    const row = el('div', 'lc-btns');
+    const play = el('button', 'btn primary', live ? 'Open the board' : 'Play lesson'); play.type = 'button';
+    play.addEventListener('click', () => Board.open(m));
+    row.appendChild(play);
+    if (!live && ls.quiz.length) {
+      const qb = el('button', 'btn', 'Quick check'); qb.type = 'button';
+      qb.addEventListener('click', () => Board.open(m, { quiz: true }));
+      row.appendChild(qb);
+    }
+    card.appendChild(row);
+  }
+  n.appendChild(card);
+  if (m.stopped && !live) n.appendChild(el('div', 'chat-empty', 'You stopped this lesson.')).style.padding = '4px 0 0';
+  if (m.error) n.appendChild(el('div', 'err', m.error));
+  if (!live) {
+    const tools = el('div', 'tools');
+    if (m.content) tools.appendChild(toolBtn('Copy notes', ICON.copy, () => copyText(m.content)));
+    if (i === S.cur.messages.length - 1) tools.appendChild(toolBtn('Retry', ICON.retry, retryLast));
+    n.appendChild(tools);
+  }
+  return n;
+}
+const chatOf = (m) => S.chats.find((c) => c.messages.includes(m)) || (S.cur && S.cur.messages.includes(m) ? S.cur : null);
+// A question asked on the board, answered as one or two board steps (1 point).
+async function askOnBoard(m, question, stepNo, onText, signal) {
+  const c = chatOf(m);
+  const k = c ? c.messages.indexOf(m) : -1;
+  const asked = k > 0 ? c.messages[k - 1] : { role: 'user', content: 'Teach me' };
+  const ls = m.lesson || { steps: [] };
+  const step = ls.steps[stepNo - 1];
+  const head = step && (step.board.find((it) => it.t === 'h') || {}).text;
+  const msgs = [asked, { role: 'assistant', content: m.content || LX.lessonSummary(ls) },
+    { role: 'user', content: 'I am on step ' + stepNo + (head ? ' ("' + head + '")' : '') + ' of this lesson. My question: ' + question }];
+  const payload = buildPayload(msgs, false, 'ask');
+  let error = '';
+  await (MOCK ? mockStream : serverStream)(payload, (ev) => {
+    if (ev.t) onText(ev.t);
+    if (ev.error) error = ev.error;
+    if (typeof ev.left === 'number') setLeft(ev.left);
+  }, signal);
+  return { error };
+}
+const Board = window.ParvBoard.create({
+  speak, stopSpeaking, canSpeak: 'speechSynthesis' in window, prefs: Prefs, toast, ask: askOnBoard,
+  save(m) { const c = m && chatOf(m); if (c) { c.updated = Date.now(); Store.put(c); } },
+  onClose() { if (!S.busy && S.cur) { renderThread(); } }
+});
+// Phones only let a page talk after a tap, so a silent word is said on the tap that starts a lesson.
+function unlockSpeech() {
+  try { if ('speechSynthesis' in window) { const u = new SpeechSynthesisUtterance(' '); u.volume = 0; speechSynthesis.speak(u); } } catch (e) {}
 }
 
 /* ---------------- message and call cards ---------------- */
@@ -509,7 +581,7 @@ function modelText(m) {
   for (const f of m.files || []) out += '<file name="' + f.name.replace(/"/g, '') + '">\n' + f.text + '\n</file>\n\n';
   return (out + (m.content || '')).slice(0, MAX_MSG_CHARS);
 }
-function buildPayload(msgs, think) {
+function buildPayload(msgs, think, mode) {
   // Only the newest few pictures are sent again; older ones are swapped for a short note.
   let budget = MAX_IMAGES;
   const keep = new Map();
@@ -524,7 +596,9 @@ function buildPayload(msgs, think) {
     else if (m.images && m.images.length) item.content = ('[The user attached a picture here earlier.]\n' + item.content).trim();
     return item;
   });
-  return { messages: out, think: !!think, people: people().map((p) => p.name).slice(0, 40) };
+  const p = { messages: out, think: !!think, people: people().map((p) => p.name).slice(0, 40) };
+  if (mode) { p.mode = mode; p.think = false; }
+  return p;
 }
 
 async function mockStream(payload, onEvent, signal) {
@@ -532,6 +606,25 @@ async function mockStream(payload, onEvent, signal) {
   const last = payload.messages[payload.messages.length - 1].content;
   if (/fail/i.test(last)) throw new Error('The AI could not answer just now. Try again in a minute.');
   onEvent({ model: 'mock' });
+  if (payload.mode) {
+    const lines = payload.mode === 'ask' ? [
+      { say: 'Good question! The bottom number tells you how many equal parts the whole is cut into.', board: [{ h: 'Your answer' }, { p: 'In $\\frac{3}{4}$, the **4** means 4 equal parts.' }, { fraction: { n: 1, d: 4 } }] }, { end: true }
+    ] : [
+      { title: 'How fractions work' },
+      { say: 'Imagine sharing one pizza fairly with your friends.', board: [{ h: 'Sharing a whole' }, { p: 'A **fraction** is a part of a whole.' }, { example: 'One pizza cut into 4 equal slices' }] },
+      { say: 'If you eat three of the four slices, you have eaten three quarters.', board: [{ h: 'Top and bottom' }, { math: '\\frac{3}{4}' }, { fraction: { n: 3, d: 4 } }, { list: ['Top: parts you have', 'Bottom: equal parts in the whole'] }] },
+      { say: 'On a number line, three quarters sits between zero and one.', board: [{ numberline: { from: 0, to: 1, marks: [0.75] } }, { key: 'A fraction is a number, so it has a place on the number line.' }] },
+      { say: 'So, cut the whole into equal parts, then count the parts you take.', board: [{ h: 'Recap' }, { flow: ['Whole', 'Equal parts', 'Count your parts'] }] },
+      { quiz: { q: 'In $\\frac{2}{5}$, what does the 5 tell you?', options: ['Parts you have', 'Equal parts in the whole', 'The answer'], answer: 1, step: 2, why: 'The bottom number is how many equal parts the whole is cut into.' } },
+      { quiz: { q: 'Which is bigger?', options: ['1/4', '3/4'], answer: 1, step: 2, why: 'Three parts out of four is more than one part out of four.' } },
+      { quiz: { q: 'Where is 1/2 on a number line from 0 to 1?', options: ['Near 0', 'In the middle', 'After 1'], answer: 1, step: 3, why: 'Half is exactly halfway between 0 and 1.' } },
+      { end: true }
+    ];
+    const text = lines.map((x) => JSON.stringify(x)).join('\n') + '\n';
+    for (let i = 0; i < text.length; i += 24) { if (signal.aborted) return; onEvent({ t: text.slice(i, i + 24) }); await wait(/broken/i.test(last) ? 1 : 18); }
+    onEvent({ done: true, ok: true, left: (S.left == null ? 150 : S.left) - (payload.mode === 'teach' ? 5 : 1) });
+    return;
+  }
   if (/whatsapp|call|text |email/i.test(last)) {
     const demo = 'I have got these ready for you.\n\n```action\n{"type":"whatsapp","to":"Mom","text":"I will be home by 6. Don\'t worry & see you soon!"}\n```\n\n```action\n{"type":"call","to":"Aarav"}\n```\n\n```action\n{"type":"email","to":"teacher@example.com","subject":"Homework","text":"Good evening ma\'am, here is my homework."}\n```\n\nPress a button when you are ready.';
     for (let i = 0; i < demo.length; i += 9) { if (signal.aborted) return; onEvent({ t: demo.slice(i, i + 9) }); await wait(10); }
@@ -598,6 +691,7 @@ async function send() {
   if (!text && !p.images.length && !p.files.length) return;
   const c = S.cur;
   const um = { role: 'user', content: text };
+  if (S.teach || (LX && LX.isTeachRequest(text))) { um.teach = true; unlockSpeech(); setTeach(false); }
   if (p.images.length) um.images = p.images;
   if (p.files.length) um.files = p.files.map((f) => ({ name: f.name, text: f.text }));
   S.pending = { images: [], files: [] };
@@ -609,19 +703,30 @@ async function send() {
 
 // Asks the AI to reply to the chat as it stands (its last message is the user's).
 async function answer() {
-  const c = S.cur, think = S.think;
-  const payload = buildPayload(c.messages, think);
+  const c = S.cur, last = c.messages[c.messages.length - 1];
+  const mode = last && last.teach ? 'teach' : '';
+  const think = !mode && S.think;
+  const payload = buildPayload(c.messages, think, mode);
   const am = { role: 'assistant', content: '', thinking: '', think };
+  if (mode) { am.mode = 'teach'; am.live = true; am.raw = ''; am.lesson = { title: '', steps: [], quiz: [], done: false }; }
+  const readLesson = (fin) => {
+    const ls = fin ? LX.finishLesson(am.raw) : LX.parseLesson(am.raw);
+    if (am.lesson && am.lesson.asks) ls.asks = am.lesson.asks;
+    am.lesson = ls;
+  };
   c.messages.push(am); c.updated = Date.now();
   renderThread(); renderList(); scrollDown(true);
   const node = $('thread').lastElementChild;
+  if (mode) Board.open(am);
   setBusy(true);
   S.abort = new AbortController();
   const started = Date.now();
   let dirty = false, raf = 0, thinkEnd = 0;
   const paint = () => {
     raf = 0;
-    if (!dirty || S.cur !== c) return;
+    if (!dirty) return;
+    if (mode) { readLesson(false); Board.update(am); }
+    if (S.cur !== c) return;
     dirty = false;
     const fresh = aiNode(am, c.messages.length - 1, true);
     const oldThink = node.querySelector('.thinking'), newThink = fresh.querySelector('.thinking');
@@ -633,7 +738,7 @@ async function answer() {
   const queue = () => { dirty = true; if (!raf) raf = setTimeout(paint, 70); };
   const onEvent = (ev) => {
     if (ev.r) { am.thinking += ev.r; queue(); }
-    if (ev.t) { if (!thinkEnd && am.thinking) thinkEnd = Date.now(); am.content += ev.t; queue(); }
+    if (ev.t) { if (!thinkEnd && am.thinking) thinkEnd = Date.now(); if (mode) am.raw += ev.t; else am.content += ev.t; queue(); }
     if (ev.error) am.error = ev.error;
     if (ev.model) am.model = ev.model;
     if (typeof ev.left === 'number') setLeft(ev.left);
@@ -641,19 +746,27 @@ async function answer() {
   try {
     await (MOCK ? mockStream : serverStream)(payload, onEvent, S.abort.signal);
     if (S.abort.signal.aborted) am.stopped = true;
-    else if (!am.content && !am.error) am.error = 'No reply came back. Press Retry to try again.';
+    else if (!am.content && !am.error && !mode) am.error = 'No reply came back. Press Retry to try again.';
   } catch (e) {
     if (e.name === 'AbortError' || S.abort.signal.aborted) am.stopped = true;
     else am.error = e.message || 'Something went wrong. Try again.';
   }
   clearTimeout(raf);
+  if (mode) {
+    readLesson(true);
+    am.lesson.done = true;
+    delete am.raw; delete am.live;
+    am.content = LX.lessonSummary(am.lesson);
+    if (!am.lesson.steps.length && !am.error && !am.stopped) am.error = 'The lesson did not come out right. Press Retry to try again.';
+    Board.update(am);
+  }
   if (am.thinking) am.thinkSecs = Math.max(1, Math.round(((thinkEnd || Date.now()) - started) / 1000));
   S.abort = null; setBusy(false);
   c.updated = Date.now(); Store.put(c);
   if (S.cur === c) { renderThread(); scrollDown(); }
   renderList();
   if (am.stopped && !MOCK) refreshQuota();
-  if (!VC.on && Prefs.get('autoRead', false) && am.content && !am.error && !am.stopped) speak(AX.speechText(am.content));
+  if (!mode && !VC.on && Prefs.get('autoRead', false) && am.content && !am.error && !am.stopped) speak(AX.speechText(am.content));
 }
 function retryLast() {
   if (S.busy) return;
@@ -682,7 +795,18 @@ $('input').addEventListener('keydown', (e) => {
   if (e.key === 'Enter' && !e.shiftKey && !e.isComposing && !narrow()) { e.preventDefault(); if (!S.busy) send(); }
 });
 $('composer').addEventListener('submit', (e) => { e.preventDefault(); if (S.busy) stopReply(); else send(); });
+function setTeach(on) { S.teach = on; $('teachBtn').setAttribute('aria-pressed', String(on)); if (!on) $('input').placeholder = 'Ask Parv AI anything'; }
+$('teachBtn').addEventListener('click', () => {
+  setTeach(!S.teach);
+  if (S.teach) {
+    S.think = false; $('thinkBtn').setAttribute('aria-pressed', 'false');
+    toast('Teach me is on. Your next message becomes a lesson on a board. A lesson uses 5 of your daily messages.');
+    if (!$('input').value.trim()) { $('input').placeholder = 'What should I teach you? e.g. fractions, gravity, loops'; }
+    $('input').focus();
+  }
+});
 $('thinkBtn').addEventListener('click', () => {
+  if (S.teach) setTeach(false);
   S.think = !S.think; $('thinkBtn').setAttribute('aria-pressed', String(S.think));
   if (S.think) toast('Think harder is on. Each message uses ' + S.thinkCost + ' of your daily messages.');
 });
@@ -978,11 +1102,12 @@ $('themeBtn').addEventListener('click', () => {
 });
 addEventListener('keydown', (e) => {
   if ((e.metaKey || e.ctrlKey) && e.shiftKey && e.key.toLowerCase() === 'o') { e.preventDefault(); if (S.user) newChat(); }
-  if (e.key === 'Escape' && !$('settings').open) { if (S.busy) stopReply(); stopSpeaking(); }
+  if (e.key === 'Escape' && !$('settings').open && !Board.isOpen()) { if (S.busy) stopReply(); stopSpeaking(); }
 });
 
 const IDEAS = [
   ['Message', 'WhatsApp Mom that I will be home by 6'],
+  ['Teach me', 'Teach me how fractions work'],
   ['Study', 'Quiz me on Class 8 science, one question at a time'],
   ['Write', 'Write a short story about the kite festival in Jaipur'],
   ['Code', 'Make a number guessing game in Python and explain each part']

@@ -118,6 +118,30 @@
     return '';
   }
 
+  // iPhone one tap: the link that runs Parv AI's own Apple Shortcut, which calls or sends straight away.
+  // Only for a phone call, a text or a WhatsApp message, and only with a full number (digits only, 8-15).
+  // `back` is this page's address; the shortcut returns to it with pa=ok, pa=err or pa=cancel.
+  const SHORTCUT_NAME = 'Parv AI Send';
+  const ONE_TAP = { call: true, message: true, whatsapp: true };
+  function buildShortcutLink(action, target, back) {
+    if (!action || !ONE_TAP[action.type]) return '';
+    if (!/^\d{8,15}$/.test(target || '')) return '';
+    const text = typeof action.text === 'string' ? action.text.trim() : '';
+    if (TYPES[action.type].needsText && !text) return '';
+    if (typeof back !== 'string' || !/^https?:\/\//.test(back)) return '';
+    const payload = { v: 1, type: action.type, to: '+' + target, digits: target };
+    if (TYPES[action.type].needsText) payload.text = text;
+    const enc = encodeURIComponent;
+    const ret = (r) => enc(back + (back.indexOf('?') >= 0 ? '&' : '?') + 'pa=' + r);
+    return 'shortcuts://x-callback-url/run-shortcut?name=' + enc(SHORTCUT_NAME) + '&input=text&text=' + enc(JSON.stringify(payload)) +
+      '&x-success=' + ret('ok') + '&x-error=' + ret('err') + '&x-cancel=' + ret('cancel');
+  }
+  // Reads what the shortcut reported when it sent the user back: 'ok', 'err', 'cancel', or '' if nothing.
+  function readReturn(search) {
+    const m = /[?&]pa=(ok|err|cancel)(?:&|$)/.exec(typeof search === 'string' ? search : '');
+    return m ? m[1] : '';
+  }
+
   // The words read out for a reply: no code, no action blocks, no Markdown symbols.
   function speechText(src) {
     let t = extractActions(src).text;
@@ -129,5 +153,5 @@
     return t.replace(/\s+/g, ' ').trim();
   }
 
-  return { TYPES, MAX_ACTIONS, cleanAction, extractActions, cleanNumber, isEmail, resolvePerson, buildLink, speechText };
+  return { TYPES, MAX_ACTIONS, SHORTCUT_NAME, ONE_TAP, cleanAction, extractActions, cleanNumber, isEmail, resolvePerson, buildLink, buildShortcutLink, readReturn, speechText };
 });

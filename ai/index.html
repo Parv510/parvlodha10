@@ -15,7 +15,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Figtree:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
-<link rel="stylesheet" href="css/app.css?v=3">
+<link rel="stylesheet" href="css/app.css?v=4">
 <script>
   // Pick the saved theme before the page paints, so there is no flash.
   (function () {
@@ -138,9 +138,16 @@
       </div>
       <div id="waBox" class="wa-box" hidden></div>
     </section>
+    <section id="oneTapSection" hidden>
+      <h3>iPhone: send with one tap</h3>
+      <p class="hint">Add Parv AI's shortcut once. Then <b>Send now</b> and <b>Call now</b> on a card send the message or start the call straight away, with no second tap. Nothing happens until you tap the card.</p>
+      <div class="wa-actions"><a id="addShortcut" class="btn primary" href="Parv%20AI%20Send.shortcut">Add the shortcut</a></div>
+      <label class="set-row check"><input type="checkbox" id="oneTap"> I added it. Use one tap</label>
+      <p class="hint">The first time, your iPhone asks if Parv AI Send may use WhatsApp, Phone or Messages. Choose <b>Always Allow</b> so it does not ask again.</p>
+    </section>
     <section>
       <h3>People</h3>
-      <p class="hint">Save a name and number, then just say &ldquo;WhatsApp Mom that I will be late&rdquo;. Numbers and emails stay in this browser. Only the names are shared with the AI. Parv AI never sends anything itself: it gets the message ready and you press Send.</p>
+      <p class="hint">Save a name and number, then just say &ldquo;WhatsApp Mom that I will be late&rdquo;. Numbers and emails stay in this browser. Only the names are shared with the AI. Parv AI never sends anything by itself: it gets the message ready, and it only goes when you press Send (or Send now with iPhone one tap).</p>
       <div id="peopleList" class="people"></div>
       <div class="person-add">
         <input id="pName" placeholder="Name" maxlength="40" autocomplete="off" aria-label="Name">
@@ -194,8 +201,8 @@
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="js/firebase-config.js?v=1"></script>
-<script src="js/actions.js?v=3"></script>
-<script src="js/gestures.js?v=3"></script>
-<script src="js/app.js?v=3"></script>
+<script src="js/actions.js?v=4"></script>
+<script src="js/gestures.js?v=4"></script>
+<script src="js/app.js?v=4"></script>
 </body>
 </html>

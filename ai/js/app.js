@@ -32,6 +32,9 @@ const ICON = {
 };
 const AX = window.ParvActions, GX = window.ParvGestures;
 const APPLE = /iPhone|iPad|iPod|Macintosh/.test(navigator.userAgent);
+// iPhone and iPad (an iPad can say "Macintosh" but has a touch screen). ?mock&ios previews it on a computer.
+const IOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1) ||
+  (MOCK && new URLSearchParams(location.search).has('ios'));
 
 const S = {
   user: null, chats: [], cur: null, busy: false, abort: null, think: false,
@@ -290,6 +293,20 @@ const ACT_NOTE = {
   call: 'Your phone asks you to confirm before it calls.',
   email: 'Opens your mail app with this ready. You press Send.'
 };
+// With the Parv AI Send shortcut on an iPhone, the tap on the card is the only tap.
+const ONE_NOTE = {
+  whatsapp: 'Sends straight away when you tap. If WhatsApp does not allow it, the chat opens with your message ready.',
+  message: 'Sends straight away when you tap. Nothing is sent before that.',
+  call: 'Calls straight away when you tap. Nothing happens before that.'
+};
+const ONE_DONE = {
+  ok: { whatsapp: 'Sent on WhatsApp.', message: 'Message sent.', call: 'Call started.' },
+  err: 'The shortcut could not do it, so it opened the usual way instead.',
+  cancel: 'Stopped. Nothing was sent.',
+  pending: 'Opened the Parv AI Send shortcut.'
+};
+const oneTapOn = () => IOS && !!Prefs.get('oneTap', false);
+const returnUrl = () => location.origin + location.pathname + (MOCK ? '?mock' + (IOS ? '&ios' : '') : '');
 function actionCard(a, m, k) {
   const spec = AX.TYPES[a.type], isMail = spec.kind === 'email';
   m.acts = m.acts || {};
@@ -330,6 +347,16 @@ function actionCard(a, m, k) {
   const row = el('div', 'act-row');
   const go = el('button', 'btn primary', spec.button); go.type = 'button';
   const note = el('span', st.opened ? 'act-done' : 'act-note', st.opened ? 'Opened. Finish it there, or press again to reopen.' : ACT_NOTE[a.type]);
+  // iPhone one tap: with the shortcut added and a number on the card, the button sends or calls straight away.
+  const oneTarget = () => (oneTapOn() && AX.ONE_TAP && AX.buildShortcutLink && AX.ONE_TAP[a.type] ? AX.cleanNumber(inp.value.trim(), countryCode()) : '');
+  const syncOne = () => {
+    const one = !!oneTarget();
+    go.textContent = one ? (a.type === 'call' ? 'Call now' : 'Send now') : spec.button;
+    if (st.oneTap) { note.className = st.oneTap === 'ok' ? 'act-done' : 'act-note'; note.textContent = st.oneTap === 'ok' ? ONE_DONE.ok[a.type] : ONE_DONE[st.oneTap]; }
+    else if (!st.opened) note.textContent = one ? ONE_NOTE[a.type] : ACT_NOTE[a.type];
+  };
+  inp.addEventListener('input', syncOne);
+  syncOne();
   go.addEventListener('click', () => {
     const raw = inp.value.trim();
     const target = isMail ? raw : AX.cleanNumber(raw, countryCode());
@@ -340,13 +367,23 @@ function actionCard(a, m, k) {
     if (ta && !text) { toast('The message is empty.'); ta.focus(); return; }
     const link = AX.buildLink(Object.assign({}, a, { text }), target, APPLE);
     if (!link) { toast('That could not be opened. Check the number.'); return; }
+    const one = oneTarget() ? AX.buildShortcutLink(Object.assign({}, a, { text }), target, returnUrl()) : '';
     if (!keep.hidden && keepBox.checked && who) {
       const list = people().filter((p) => p.name.toLowerCase() !== who.toLowerCase());
       const old = person || {};
       list.push({ name: who, number: isMail ? (old.number || '') : target, email: isMail ? raw : (old.email || '') });
       savePeople(list);
     }
-    st.opened = Date.now(); Store.put(S.cur);
+    st.opened = Date.now();
+    if (one) {
+      // Remember which card this was, so the result can be shown when the shortcut sends the user back here.
+      st.oneTap = 'pending'; Store.put(S.cur);
+      Prefs.set('oneTapPending', { chat: S.cur.id, msg: S.cur.messages.indexOf(m), k, type: a.type, fallback: link, at: Date.now() });
+      syncOne();
+      location.href = one;
+      return;
+    }
+    st.oneTap = ''; Store.put(S.cur);
     note.className = 'act-done'; note.textContent = 'Opened. Finish it there, or press again to reopen.';
     if (/^https:/.test(link)) window.open(link, '_blank', 'noopener'); else location.href = link;
   });
@@ -786,6 +823,8 @@ function addPerson() {
 function openSettings() {
   renderPeople();
   refreshWa();
+  $('oneTapSection').hidden = !IOS;
+  $('oneTap').checked = !!Prefs.get('oneTap', false);
   $('ccInput').value = countryCode();
   $('voiceLang').value = Prefs.get('lang', '');
   $('autoRead').checked = !!Prefs.get('autoRead', false);
@@ -802,6 +841,7 @@ $('settings').addEventListener('close', () => { if (S.cur) renderThread(); });
 $('pAdd').addEventListener('click', addPerson);
 $('ccInput').addEventListener('change', (e) => { const v = e.target.value.replace(/\D/g, '').slice(0, 4) || '91'; e.target.value = v; Prefs.set('cc', v); });
 $('voiceLang').addEventListener('change', (e) => Prefs.set('lang', e.target.value));
+$('oneTap').addEventListener('change', (e) => { Prefs.set('oneTap', e.target.checked); if (S.cur) renderThread(); toast(e.target.checked ? 'One tap is on. Send now and Call now go straight through.' : 'One tap is off.'); });
 $('autoRead').addEventListener('change', (e) => { Prefs.set('autoRead', e.target.checked); if (!e.target.checked) stopSpeaking(); });
 
 /* ---------------- WhatsApp: one-tap activation and invite links ---------------- */
@@ -972,6 +1012,26 @@ async function enter(user) {
   S.chats = await Store.all(user.uid);
   // A reply that was still being written when the page closed is kept as it was.
   newChat(); refreshQuota(); growInput();
+  oneTapReturn();
+}
+
+// The Parv AI Send shortcut sends the user back here with ?pa=ok, ?pa=err or ?pa=cancel.
+function oneTapReturn() {
+  const result = AX.readReturn ? AX.readReturn(location.search) : '';
+  if (!result) return;
+  history.replaceState(null, '', returnUrl());
+  const p = Prefs.get('oneTapPending', null);
+  Prefs.set('oneTapPending', null);
+  if (!p || typeof p !== 'object' || Date.now() - (p.at || 0) > 15 * 60 * 1000) return;
+  const chat = S.chats.find((c) => c.id === p.chat);
+  const m = chat && chat.messages[p.msg];
+  if (m && m.acts && m.acts[p.k]) { m.acts[p.k].oneTap = result; Store.put(chat); openChat(chat); }
+  if (result === 'ok') toast(ONE_DONE.ok[p.type] || 'Done.');
+  else if (result === 'cancel') toast(ONE_DONE.cancel);
+  else {
+    toast(p.type === 'whatsapp' ? 'WhatsApp did not let the shortcut send it. Opening the chat with your message ready.' : 'The shortcut could not do it. Opening it the usual way.');
+    if (typeof p.fallback === 'string' && /^(https:\/\/wa\.me\/|tel:\+|sms:\+)/.test(p.fallback)) setTimeout(() => { location.href = p.fallback; }, 900);
+  }
 }
 function leave() {
   S.user = null; S.chats = []; S.cur = null;

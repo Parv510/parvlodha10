@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Privacy · Parv AI</title>
+<meta name="description" content="How Parv AI handles your messages on parvlodha.com/ai and on WhatsApp.">
+<meta name="theme-color" content="#0B7A75">
+<link rel="icon" type="image/svg+xml" href="assets/kite.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700&family=Figtree:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root { --bg: #F3F6F5; --panel: #FFFFFF; --ink: #0F1F1E; --muted: #566866; --line: #D3DDDA; --teal: #0B7A75; --gold: #C98A1B; }
+  @media (prefers-color-scheme: dark) { :root { --bg: #0C1413; --panel: #121C1B; --ink: #E5EEEC; --muted: #8DA29F; --line: #22312F; --teal: #4FC9BD; --gold: #F0B454; } }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 17px/1.65 Figtree, system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+  main { max-width: 720px; margin: 0 auto; padding: 40px 22px 64px; }
+  .brand { display: inline-flex; align-items: center; gap: 10px; font: 700 22px/1 "Bricolage Grotesque", system-ui, sans-serif; color: var(--ink); text-decoration: none; }
+  .brand img { width: 34px; height: 34px; border-radius: 9px; }
+  h1 { font: 700 clamp(30px, 6vw, 40px)/1.15 "Bricolage Grotesque", system-ui, sans-serif; margin: 28px 0 6px; letter-spacing: -.01em; }
+  .date { color: var(--muted); margin: 0 0 26px; }
+  h2 { font: 700 22px/1.3 "Bricolage Grotesque", system-ui, sans-serif; margin: 36px 0 8px; padding-top: 18px; border-top: 1px solid var(--line); }
+  ul { padding-left: 22px; margin: 8px 0; }
+  li { margin: 6px 0; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-left: 4px solid var(--gold); border-radius: 14px; padding: 14px 18px; margin: 18px 0; }
+  a { color: var(--teal); }
+  code { font-size: .92em; background: color-mix(in srgb, var(--ink) 8%, transparent); padding: .1em .35em; border-radius: 6px; }
+  footer { margin-top: 44px; color: var(--muted); font-size: 15px; }
+</style>
+</head>
+<body>
+<main>
+  <a class="brand" href="./"><img src="assets/kite.svg" alt="">Parv AI</a>
+  <h1>Privacy</h1>
+  <p class="date">Last updated 20 December 2026</p>
+
+  <p>Parv AI is a free AI assistant made by Parv Lodha, a student, and run by Parv's family. You can use it on the website <a href="./">parvlodha.com/ai</a> and, for people the family has added, on WhatsApp. This page explains what happens to what you send it.</p>
+
+  <div class="card"><b>In short:</b> Parv AI has no ads and does not sell or share your information. It keeps as little as it can, for as short a time as it can. Your messages are not used to train any AI model by us.</div>
+
+  <h2>On the website</h2>
+  <ul>
+    <li><b>Sign-in:</b> you sign in with your Google account through Google Firebase. Parv AI receives your account id, name, email address and profile picture from Google, and uses the id only to count your daily free messages.</li>
+    <li><b>Your chats</b> are saved only in your own browser. They are not saved on Parv AI's server. Clearing your browser's data for the site deletes them.</li>
+    <li><b>To write a reply,</b> your message, the earlier messages in that chat and any picture or file you attach are sent to AI models run by Cloudflare (Workers AI). Parv AI's server passes them on and does not keep them.</li>
+    <li><b>Daily points:</b> the server keeps a count of how many messages each account id used that day. Old days are deleted automatically.</li>
+    <li><b>People list:</b> names, phone numbers and emails you save in Settings stay in your browser. Only the names are sent with your messages, so the AI can tell who you mean. Parv AI never sends a message or makes a call for you: it only prepares it, and you press Send or Call yourself.</li>
+    <li><b>Voice and hand gestures:</b> speech-to-text uses your browser's own speech service (in Chrome this sends the sound to Google). For hand gestures the camera picture is checked only inside your browser and is never uploaded or saved.</li>
+  </ul>
+
+  <h2>On WhatsApp</h2>
+  <ul>
+    <li><b>Who can use it:</b> only phone numbers the family has added. Parv AI only replies to messages sent to it; it never starts a chat or messages anyone else.</li>
+    <li><b>How messages travel:</b> your messages go through WhatsApp (Meta) to Parv AI's server on Cloudflare, and the reply goes back the same way. WhatsApp's end-to-end encryption does not cover chats with a business number like this one, so Meta and Cloudflare handle the content of these messages.</li>
+    <li><b>Memory:</b> the last 20 messages of your chat (10 of yours and 10 replies) are kept on Cloudflare so Parv AI can follow the conversation. After 3 days with no messages they are deleted automatically. Send <code>new</code> at any time to delete them straight away.</li>
+    <li><b>Pictures and voice notes</b> are downloaded from WhatsApp only to answer you. Voice notes are turned into text by a speech model on Cloudflare. Neither is kept afterwards; only the text of your message stays in the 20-message memory.</li>
+    <li><b>Counts:</b> to keep it free, the server counts each person's messages per day, using a scrambled code made from your phone number rather than the number itself, and counts all replies per month. Old days are deleted automatically.</li>
+    <li><b>Your phone number</b> is used to send the reply back to you and to keep your chat memory separate from other people's. It is not shared with anyone else.</li>
+  </ul>
+
+  <h2>Who else handles your information</h2>
+  <ul>
+    <li><b>Cloudflare</b> runs Parv AI's server and its AI models.</li>
+    <li><b>Google</b> provides sign-in on the website (Firebase) and the website's fonts.</li>
+    <li><b>Meta</b> runs WhatsApp, which carries the WhatsApp messages.</li>
+  </ul>
+  <p>Each of these companies has its own privacy policy for what it does.</p>
+
+  <h2>Deleting your information</h2>
+  <ul>
+    <li>Website: clear your browser's data for parvlodha.com. Daily counts are deleted automatically.</li>
+    <li>WhatsApp: send <code>new</code> to delete your chat memory now, or wait 3 days and it deletes itself.</li>
+    <li>To ask for anything else to be removed, ask the family member who added you.</li>
+  </ul>
+
+  <h2>Changes</h2>
+  <p>If Parv AI starts handling information differently, this page will be updated and the date at the top will change.</p>
+
+  <footer>Parv AI · made by Parv Lodha · <a href="./">back to Parv AI</a></footer>
+</main>
+</body>
+</html>

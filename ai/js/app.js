@@ -997,7 +997,8 @@ async function drawQr(box, link) {
 }
 function waMock(path, body) {
   const code = 'K7P2QX';
-  if (path === '/wa/status') return { ready: true, linked: !!S.waMockLinked, tail: '999', number: '+15556492728' };
+  if (path === '/wa/status') return { ready: true, test: true, linked: !!S.waMockLinked, tail: '999', number: '+15556492728', reply: S.waMockLinked ? 'ok' : '',
+    invites: [{ tail: '421', at: Date.now() - 36e5, reply: 'blocked' }, { tail: '999', at: Date.now() - 864e5, reply: 'ok' }, { tail: '310', at: Date.now() - 2 * 864e5, reply: '' }] };
   if (path === '/wa/unlink') { S.waMockLinked = false; return { ok: true }; }
   if (body.kind === 'self') S.waMockLinked = true;
   const text = (body.kind === 'self' ? 'Hi Parv AI! My code: ' : 'Hi Parv AI! My invite code: ') + code;
@@ -1013,10 +1014,32 @@ async function waApi(path, body) {
   if (!res.ok) throw new Error(j.error || 'Something went wrong. Please try again.');
   return j;
 }
+// Meta's free test number (+1 555…) can only reply to numbers a parent added in Meta, so invites need that step.
+const WA_TEST_HELP = 'Parv AI is on Meta\u2019s free test number for now, so it can only reply to numbers a parent has added in Meta (up to 5). After a parent adds someone\u2019s number there, that person just sends \u201chi\u201d again. For anyone to join with a link, Parv AI needs its own phone number.';
+function inviteLine(v) {
+  const when = new Date(v.at).toLocaleDateString(undefined, { day: 'numeric', month: 'short' });
+  const who = 'Number ending ' + (v.tail || '???');
+  const li = el('li', 'wa-inv ' + (v.reply || 'none'));
+  li.appendChild(el('b', '', who));
+  li.appendChild(el('span', '', v.reply === 'ok' ? 'Joined ' + when + '. Parv AI replied, so it\u2019s working.'
+    : v.reply === 'blocked' ? 'Joined ' + when + ', but Meta\u2019s test number could not reply to them. A parent needs to add this number in Meta; then they send \u201chi\u201d again.'
+      : v.reply === 'failed' ? 'Joined ' + when + ', but the reply did not go through. Ask them to send \u201chi\u201d again.'
+        : 'Joined ' + when + '.'));
+  return li;
+}
+function showInvites(j) {
+  const box = $('waInvites'); box.textContent = '';
+  const list = Array.isArray(j.invites) ? j.invites : [];
+  box.hidden = !list.length;
+  if (!list.length) return;
+  box.appendChild(el('b', '', 'People you invited'));
+  const ul = el('ul'); list.forEach((v) => ul.appendChild(inviteLine(v))); box.appendChild(ul);
+}
 async function refreshWa() {
   const st = $('waStatus');
   st.textContent = 'Checking\u2026';
   $('waBox').hidden = true;
+  $('waTest').hidden = true; $('waInvites').hidden = true;
   try {
     const j = await waApi('/wa/status');
     const on = !!j.ready;
@@ -1024,8 +1047,12 @@ async function refreshWa() {
     $('waUnlink').hidden = !(on && j.linked);
     $('waLink').textContent = on && j.linked ? 'Link a different number' : 'Add Parv AI to WhatsApp';
     st.textContent = !on ? 'Parv AI on WhatsApp is not switched on yet.'
-      : j.linked ? 'Linked to your WhatsApp number ending ' + j.tail + '. Chat with Parv AI there any time.'
+      : j.linked ? (j.reply === 'blocked' ? 'Linked to your number ending ' + j.tail + ', but Meta\u2019s test number could not reply to it. A parent needs to add this number in Meta; then send \u201chi\u201d again.'
+        : 'Linked to your WhatsApp number ending ' + j.tail + '. Chat with Parv AI there any time.')
         : 'Chat with Parv AI inside WhatsApp. Tap the button, press Send in WhatsApp, and you\u2019re set.';
+    S.waTest = on && !!j.test;
+    if (S.waTest) { $('waTest').textContent = WA_TEST_HELP; $('waTest').hidden = false; }
+    if (on) showInvites(j);
   } catch (e) { st.textContent = 'Could not check WhatsApp just now.'; }
 }
 function showWaBox(j) {
@@ -1054,7 +1081,7 @@ function showWaBox(j) {
   box.appendChild(row);
   box.appendChild(el('p', 'hint', self
     ? 'WhatsApp opens with your code ready. Press Send and Parv AI replies \u201cYou\u2019re set!\u201d. The code works once, for 10 minutes.'
-    : 'Whoever taps this link and presses Send can chat with Parv AI. It works once, for 7 days.'));
+    : 'Whoever taps this link and presses Send can chat with Parv AI. It works once, for 7 days.' + (S.waTest ? ' While Parv AI is on the test number, a parent must also add their number in Meta, or Parv AI can\u2019t reply to them.' : '')));
 }
 async function waCode(kind) {
   const btn = kind === 'self' ? $('waLink') : $('waInvite');

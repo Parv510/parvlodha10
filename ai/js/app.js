@@ -785,6 +785,7 @@ function addPerson() {
 }
 function openSettings() {
   renderPeople();
+  refreshWa();
   $('ccInput').value = countryCode();
   $('voiceLang').value = Prefs.get('lang', '');
   $('autoRead').checked = !!Prefs.get('autoRead', false);
@@ -802,6 +803,107 @@ $('pAdd').addEventListener('click', addPerson);
 $('ccInput').addEventListener('change', (e) => { const v = e.target.value.replace(/\D/g, '').slice(0, 4) || '91'; e.target.value = v; Prefs.set('cc', v); });
 $('voiceLang').addEventListener('change', (e) => Prefs.set('lang', e.target.value));
 $('autoRead').addEventListener('change', (e) => { Prefs.set('autoRead', e.target.checked); if (!e.target.checked) stopSpeaking(); });
+
+/* ---------------- WhatsApp: one-tap activation and invite links ---------------- */
+// The server makes a single-use code inside a wa.me link. Tapping the link opens WhatsApp with
+// "Hi Parv AI! My code: K7P2QX" ready; pressing Send lets that number in (see server/src/links.js).
+const QR_SRC = 'https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js';
+const QR_SRI = 'sha384-8FWZA6BGMXhsfO+BLtrJK0We6gg5o1JyO8xQm6peWDEUs17ACA5ziE/NIAkl9z2k';
+const onPhone = () => matchMedia('(pointer: coarse)').matches && narrow();
+let qrLoading = null;
+function loadQr() {
+  if (typeof window.qrcode === 'function') return Promise.resolve();
+  if (!qrLoading) {
+    qrLoading = new Promise((ok, fail) => {
+      const sc = document.createElement('script');
+      sc.src = QR_SRC; sc.integrity = QR_SRI; sc.crossOrigin = 'anonymous';
+      sc.onload = () => ok(); sc.onerror = () => { qrLoading = null; fail(new Error('qr')); };
+      document.head.appendChild(sc);
+    });
+  }
+  return qrLoading;
+}
+async function drawQr(box, link) {
+  try {
+    await loadQr();
+    const q = window.qrcode(0, 'M'); q.addData(link); q.make();
+    box.innerHTML = q.createSvgTag({ cellSize: 4, margin: 2, scalable: true });
+    box.setAttribute('role', 'img'); box.setAttribute('aria-label', 'QR code for the WhatsApp link');
+  } catch (e) { box.remove(); }
+}
+function waMock(path, body) {
+  const code = 'K7P2QX';
+  if (path === '/wa/status') return { ready: true, linked: !!S.waMockLinked, tail: '999', number: '+15556492728' };
+  if (path === '/wa/unlink') { S.waMockLinked = false; return { ok: true }; }
+  if (body.kind === 'self') S.waMockLinked = true;
+  const text = (body.kind === 'self' ? 'Hi Parv AI! My code: ' : 'Hi Parv AI! My invite code: ') + code;
+  return { kind: body.kind, code, expiresAt: Date.now() + (body.kind === 'self' ? 6e5 : 6048e5), link: 'https://wa.me/15556492728?text=' + encodeURIComponent(text) };
+}
+async function waApi(path, body) {
+  if (MOCK) return waMock(path, body);
+  const headers = { Authorization: 'Bearer ' + (await S.user.getIdToken()) };
+  if (body) headers['Content-Type'] = 'application/json';
+  const res = await fetch(SERVER + path, { method: body ? 'POST' : 'GET', headers, body: body ? JSON.stringify(body) : undefined });
+  let j = {};
+  try { j = await res.json(); } catch (e) { j = {}; }
+  if (!res.ok) throw new Error(j.error || 'Something went wrong. Please try again.');
+  return j;
+}
+async function refreshWa() {
+  const st = $('waStatus');
+  st.textContent = 'Checking\u2026';
+  $('waBox').hidden = true;
+  try {
+    const j = await waApi('/wa/status');
+    const on = !!j.ready;
+    $('waLink').disabled = $('waInvite').disabled = !on;
+    $('waUnlink').hidden = !(on && j.linked);
+    $('waLink').textContent = on && j.linked ? 'Link a different number' : 'Add Parv AI to WhatsApp';
+    st.textContent = !on ? 'Parv AI on WhatsApp is not switched on yet.'
+      : j.linked ? 'Linked to your WhatsApp number ending ' + j.tail + '. Chat with Parv AI there any time.'
+        : 'Chat with Parv AI inside WhatsApp. Tap the button, press Send in WhatsApp, and you\u2019re set.';
+  } catch (e) { st.textContent = 'Could not check WhatsApp just now.'; }
+}
+function showWaBox(j) {
+  const box = $('waBox'); box.textContent = ''; box.hidden = false;
+  const self = j.kind === 'self';
+  box.appendChild(el('b', '', self ? 'Your code' : 'Your invite link'));
+  box.appendChild(el('div', 'wa-code', j.code));
+  if (!onPhone()) {
+    const q = el('div', 'wa-qr'); box.appendChild(q); drawQr(q, j.link);
+    box.appendChild(el('p', 'hint', self ? 'Scan this with your phone\u2019s camera, then press Send in WhatsApp.' : 'They can scan this with their phone\u2019s camera, or you can send them the link.'));
+  }
+  const row = el('div', 'wa-actions');
+  const open = el('a', 'btn' + (self ? ' primary' : ''), self ? 'Open WhatsApp' : 'Open link');
+  open.href = j.link; open.target = '_blank'; open.rel = 'noopener';
+  row.appendChild(open);
+  if (!self) {
+    if (navigator.share) {
+      const sh = el('button', 'btn primary', 'Share'); sh.type = 'button';
+      sh.addEventListener('click', () => navigator.share({ title: 'Parv AI', text: 'Chat with Parv AI on WhatsApp: tap the link, then press Send.', url: j.link }).catch(() => {}));
+      row.prepend(sh);
+    }
+    const cp = el('button', 'btn', 'Copy link'); cp.type = 'button';
+    cp.addEventListener('click', () => navigator.clipboard.writeText(j.link).then(() => toast('Link copied.'), () => toast('Could not copy. Press and hold the link instead.')));
+    row.appendChild(cp);
+  }
+  box.appendChild(row);
+  box.appendChild(el('p', 'hint', self
+    ? 'WhatsApp opens with your code ready. Press Send and Parv AI replies \u201cYou\u2019re set!\u201d. The code works once, for 10 minutes.'
+    : 'Whoever taps this link and presses Send can chat with Parv AI. It works once, for 7 days.'));
+}
+async function waCode(kind) {
+  const btn = kind === 'self' ? $('waLink') : $('waInvite');
+  btn.disabled = true;
+  try { showWaBox(await waApi('/wa/code', { kind })); } catch (e) { toast(e.message); } finally { btn.disabled = false; }
+}
+$('waLink').addEventListener('click', () => waCode('self'));
+$('waInvite').addEventListener('click', () => waCode('invite'));
+$('waUnlink').addEventListener('click', async () => {
+  if (!confirm('Unlink your WhatsApp from Parv AI? You can link it again any time.')) return;
+  try { await waApi('/wa/unlink', {}); toast('WhatsApp unlinked.'); } catch (e) { toast(e.message); }
+  refreshWa();
+});
 
 /* ---------------- daily messages left ---------------- */
 function setLeft(n) {

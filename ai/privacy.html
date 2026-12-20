@@ -33,7 +33,7 @@
 <main>
   <a class="brand" href="./"><img src="assets/kite.svg" alt="">Parv AI</a>
   <h1>Privacy</h1>
-  <p class="date">Last updated 20 December 2026</p>
+  <p class="date">Last updated 20 December 2026 (WhatsApp activation added)</p>
 
   <p>Parv AI is a free AI assistant made by Parv Lodha, a student, and run by Parv's family. You can use it on the website <a href="./">parvlodha.com/ai</a> and, for people the family has added, on WhatsApp. This page explains what happens to what you send it.</p>
 
@@ -51,7 +51,8 @@
 
   <h2>On WhatsApp</h2>
   <ul>
-    <li><b>Who can use it:</b> only phone numbers the family has added. Parv AI only replies to messages sent to it; it never starts a chat or messages anyone else.</li>
+    <li><b>Who can use it:</b> people who linked their WhatsApp with a code from parvlodha.com/ai (Settings, then <i>Add Parv AI to WhatsApp</i>), people invited with an invite link, and numbers the family has added. Anyone else who messages it gets one short reply explaining how to join, and their message is not given to the AI. Parv AI only replies to messages sent to it; it never starts a chat or messages anyone else.</li>
+    <li><b>Activation codes and the member list:</b> a code is kept until it is used or runs out (10 minutes for your own code, 7 days for an invite), then deleted. For each member Parv AI keeps a scrambled code made from their phone number (not the number itself), its last 3 digits so the website can show &ldquo;ending 999&rdquo;, and which Parv AI account linked or invited them. Send <code>stop</code> on WhatsApp, or press Unlink in Settings, to be removed.</li>
     <li><b>How messages travel:</b> your messages go through WhatsApp (Meta) to Parv AI's server on Cloudflare, and the reply goes back the same way. WhatsApp's end-to-end encryption does not cover chats with a business number like this one, so Meta and Cloudflare handle the content of these messages.</li>
     <li><b>Memory:</b> the last 20 messages of your chat (10 of yours and 10 replies) are kept on Cloudflare so Parv AI can follow the conversation. After 3 days with no messages they are deleted automatically. Send <code>new</code> at any time to delete them straight away.</li>
     <li><b>Pictures and voice notes</b> are downloaded from WhatsApp only to answer you. Voice notes are turned into text by a speech model on Cloudflare. Neither is kept afterwards; only the text of your message stays in the 20-message memory.</li>
@@ -70,7 +71,7 @@
   <h2>Deleting your information</h2>
   <ul>
     <li>Website: clear your browser's data for parvlodha.com. Daily counts are deleted automatically.</li>
-    <li>WhatsApp: send <code>new</code> to delete your chat memory now, or wait 3 days and it deletes itself.</li>
+    <li>WhatsApp: send <code>new</code> to delete your chat memory now, or wait 3 days and it deletes itself. Send <code>stop</code> to also remove yourself from the member list.</li>
     <li>To ask for anything else to be removed, ask the family member who added you.</li>
   </ul>
 

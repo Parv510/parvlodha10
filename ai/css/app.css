@@ -267,3 +267,12 @@ svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width:
   .person-add, .gesture-guide { grid-template-columns: 1fr; }
   .set-row { flex-wrap: wrap; }
 }
+
+/* WhatsApp activation (Settings) */
+.wa-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.wa-actions .btn { text-decoration: none; color: inherit; }
+.wa-actions .btn.primary { color: var(--accent-ink); }
+.wa-box { border: 1px solid var(--line); border-radius: 14px; padding: 14px; display: grid; gap: 10px; background: var(--bg); justify-items: start; }
+.wa-code { font: 700 28px/1 var(--mono); letter-spacing: .18em; }
+.wa-qr { width: 184px; background: #fff; padding: 8px; border-radius: 12px; }
+.wa-qr svg { display: block; width: 100%; height: auto; }
